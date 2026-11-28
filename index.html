@@ -907,6 +907,74 @@ body{max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;
    box-shadow:0 0 48px rgba(30,25,18,.16)}
  .interest-wrap{max-width:430px}
 }
+
+/* 「我的」页登录入口：未登录一键进入账号面板，登录后显示脱敏邮箱 */
+.pf-login{width:100%;display:flex;align-items:center;gap:12px;margin:14px 0 4px;
+  padding:12px 14px;border:0;border-radius:16px;background:#F4F0FF;color:#2A2140;
+  cursor:pointer;text-align:left;font:inherit;transition:background .15s}
+.pf-login:hover{background:#EDE6FF}
+.pf-login.on{background:#EAF7EE}
+.pf-login-ico{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center}
+.pf-login-txt{flex:1;min-width:0}
+.pf-login-txt b{display:block;font-size:13px;font-weight:800}
+.pf-login-txt small{display:block;font-size:10.5px;color:#7A708F;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-login.on .pf-login-txt small{color:#4E7A5C}
+.pf-login-go{flex:none;font-size:11px;font-weight:800;color:#6B4FD8}
+.pf-login.on .pf-login-go{color:#1E6B3A}
+
+/* ===== 手机端适配细节（≤430px 铺满，不改动上面的手机画布规则） ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:430px){
+  body{max-width:100%!important;margin:0!important;box-shadow:none!important}
+  .interest-wrap{padding-left:16px;padding-right:16px}
+}
+@media(max-width:600px) and (max-height:720px){
+  .interest-svg{max-width:340px}
+  .interest-head h2{font-size:24px}
+  .interest-stage{padding:8px 0 14px}
+}
+
+/* ===== 网页版（宽屏 ≥900px）：内容铺开成多栏，手机端完全不受影响 ===== */
+@media(min-width:900px){
+  html{background:#EEEAE3}
+  body{max-width:1120px;box-shadow:0 0 64px rgba(30,25,18,.13)}
+  .topbar-in{max-width:1120px;padding:14px 44px}
+  .navlinks{display:flex!important}
+  .navlinks button{font-size:14px;padding:10px 18px}
+  .greet{flex:0 1 auto}
+  .search{margin-left:8px}
+  .main{max-width:1120px;padding:26px 44px 140px;overflow:visible}
+  .daily{height:248px;border-radius:28px;padding:36px 40px}
+  .daily h2{font-size:44px;width:380px;letter-spacing:-1.4px}
+  .daily .sub{font-size:13px;margin-top:14px;line-height:1.7}
+  .stack{left:40px;bottom:26px}
+  .stack img,.stack .more{width:34px;height:34px;font-size:11px}
+  .deco-daily{width:230px;height:230px;right:16px;top:4px}
+  .cats{margin-bottom:26px}
+  .cat{height:52px;min-width:88px;font-size:15px}
+  .sec h2{font-size:28px}
+  /* 推荐区：手机 2×2 改成网页版一行三栏 */
+  .grid{height:300px;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr;
+    gap:14px;margin-bottom:30px}
+  .card{border-radius:22px;padding:22px}
+  .card.orange{grid-row:auto}
+  .card h3{font-size:20px}
+  .card .info{font-size:12.5px}
+  /* 39 场活动：网页版双列，卡片仍按 JS 的 display 控制显隐 */
+  .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start}
+  .list h2,.list-note{grid-column:1/-1}
+  .act{margin-bottom:10px;padding:13px 14px}
+  .act-thumb{width:64px;height:64px}
+  .act-main b{font-size:13px}
+  .act-main small{font-size:11px}
+  /* 其余视图同步放宽，避免切页时突然缩成手机条 */
+  #squareView,.chat-view,.cd-wrap{max-width:900px}
+  .tabbar{width:min(600px,calc(100% - 48px))!important;height:64px!important}
+  .tab{width:52px!important;height:52px!important}
+  .interest-mask{left:50%;right:auto;width:430px;transform:translateX(-50%)}
+}
 </style>
 </head>
 <body>
@@ -1572,6 +1640,13 @@ body{max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;
       </div>
       <div class="pf-bio" id="pfBioText" hidden></div>
 
+      <!-- 登录入口：点开「设置 · 账号与安全」用邮箱验证码登录 -->
+      <button class="pf-login" id="pfLoginBar" type="button" onclick="openAccount()">
+        <span class="pf-login-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6B4FD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.7-3.6 3.4-5.6 7-5.6s6.3 2 7 5.6"/></svg></span>
+        <span class="pf-login-txt"><b id="pfLoginTitle">登录账号</b><small id="pfLoginSub">用邮箱验证码登录，随时可退出</small></span>
+        <span class="pf-login-go" id="pfLoginGo">登录 ↗</span>
+      </button>
+
       <!-- 只展示与「我」有关的数据：兴趣命中的活动数、自己标记想看的场数 -->
       <div class="pf-stats">
         <div class="pf-stat click" onclick="openInterestActs()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openInterestActs();}"><small>我感兴趣的活动</small><b id="pfInterestCount">0 场</b></div>
@@ -1721,7 +1796,7 @@ body{max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;
         <input id="acctEmail" type="email" autocomplete="email" maxlength="254" required placeholder="例如：you@example.com">
         <label for="acctCode">邮箱验证码</label>
         <div class="acct-row">
-          <input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字验证码">
+          <input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="4~6 位数字验证码">
           <button type="button" id="acctSendBtn" onclick="sendAccountCode()">获取验证码</button>
         </div>
         <div class="acct-demo" id="acctDemo" hidden>
@@ -1971,7 +2046,7 @@ const DEMO_CODE='123456';
 let accountTimer=null,accountSeconds=0,accountDemo=false;
 function demoCode(){
   const c=window.__TP_DEMO_CODE__;
-  return (c&&/^\d{6}$/.test(c))?c:DEMO_CODE;
+  return (c&&/^\d{4,6}$/.test(String(c)))?String(c):DEMO_CODE;
 }
 function fillDemoCode(){
   const el=document.getElementById('acctCode');
@@ -2010,21 +2085,28 @@ const AccountAPI={
     if(this.mode==='local')return {enabled:false,local:true};
     try{
       const r=await fetch(accountApiBase()+'/api/auth/email',{cache:'no-store'});
+      /* 旧版线上后端没有 /api/auth/email，但 send-code / verify-code 是可用的，
+         不能因为状态接口 404 就把登录挡在门外。 */
+      if(!r.ok)return {enabled:true,legacy:true,note:'当前后端为旧版（无状态接口），仍可用邮箱验证码登录'};
       const d=await r.json();
       return {enabled:!!d.enabled,resendAfterSeconds:d.resendAfterSeconds||60,
         demo:!!d.demo,demoCode:d.demoCode||''};
-    }catch(e){return {enabled:false,error:'连不上服务器，请检查地址与跨域设置'};}
+    }catch(e){return {enabled:true,legacy:true,note:'状态接口不可用，已按旧版后端兼容处理'};}
   },
   async sendCode(account){
-    if(this.mode==='local')return {ok:true,local:true,note:'当前是本机演示，不会真的发邮件，也不会联网。演示验证码是 '+demoCode()+'，点「一键填入」或填任意 6 位数字，再点「用邮箱登录」即可体验流程。'};
+    if(this.mode==='local')return {ok:true,local:true,note:'当前是本机演示，不会真的发邮件，也不会联网。演示验证码是 '+demoCode()+'，点「一键填入」或填任意 4~6 位数字，再点「用邮箱登录」即可体验流程。'};
     try{
       const d=await accountReq('/api/send-code',{account,type:'email'});
-      return d.ok?{ok:true,resendAfterSeconds:d.resendAfterSeconds||60,demo:!!d.demo,demoCode:d.demoCode||''}
-        :{ok:false,error:d.error||'验证码发送失败，请稍后重试'};
+      /* 旧版后端在邮件发不出去时会直接返回演示码（可能是 4 位），一并把码带回来 */
+      const c=String(d.code||d.demoCode||'');
+      const isDemo=!!d.demo||/^\d{4,6}$/.test(c);
+      if(d.ok||isDemo)return {ok:true,resendAfterSeconds:d.resendAfterSeconds||60,
+        demo:isDemo,demoCode:c,warning:d.warning||''};
+      return {ok:false,error:d.error||'验证码发送失败，请稍后重试'};
     }catch(e){return {ok:false,error:'连不上服务器，请检查地址与跨域设置'};}
   },
   async verify(account,code){
-    if(this.mode==='local')return /^\d{6}$/.test(code)?{ok:true,local:true}:{ok:false,error:'验证码应为 6 位数字'};
+    if(this.mode==='local')return /^\d{4,6}$/.test(code)?{ok:true,local:true}:{ok:false,error:'验证码应为 4~6 位数字'};
     try{
       const d=await accountReq('/api/verify-code',{account,code});
       return d.ok?{ok:true}:{ok:false,error:d.error||'验证码错误或已过期'};
@@ -2053,9 +2135,15 @@ function accountStartCountdown(sec){
   tick();accountTimer=setInterval(tick,1000);
 }
 function syncAccountEntry(){
-  const el=document.getElementById('pfAccountSub');if(!el)return;
   const s=accountState();
-  el.textContent=s?('已绑定 '+accountMask(s.account)+' · '+(s.mode==='server'?'服务器登录':'本机演示')):'邮箱登录 · 点这里设置';
+  const el=document.getElementById('pfAccountSub');
+  if(el)el.textContent=s?('已绑定 '+accountMask(s.account)+' · '+(s.mode==='server'?'服务器登录':'本机演示')):'邮箱登录 · 点这里设置';
+  const bar=document.getElementById('pfLoginBar');
+  if(!bar)return;
+  bar.classList.toggle('on',!!s);
+  setText('pfLoginTitle',s?'已登录':'登录账号');
+  setText('pfLoginSub',s?(accountMask(s.account)+' · '+(s.mode==='server'?'服务器验证':'本机演示记录')):'用邮箱验证码登录，随时可退出');
+  setText('pfLoginGo',s?'管理 ›':'登录 ↗');
 }
 function renderAccount(){
   syncSiteUI();
@@ -2106,7 +2194,8 @@ function openAccount(){
       renderAccount();
       accountFeedback('acctSrvFeedback',
         r.error?r.error:(r.demo?'已连接演示端口：不发邮件，验证码 '+demoCode()+'，可直接登录'
-          :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱')),
+          :(r.legacy?'已连接（旧版后端）：点「获取验证码」即可登录，验证码由服务器返回'
+          :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱'))),
         (r.error||(!r.enabled&&!r.demo))?'err':'ok');
     });
   }
@@ -2120,8 +2209,10 @@ async function sendAccountCode(){
   if(r.local){accountFeedback('acctFeedback',r.note,'ok');accountStopCountdown();return;}
   if(r.demo){
     if(r.demoCode)window.__TP_DEMO_CODE__=r.demoCode;
-    renderAccount();
-    accountFeedback('acctFeedback','演示端口不发邮件，验证码就是 '+demoCode()+'，点「一键填入」后登录即可','ok');
+    accountDemo=true;renderAccount();
+    accountFeedback('acctFeedback',
+      (r.warning?'邮件未发出：'+r.warning+'。':'当前为演示登录，不会真发邮件。')
+      +'验证码就是 '+demoCode()+'，点「一键填入」后登录即可','ok');
     accountStopCountdown();return;
   }
   accountFeedback('acctFeedback','验证码已发送到 '+accountMask(account)+'，5 分钟内有效，没收到请看看垃圾箱','ok');
@@ -2132,7 +2223,7 @@ async function submitAccount(e){
   const account=accountEmail();
   if(!account){accountFeedback('acctFeedback','请先填写有效的邮箱地址','err');return;}
   const code=document.getElementById('acctCode').value.trim();
-  if(!/^\d{6}$/.test(code)){accountFeedback('acctFeedback','请填写 6 位数字验证码','err');return;}
+  if(!/^\d{4,6}$/.test(code)){accountFeedback('acctFeedback','请填写 4~6 位数字验证码','err');return;}
   const btn=document.querySelector('#acctForm .pf-save');
   btn.disabled=true;btn.textContent='正在登录…';
   const r=await AccountAPI.verify(account,code);
@@ -2182,9 +2273,10 @@ async function saveAccountServer(){
   renderAccount();
   accountFeedback('acctSrvFeedback',r.error?r.error
     :(r.demo?'已连接演示端口：不发邮件，验证码 '+demoCode()
-      :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱')),
+      :(r.legacy?'已连接（旧版后端）：点「获取验证码」即可登录，验证码由服务器返回'
+      :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱'))),
     (r.error||(!r.enabled&&!r.demo))?'err':'ok');
-  toast(r.error?'服务器连接失败':(r.demo?'已连接演示端口':'已连接服务器'));
+  toast(r.error?'服务器连接失败':(r.demo?'已连接演示端口':(r.legacy?'已连接服务器（兼容旧版）':'已连接服务器')));
 }
 
 let toastTimer=null;

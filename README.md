@@ -33,6 +33,15 @@ node server.js
 
 端口固定为 3000，写在 `deploy/server.js` 顶部。
 
+## 网页版与手机端适配
+
+`index.html` 手机优先，一套代码适配两端：
+
+- **电脑 / 平板（≥900px）**：顶部出现「首页 / 广场 / 私信 / 我的」网页导航，横幅放大，推荐区由手机端 2×2 变成一行三栏，39 场活动列表变双列，底部胶囊导航加宽居中。
+- **手机（<430px）**：铺满屏幕、无横向滚动；分类横滑、两列推荐卡、黑色胶囊底栏（含 `env(safe-area-inset-bottom)` 安全区），`viewport-fit=cover`；≤360px 和短屏另有字号与兴趣页压缩。
+- 网页版规则只写在 `@media(min-width:900px)` 里，手机端原有布局规则未改动。已在 1280×900 与 390×844 实测：`overflowX=false`、推荐三栏 / 活动双列正常、无裁切。
+- 登录入口：「我的」页顶部有登录状态条，点开「设置 · 账号与安全」。本机演示默认验证码 `123456`（任意 4~6 位数字也能完成流程），填服务器地址后走后端校验；旧版后端没有 `/api/auth/email` 时前端自动兼容，服务器返回的四位演示码也能登录。
+
 ## 本地演示端口（带演示验证码）
 
 根目录 `index.html` 与历史上部署到 `http://47.114.121.11:3000` 的页面是**两代互不依赖的版本**：线上那份是旧业务前端，改动不会自动同步到该链接。想用 HTTP 地址打开最新版并完整走一遍登录：
@@ -42,21 +51,31 @@ node scripts/demo-server.js
 # 打开 http://127.0.0.1:3001/
 ```
 
-- 演示验证码固定 `123456`（6 位）。页面右上角有角标，「我的 → 设置 · 账号与安全」里有「一键填入」；本机演示模式下任意 6 位数字也能完成登录。
+- 演示验证码固定 `123456`（6 位）。页面右上角有角标，「我的 → 设置 · 账号与安全」里有「一键填入」；本机演示模式下任意 4~6 位数字也能完成登录。
 - 想连接口演示，把 `http://127.0.0.1:3001` 填进面板的「服务器地址」，四个接口会真实请求本地演示服务，错误验证码会被拒绝。
 - 只监听 `127.0.0.1`，不发邮件、不落盘、不联网，验证码与用户只在内存里，重启即清空；不托管 `deploy/`、`docs/`、`.git/` 等其它文件。
 - 手机同 WiFi 演示：`HOST=0.0.0.0 node scripts/demo-server.js`，访问终端打印的局域网地址。自定义端口/验证码：`PORT=8080 DEMO_CODE=654321 node scripts/demo-server.js`。
-- 旧版线上页面里的四位演示码 `1234` 只属于旧前端，不适用于最新版。
+- 旧版线上页面里的四位演示码 `1234` 属于旧后端；最新版在「服务器模式」下也兼容它（会自动显示「一键填入」），本机演示模式仍用 `123456`。
 
 ## 部署到真实服务器（`http://47.114.121.11:3000`）
 
-这个地址是带真实 `data.json` 数据的 Node 服务（站点目录在服务器 `C:\buddy-server`），仓库里的 `index.html` 不会自动同步过去。在**服务器远程桌面的 PowerShell** 里粘贴执行：
+这个地址是带真实 `data.json` 数据的 Node 服务，仓库里的 `index.html` 不会自动同步过去。在**服务器远程桌面的 PowerShell** 里粘贴执行：
 
 ```
 irm https://raw.githubusercontent.com/Jinia7/zhaodazi/main/scripts/deploy-update.ps1 | iex
 ```
 
 用 `raw.githubusercontent.com` 而非 jsDelivr `@main`，因为后者可能缓存几分钟到几小时，导致拉到旧脚本 / 旧页面。脚本下载页面时也优先走 raw，并用 `siteStateBox` 标记校验版本，遇到旧缓存会自动换源、不会拿旧页覆盖线上。
+
+**国内服务器常连不上 GitHub，此时上面的 `irm` 会直接失败、原页面不会被改动。用离线包（推荐，零联网）**：把 `scripts/deploy-offline.ps1` 这**一个文件**通过远程桌面剪贴板 / 共享驱动器复制到服务器任意位置，然后执行：
+
+```
+powershell -ExecutionPolicy Bypass -File .\deploy-offline.ps1
+```
+
+脚本内嵌了最新版 `index.html`（base64），不下载任何东西：解码并校验 → 从运行中的 `node.exe` 命令行、常见路径、脚本所在目录自动定位站点 → 备份原 `index.html` 并保留 `/index_legacy.html` → 写入无 BOM 的 UTF-8 页面 → 校验首页与 `/api/data`。若提示找不到站点目录，把这个 `.ps1` 直接放进含 `index.html` 和 `server.js` 的目录再跑一次。每次改完页面要重新生成离线包：`node scripts/make-offline-deploy.js`。
+
+判断是否部署成功：脚本打印 `DEPLOYED=...`、`HOME_BYTES=... NEW_UI=True`；或直接访问首页看有没有「首页 / 广场 / 私信 / 我的」顶部导航与 `index_legacy.html`。
 
 `scripts/deploy-update.ps1` 会：定位站点目录 → 备份原 `index.html`（同时保留 `/index_legacy.html` 入口）→ 从本仓库下载最新版并校验 → 只替换这一个文件 → 打印 `/api/data` 的帖子/用户数确认数据没动。**不修改** `server.js`、`data.json`、`config.json`、`auth.json`，也无需重启服务（静态文件按请求实时读取）。
 
@@ -84,7 +103,7 @@ irm https://raw.githubusercontent.com/Jinia7/zhaodazi/main/scripts/deploy-update
 边界（如实说明）：
 
 - 现有后端**没有会话令牌与接口鉴权**，本机演示账号发出的内容同样会写入服务器；正式上线前必须补鉴权。
-- 线上后端 `/api/auth/email` 返回 404、SMTP 曾报 535，服务器邮箱验证码登录目前不可用；本机演示登录仍可体验。
+- 线上后端 `/api/auth/email` 返回 404（旧版接口），前端已做兼容、不再把登录挡在门外；但 SMTP 曾报 535，服务器能否发出或返回可用验证码取决于后端发信配置，本机演示登录始终可用。
 - 个人资料、兴趣、想看仍只存本机：`/api/data` 是公开读接口，不宜把私有偏好写进去；需要同步得先在后端加账号级接口。
 - 线上 `http://47.114.121.11:3000` 的首页是否已是新版，取决于是否跑过上一节的部署命令；本机预览已连真库，**不等于**线上页面已更新。
 
@@ -123,9 +142,11 @@ archive/pages/  原始与历史业务网页
 previews/       手机 / 电脑预览截图
 docs/           修复报告与配置说明（部分对应历史版本）
 scripts/        Windows 部署与升级脚本（历史归档）
-  deploy-update.ps1 真实服务器一键替换页面（备份 + 保留旧页入口）
-  preview-server.js 纯静态托管最新版页面，供预览面板绕过 CSP 连真库
-  demo-server.js  本地演示端口：挂最新版页面 + 模拟四个登录接口
+  deploy-update.ps1      真实服务器一键替换页面（联网下载，备份 + 保留旧页入口）
+  deploy-offline.ps1      离线部署包：内嵌最新版页面，服务器零联网也能替换（由下方脚本生成）
+  make-offline-deploy.js  改完 index.html 后重新生成 deploy-offline.ps1
+  preview-server.js       纯静态托管最新版页面，供预览面板绕过 CSP 连真库
+  demo-server.js          本地演示端口：挂最新版页面 + 模拟四个登录接口
 tools/          页面生成与图像分析脚本
 PROJECT.txt     项目入口说明
 work.md         工作记录、已知问题与待办
