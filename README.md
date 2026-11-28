@@ -79,6 +79,8 @@ irm https://raw.githubusercontent.com/Jinia7/zhaodazi/main/scripts/deploy-update
 
 「我的 → 设置 · 账号与安全」里有真实服务器状态卡：显示连接状态、帖子 / 用户 / 消息数量与实际地址，可一键「刷新真实数据」或「切回本机演示」。
 
+预览环境说明：WorkBuddy 内置预览面板带 CSP（`connect-src` 只允许本地地址），会拦截页面直连外部服务器，此时状态卡显示「未连接」——这是容器限制，不是代码问题。用浏览器直接打开 `index.html`（`file://`），或 `node scripts/preview-server.js` 后访问 `http://127.0.0.1:3002/`（纯静态托管、不模拟任何数据、不注入脚本），都能连上真库。部署到服务器后同源访问没有此限制。
+
 边界（如实说明）：
 
 - 现有后端**没有会话令牌与接口鉴权**，本机演示账号发出的内容同样会写入服务器；正式上线前必须补鉴权。
@@ -122,6 +124,7 @@ previews/       手机 / 电脑预览截图
 docs/           修复报告与配置说明（部分对应历史版本）
 scripts/        Windows 部署与升级脚本（历史归档）
   deploy-update.ps1 真实服务器一键替换页面（备份 + 保留旧页入口）
+  preview-server.js 纯静态托管最新版页面，供预览面板绕过 CSP 连真库
   demo-server.js  本地演示端口：挂最新版页面 + 模拟四个登录接口
 tools/          页面生成与图像分析脚本
 PROJECT.txt     项目入口说明
