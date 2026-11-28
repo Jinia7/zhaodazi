@@ -53,8 +53,10 @@ node scripts/demo-server.js
 这个地址是带真实 `data.json` 数据的 Node 服务（站点目录在服务器 `C:\buddy-server`），仓库里的 `index.html` 不会自动同步过去。在**服务器远程桌面的 PowerShell** 里粘贴执行：
 
 ```
-irm https://cdn.jsdelivr.net/gh/Jinia7/zhaodazi@main/scripts/deploy-update.ps1 | iex
+irm https://raw.githubusercontent.com/Jinia7/zhaodazi/main/scripts/deploy-update.ps1 | iex
 ```
+
+用 `raw.githubusercontent.com` 而非 jsDelivr `@main`，因为后者可能缓存几分钟到几小时，导致拉到旧脚本 / 旧页面。脚本下载页面时也优先走 raw，并用 `siteStateBox` 标记校验版本，遇到旧缓存会自动换源、不会拿旧页覆盖线上。
 
 `scripts/deploy-update.ps1` 会：定位站点目录 → 备份原 `index.html`（同时保留 `/index_legacy.html` 入口）→ 从本仓库下载最新版并校验 → 只替换这一个文件 → 打印 `/api/data` 的帖子/用户数确认数据没动。**不修改** `server.js`、`data.json`、`config.json`、`auth.json`，也无需重启服务（静态文件按请求实时读取）。
 

@@ -37,14 +37,15 @@ $local = Join-Path $dir 'index_new.html'
 $ok = $false
 if (Test-Path $local) {
   $len = (Get-Item $local).Length
-  if ($len -gt 100000 -and (Select-String -Path $local -Pattern 'acctDemo' -Quiet)) {
+  if ($len -gt 100000 -and (Select-String -Path $local -Pattern 'siteStateBox' -Quiet)) {
     Copy-Item $local $tmp -Force; $ok = $true; Write-Host "SOURCE=LOCAL index_new.html ($len bytes)"
   }
 }
 if (-not $ok) {
+  # raw.githubusercontent.com has no CDN cache; jsDelivr @main may serve a stale copy for a while.
   $urls = @(
-    'https://cdn.jsdelivr.net/gh/Jinia7/zhaodazi@main/index.html',
     'https://raw.githubusercontent.com/Jinia7/zhaodazi/main/index.html',
+    'https://cdn.jsdelivr.net/gh/Jinia7/zhaodazi@main/index.html',
     'https://gcore.jsdelivr.net/gh/Jinia7/zhaodazi@main/index.html',
     'https://fastly.jsdelivr.net/gh/Jinia7/zhaodazi@main/index.html'
   )
@@ -52,7 +53,7 @@ if (-not $ok) {
     try {
       Invoke-WebRequest -Uri $u -OutFile $tmp -UseBasicParsing -TimeoutSec 60
       $len = (Get-Item $tmp).Length
-      if ($len -gt 100000 -and (Select-String -Path $tmp -Pattern 'acctDemo' -Quiet)) {
+      if ($len -gt 100000 -and (Select-String -Path $tmp -Pattern 'siteStateBox' -Quiet)) {
         $ok = $true; Write-Host "SOURCE=$u ($len bytes)"; break
       }
       Write-Host "STALE_OR_INVALID=$u ($len bytes)"
@@ -76,7 +77,7 @@ try {
 
 try {
   $h = (Invoke-WebRequest 'http://localhost:3000/' -UseBasicParsing -TimeoutSec 10).Content
-  $newUI = $h.Contains('acctDemo')
+  $newUI = $h.Contains('siteStateBox')
   Write-Host "HOME_BYTES=$($h.Length) NEW_UI=$newUI"
 } catch { Write-Host 'HOME_CHECK_SKIPPED' }
 
