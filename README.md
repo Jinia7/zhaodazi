@@ -48,6 +48,18 @@ node scripts/demo-server.js
 - 手机同 WiFi 演示：`HOST=0.0.0.0 node scripts/demo-server.js`，访问终端打印的局域网地址。自定义端口/验证码：`PORT=8080 DEMO_CODE=654321 node scripts/demo-server.js`。
 - 旧版线上页面里的四位演示码 `1234` 只属于旧前端，不适用于最新版。
 
+## 部署到真实服务器（`http://47.114.121.11:3000`）
+
+这个地址是带真实 `data.json` 数据的 Node 服务（站点目录在服务器 `C:\buddy-server`），仓库里的 `index.html` 不会自动同步过去。在**服务器远程桌面的 PowerShell** 里粘贴执行：
+
+```
+irm https://cdn.jsdelivr.net/gh/Jinia7/zhaodazi@main/scripts/deploy-update.ps1 | iex
+```
+
+`scripts/deploy-update.ps1` 会：定位站点目录 → 备份原 `index.html`（同时保留 `/index_legacy.html` 入口）→ 从本仓库下载最新版并校验 → 只替换这一个文件 → 打印 `/api/data` 的帖子/用户数确认数据没动。**不修改** `server.js`、`data.json`、`config.json`、`auth.json`，也无需重启服务（静态文件按请求实时读取）。
+
+注意：新版页面是静态原型，帖子 / 私信 / 兴趣仍存浏览器 `localStorage`；真实共享帖子与私信仍在旧业务页 `/index_legacy.html`。要让新版页面读写后端数据库，需要另外做接口对接，不是替换 `index.html` 能完成的。
+
 ## 配置邮箱验证码
 
 登录用 QQ 邮箱 SMTP 发验证码。通过环境变量注入，模板见 `deploy/.env.example`：
