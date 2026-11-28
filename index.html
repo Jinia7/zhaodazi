@@ -239,6 +239,13 @@ body.profile-mode .profile-bar{display:flex}
 .acct-feedback:empty{display:none}
 .acct-feedback.err{color:#A33;background:#FFF0F0}
 .acct-feedback.ok{color:#1E6B3A;background:#EAF7EE}
+.acct-demo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;
+  padding:9px 11px;border-radius:10px;background:#F2F0FF;border:1px dashed #C9BDF5;
+  font-size:11px;color:#4B3A82;line-height:1.6}
+.acct-demo[hidden]{display:none}
+.acct-demo b{font-size:14px;font-weight:800;letter-spacing:2px;color:#2B1F63}
+.acct-demo button{border:0;background:#4B3A82;color:#fff;border-radius:8px;
+  padding:5px 10px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .acct-mail{font-size:14px;font-weight:800;color:#1A1A1A;overflow-wrap:anywhere;margin-top:12px}
 .acct-btns{display:flex;gap:8px;margin-top:14px}
 .acct-btns button{flex:1;border:1px solid #1C1C1E;background:#fff;color:#1C1C1E;
@@ -1696,6 +1703,10 @@ body{max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;
           <input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字验证码">
           <button type="button" id="acctSendBtn" onclick="sendAccountCode()">获取验证码</button>
         </div>
+        <div class="acct-demo" id="acctDemo" hidden>
+          <span>演示验证码</span><b id="acctDemoCode">123456</b>
+          <button type="button" onclick="fillDemoCode()">一键填入</button>
+        </div>
         <div class="acct-feedback" id="acctFeedback" role="status"></div>
         <button class="pf-save" type="submit">用邮箱登录 ↗</button>
         <p class="pf-note" id="acctFormNote"></p>
@@ -1710,7 +1721,7 @@ body{max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;
         <div class="acct-feedback" id="acctSrvFeedback" role="status"></div>
         <details>
           <summary>接服务器时改哪里（点开看接口清单）</summary>
-          <p>本机演示不发邮件、不校验验证码，也不会发出任何网络请求，只在当前浏览器记录邮箱与登录时间。填好服务器地址后，下面四个请求会真正走到后端，页面其它部分不用改：</p>
+          <p>本机演示不发邮件、不校验验证码，也不会发出任何网络请求，只在当前浏览器记录邮箱与登录时间；演示验证码固定为 <code>123456</code>。运行 <code>node scripts/demo-server.js</code> 可起本地演示端口，把地址填进上方输入框就能完整走一遍下面四个接口，不发真实邮件。接正式服务器时页面其它部分不用改：</p>
           <ul>
             <li><code>GET /api/auth/email</code> 查询邮箱验证是否启用</li>
             <li><code>POST /api/send-code</code> 发送验证码，参数 <code>{account}</code></li>
@@ -1934,7 +1945,19 @@ function saveEditProfile(e){
    接服务器时只需在面板里填 apiBase，AccountAPI 会自动切到真实请求。 */
 const ACCOUNT_KEY='tongpin_account:me', ACCOUNT_CFG_KEY='tongpin_account_cfg:me';
 const ACCOUNT_EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-let accountTimer=null,accountSeconds=0;
+/* 演示端口固定验证码：只在演示环境显示，真实服务器不会返回验证码 */
+const DEMO_CODE='123456';
+let accountTimer=null,accountSeconds=0,accountDemo=false;
+function demoCode(){
+  const c=window.__TP_DEMO_CODE__;
+  return (c&&/^\d{6}$/.test(c))?c:DEMO_CODE;
+}
+function fillDemoCode(){
+  const el=document.getElementById('acctCode');
+  if(!el)return;
+  el.value=demoCode();el.focus();
+  accountFeedback('acctFeedback','已填入演示验证码 '+demoCode()+'，点「用邮箱登录」即可','ok');
+}
 function accountCfg(){const v=readLocal(ACCOUNT_CFG_KEY,{});return (v&&typeof v==='object')?v:{};}
 function accountApiBase(){const b=String(accountCfg().apiBase||'').trim().replace(/\/+$/,'');return /^https?:\/\//i.test(b)?b:'';}
 function accountState(){
@@ -1967,14 +1990,16 @@ const AccountAPI={
     try{
       const r=await fetch(accountApiBase()+'/api/auth/email',{cache:'no-store'});
       const d=await r.json();
-      return {enabled:!!d.enabled,resendAfterSeconds:d.resendAfterSeconds||60};
+      return {enabled:!!d.enabled,resendAfterSeconds:d.resendAfterSeconds||60,
+        demo:!!d.demo,demoCode:d.demoCode||''};
     }catch(e){return {enabled:false,error:'连不上服务器，请检查地址与跨域设置'};}
   },
   async sendCode(account){
-    if(this.mode==='local')return {ok:true,local:true,note:'当前是本机演示，不会真的发邮件，也不会联网。接服务器后这里会向邮箱发送 6 位验证码；现在填任意 6 位数字，点「用邮箱登录」即可体验流程。'};
+    if(this.mode==='local')return {ok:true,local:true,note:'当前是本机演示，不会真的发邮件，也不会联网。演示验证码是 '+demoCode()+'，点「一键填入」或填任意 6 位数字，再点「用邮箱登录」即可体验流程。'};
     try{
       const d=await accountReq('/api/send-code',{account,type:'email'});
-      return d.ok?{ok:true,resendAfterSeconds:d.resendAfterSeconds||60}:{ok:false,error:d.error||'验证码发送失败，请稍后重试'};
+      return d.ok?{ok:true,resendAfterSeconds:d.resendAfterSeconds||60,demo:!!d.demo,demoCode:d.demoCode||''}
+        :{ok:false,error:d.error||'验证码发送失败，请稍后重试'};
     }catch(e){return {ok:false,error:'连不上服务器，请检查地址与跨域设置'};}
   },
   async verify(account,code){
@@ -2024,6 +2049,8 @@ function renderAccount(){
   tag.classList.toggle('server',mode==='server');
   const form=document.getElementById('acctForm'),logged=document.getElementById('acctLogged');
   form.hidden=!!s;logged.hidden=!s;
+  const demoBox=document.getElementById('acctDemo');
+  if(demoBox){demoBox.hidden=!(mode==='local'||accountDemo);setText('acctDemoCode',demoCode());}
   if(s){
     setText('acctMail',accountMask(s.account));
     setText('acctLoggedNote',s.mode==='server'
@@ -2031,7 +2058,7 @@ function renderAccount(){
       :'本机演示记录不代表真实账号；验证码未保存，退出后本机记录即消失。');
   }
   setText('acctFormNote',mode==='local'
-    ?'静态原型阶段不会发送邮件，也不会向服务器上传任何内容；验证码不保存，邮箱只存在当前浏览器。接服务器后在下方填地址即可切换为真实邮箱验证码登录。'
+    ?'静态原型阶段不会发送邮件，也不会向服务器上传任何内容；演示验证码固定为 123456，验证码不保存，邮箱只存在当前浏览器。接服务器后在下方填地址即可切换为真实邮箱验证码登录。'
     :'验证码由服务器发送并校验，前端不显示、不保存验证码；邮箱仅作为本机显示用。');
   const email=document.getElementById('acctEmail');
   if(email&&!email.value)email.value=s?s.account:(accountCfg().lastEmail||'');
@@ -2051,9 +2078,15 @@ function openAccount(){
   renderAccount();
   document.getElementById('accountMask').classList.add('show');
   if(AccountAPI.mode==='server'){
-    AccountAPI.status().then(r=>accountFeedback('acctSrvFeedback',
-      r.error?r.error:(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱'),
-      (r.error||!r.enabled)?'err':'ok'));
+    AccountAPI.status().then(r=>{
+      accountDemo=!!r.demo;
+      if(r.demo&&r.demoCode)window.__TP_DEMO_CODE__=r.demoCode;
+      renderAccount();
+      accountFeedback('acctSrvFeedback',
+        r.error?r.error:(r.demo?'已连接演示端口：不发邮件，验证码 '+demoCode()+'，可直接登录'
+          :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱')),
+        (r.error||(!r.enabled&&!r.demo))?'err':'ok');
+    });
   }
 }
 async function sendAccountCode(){
@@ -2063,6 +2096,12 @@ async function sendAccountCode(){
   const r=await AccountAPI.sendCode(account);
   if(!r.ok){accountFeedback('acctFeedback',r.error||'发送失败','err');accountStopCountdown();return;}
   if(r.local){accountFeedback('acctFeedback',r.note,'ok');accountStopCountdown();return;}
+  if(r.demo){
+    if(r.demoCode)window.__TP_DEMO_CODE__=r.demoCode;
+    renderAccount();
+    accountFeedback('acctFeedback','演示端口不发邮件，验证码就是 '+demoCode()+'，点「一键填入」后登录即可','ok');
+    accountStopCountdown();return;
+  }
   accountFeedback('acctFeedback','验证码已发送到 '+accountMask(account)+'，5 分钟内有效，没收到请看看垃圾箱','ok');
   accountStartCountdown(r.resendAfterSeconds||60);
 }
@@ -2110,15 +2149,20 @@ async function saveAccountServer(){
   writeLocal(ACCOUNT_CFG_KEY,cfg);
   accountStopCountdown();renderAccount();
   if(!cfg.apiBase){
+    accountDemo=false;delete window.__TP_DEMO_CODE__;renderAccount();
     accountFeedback('acctSrvFeedback','已切回本机演示，不会发出任何网络请求','ok');
     toast('已切回本机演示');return;
   }
   accountFeedback('acctSrvFeedback','正在连接服务器…','');
   const r=await AccountAPI.status();
+  accountDemo=!!r.demo;
+  if(r.demo&&r.demoCode)window.__TP_DEMO_CODE__=r.demoCode;
+  renderAccount();
   accountFeedback('acctSrvFeedback',r.error?r.error
-    :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱'),
-    (r.error||!r.enabled)?'err':'ok');
-  toast(r.error?'服务器连接失败':'已连接服务器');
+    :(r.demo?'已连接演示端口：不发邮件，验证码 '+demoCode()
+      :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱')),
+    (r.error||(!r.enabled&&!r.demo))?'err':'ok');
+  toast(r.error?'服务器连接失败':(r.demo?'已连接演示端口':'已连接服务器'));
 }
 
 let toastTimer=null;
