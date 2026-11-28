@@ -973,7 +973,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   #squareView,.chat-view,.cd-wrap{max-width:900px}
   .tabbar{width:min(600px,calc(100% - 48px))!important;height:64px!important}
   .tab{width:52px!important;height:52px!important}
-  .interest-mask{left:50%;right:auto;width:430px;transform:translateX(-50%)}
+  /* 兴趣引导：网页版不再用 430px 手机竖条，改成居中大弹窗（左右分栏） */
+  .interest-mask{left:0;right:0;width:auto;transform:none;box-shadow:none;
+    background:rgba(28,24,20,.44);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .interest-mask.show{display:grid;place-items:center;padding:32px}
+  .interest-wrap{width:min(1040px,100%);max-width:none;min-height:0;
+    background:#fff;border-radius:30px;box-shadow:0 28px 80px rgba(20,16,12,.30);
+    padding:50px 54px 44px;display:grid;
+    grid-template-columns:minmax(0,5fr) minmax(0,6fr);
+    grid-template-areas:"head stage" "foot stage";grid-template-rows:auto auto;
+    align-content:center;column-gap:46px;overflow:hidden}
+  .interest-down{display:none}
+  .interest-head{grid-area:head;align-self:end;display:block}
+  .interest-head h2{font-size:44px;line-height:1.16;letter-spacing:-1.2px}
+  .interest-sub{font-size:15px;line-height:1.75;max-width:400px;margin-top:18px}
+  .interest-count{margin-top:22px;font-size:13px;padding:7px 14px}
+  .interest-skip{position:absolute;top:26px;right:32px;font-size:14px;padding:10px 22px}
+  .interest-stage{grid-area:stage;padding:0;justify-content:center}
+  .interest-svg{max-width:500px;max-height:calc(100vh - 180px)}
+  .interest-foot{grid-area:foot;align-self:start;position:static;background:none;
+    padding:32px 0 0;max-width:400px}
+  .interest-go{font-size:16px;padding:17px}
+  .interest-note{font-size:12px}
 }
 </style>
 </head>
