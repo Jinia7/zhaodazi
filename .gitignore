@@ -1,0 +1,23 @@
+# Local credentials and live runtime state
+.env
+.env.*
+!.env.example
+**/config.json
+**/auth.json
+**/data.json
+!deploy/data.json
+*.log
+*.pem
+*.key
+node_modules/
+.workbuddy/
+__pycache__/
+
+# 调试产物与浏览器临时 profile（体积大且可能含本地浏览数据，不入库）
+.chrome-tmp*/
+.look-tmp1/
+_debug.html
+previews/_dom_tmp.html
+
+# 原件含明文服务器远程桌面凭据，不入库；仓库内改放脱敏副本
+docs/0_先看这里.txt

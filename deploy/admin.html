@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同频 · 数据管理</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F6F7;color:#1C1C1E;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:32px 16px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 6px}
+.sub{font-size:13px;color:#8E8E93;margin:0 0 24px}
+.card{background:#fff;border:1px solid #EBEBEE;border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:500;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+input{flex:1;min-width:180px;border:1px solid #EBEBEE;background:#F6F6F7;border-radius:9px;padding:10px 12px;font-size:13px;outline:0;font-family:inherit}
+button{border:0;background:#FF6B4A;color:#fff;font-size:13px;padding:10px 18px;border-radius:9px;cursor:pointer;white-space:nowrap}
+button.gray{background:#8E8E93}
+button:hover{opacity:.88}
+.stat{display:flex;gap:28px;margin-bottom:8px}
+.stat div b{display:block;font-size:22px;font-weight:500}
+.stat div span{font-size:12px;color:#8E8E93}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #EBEBEE;vertical-align:middle}
+th{color:#8E8E93;font-weight:400}
+td.title{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.del{border:0;background:#FCEBEB;color:#A32D2D;font-size:11px;padding:4px 9px;border-radius:6px;cursor:pointer}
+.msg{font-size:12px;color:#0F6E56;background:#E1F5EE;padding:10px 12px;border-radius:8px;margin-top:10px;display:none}
+.msg.show{display:block}
+a{color:#FF6B4A;text-decoration:none;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>同频 · 数据管理</h1>
+  <p class="sub">服务器共享数据库管理面板 · 所有访客看到的数据都在这里</p>
+
+  <div class="card">
+    <h2>数据概览</h2>
+    <div class="stat">
+      <div><b id="cntPosts">-</b><span>帖子</span></div>
+      <div><b id="cntMsgs">-</b><span>私信</span></div>
+    </div>
+    <div class="row">
+      <a href="/" target="_blank">打开网站 →</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>发布新活动（所有人可见）</h2>
+    <div class="row"><input id="t" placeholder="活动标题，例：周末看展找搭子"></div>
+    <div class="row"><input id="w" placeholder="时间地点，例：12.18 19:30 · 天津大剧院"></div>
+    <div class="row"><input id="j" placeholder="票价/人数，例：¥280起"></div>
+    <div class="row">
+      <select id="c" style="border:1px solid #EBEBEE;border-radius:9px;padding:10px;font-size:13px">
+        <option value="exhibition">展览</option><option value="concert">演唱会</option>
+        <option value="music">音乐会</option><option value="drama">话剧舞剧</option>
+        <option value="comedy">相声</option><option value="anime">漫展</option><option value="ballet">芭蕾</option>
+      </select>
+      <button onclick="addPost()">发布</button>
+    </div>
+    <div class="msg" id="m1"></div>
+  </div>
+
+  <div class="card">
+    <h2>帖子列表</h2>
+    <table><thead><tr><th>标题</th><th>类别</th><th>信息</th><th>操作</th></tr></thead><tbody id="list"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>危险操作</h2>
+    <div class="row"><button class="gray" onclick="reset()">重置为初始数据（11条真实活动）</button></div>
+    <div class="msg" id="m2"></div>
+  </div>
+</div>
+<script>
+const catNames={exhibition:'展览',concert:'演唱会',music:'音乐会',drama:'话剧舞剧',comedy:'相声',anime:'漫展',ballet:'芭蕾'};
+async function load(){
+  const d=await (await fetch('/api/data',{cache:'no-store'})).json();
+  document.getElementById('cntPosts').textContent=d.posts.length;
+  document.getElementById('cntMsgs').textContent=d.messages.length;
+  document.getElementById('list').innerHTML=d.posts.map((p,i)=>`
+    <tr><td class="title">${p.title}</td><td>${catNames[p.cat]||p.cat}</td><td>${p.meta}</td>
+    <td><button class="del" onclick="del(${i},'${p.title.replace(/'/g,"\\'")}')">删除</button></td></tr>`).join('');
+}
+function tip(id,msg){const e=document.getElementById(id);e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
+async function addPost(){
+  const t=document.getElementById('t').value.trim();
+  if(!t){alert('请填标题');return}
+  const p={cat:document.getElementById('c').value,title:t,
+    meta:document.getElementById('w').value.trim()||'时间待定',
+    join:document.getElementById('j').value.trim()||'招募中',
+    user:'我',tags:['我来发起'],img:'photo-1518998053901-5348d3961a04',av:'photo-1494790108377-be9c29b29330'};
+  await fetch('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+  document.getElementById('t').value='';document.getElementById('w').value='';document.getElementById('j').value='';
+  tip('m1','发布成功，所有人可见');load();
+}
+async function del(i,title){
+  if(!confirm('确认删除：'+title))return;
+  await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title})});
+  tip('m2','已删除');load();
+}
+async function reset(){
+  if(!confirm('确认重置？你发布的所有帖子会消失'))return;
+  await fetch('/api/reset',{method:'POST'});
+  tip('m2','已重置为初始数据');load();
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>同频 · 兴趣搭子</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:#FFFFFF;color:#111;min-height:100vh;-webkit-font-smoothing:antialiased;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
+button,input{font-family:inherit}
+.app{width:100%;min-height:100vh}
+
+/* ===== 顶部通栏导航：手机与桌面共用 ===== */
+.topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #EFEFEF}
+.topbar-in{max-width:1280px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;
+  background:#D9C9B6;border:0;cursor:pointer;padding:0;overflow:hidden}
+.greet{flex:1;min-width:0;text-align:left}
+.greet b{display:block;font-size:16px;font-weight:700;color:#111111;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.greet span{display:block;font-size:11px;color:#777777;margin-top:3px;font-weight:500}
+.navlinks{display:none;align-items:center;gap:4px;margin-left:auto}
+.navlinks button{border:0;background:transparent;color:#555;font-size:13px;font-weight:600;
+  padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.navlinks button:hover{background:#F3F1F8;color:#171717}
+.navlinks button.cur{background:#171717;color:#fff}
+.search{width:40px;height:40px;border-radius:50%;border:1px solid #E6E6E6;background:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0;margin-left:auto}
+.search:hover{border-color:#171717}
+.search svg{stroke:#333333}
+
+/* ===== 主内容：手机优先，单列自适应 ===== */
+.main{max-width:1280px;margin:0 auto;padding:16px 16px 108px;overflow:hidden}
+
+/* 本周主打横幅 */
+.daily{margin:0 0 18px;height:186px;background:#C8B8F5;border-radius:24px;
+  padding:22px 20px;position:relative;overflow:hidden;cursor:pointer}
+.daily h2{font-size:29px;font-weight:800;line-height:1.05;letter-spacing:-.8px;color:#141018;
+  position:relative;z-index:2;width:200px}
+.daily .sub{font-size:11px;font-weight:600;color:#2A2233;margin-top:10px;position:relative;z-index:2;line-height:1.55}
+.stack{display:flex;align-items:center;position:absolute;left:20px;bottom:18px;z-index:2}
+.stack img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #C8B8F5;
+  margin-right:-9px;background:#D9C9B6}
+.stack .more{width:28px;height:28px;border-radius:50%;background:#4B3A82;color:#fff;
+  font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  border:2px solid #C8B8F5;margin-right:-9px}
+.deco-daily{position:absolute;right:-10px;top:12px;width:140px;height:140px;z-index:1}
+
+/* 活动分类栏（沿用项目原主色 #FF6B4A） */
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  scroll-snap-type:x proximity;padding-bottom:2px;margin-bottom:20px}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;min-width:72px;height:56px;padding:0 18px;border-radius:999px;
+  background:#F7F7F8;border:1px solid transparent;color:#8A8A90;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;
+  scroll-snap-align:start;transition:background .15s,color .15s}
+.cat:hover{background:#F0F0F2}
+.cat.on{background:#FF6B4A;border-color:#FF6B4A;color:#fff;font-weight:700}
+.cat.on:hover{background:#FF6B4A}
+
+/* 板块标题 */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.sec h2{font-size:24px;font-weight:800;letter-spacing:-.5px;color:#111}
+.sec small{font-size:11px;color:#777;font-weight:600}
+
+/* 推荐卡片 */
+.grid{height:268px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:176px 82px;
+  gap:10px;margin-bottom:24px}
+.card{border-radius:20px;position:relative;overflow:hidden;cursor:pointer;padding:16px;min-width:0}
+.card.orange{background:#FFC266;grid-row:1 / span 2;display:flex;flex-direction:column}
+.card.blue{background:#B4D8F7}
+.card.pink{background:#F4B8E2;display:flex;align-items:center;justify-content:center;gap:10px;padding:0}
+.tag{display:inline-block;align-self:flex-start;width:fit-content;
+  background:rgba(255,255,255,.55);border-radius:999px;
+  padding:5px 11px;font-size:10px;font-weight:600;color:#3A332A}
+.card h3{font-size:17px;font-weight:800;letter-spacing:-.4px;color:#1A1A1A;margin-top:14px;
+  position:relative;z-index:2;line-height:1.3}
+.card .info{font-size:11.5px;font-weight:600;color:#3A332A;line-height:1.7;margin-top:8px;
+  position:relative;z-index:2}
+.trainer{display:flex;align-items:center;gap:8px;margin-top:auto;position:relative;z-index:2}
+.trainer img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#D9C9B6}
+.trainer small{display:block;font-size:10px;color:#5A4C36;font-weight:500}
+.trainer b{display:block;font-size:11px;color:#2A2418;font-weight:700}
+.deco-balance{position:absolute;right:-8px;bottom:-10px;width:104px;height:112px}
+.social{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);
+  display:flex;align-items:center;justify-content:center;background:transparent;padding:0;cursor:pointer}
+.social svg{stroke:#fff;fill:none}
+
+/* 全部活动 */
+.list h2{font-size:20px;font-weight:800;letter-spacing:-.4px;color:#111;margin-bottom:12px}
+.act{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #EFEFEF;
+  border-radius:16px;margin-bottom:8px;cursor:pointer;background:#fff;transition:border-color .15s,box-shadow .15s}
+.act:hover{border-color:#C8B8F5;box-shadow:0 4px 14px rgba(75,58,130,.08)}
+.act-tag{font-size:9px;font-weight:700;color:#332B22;padding:4px 8px;border-radius:999px;
+  flex:none;white-space:nowrap}
+.act-main{flex:1;min-width:0}
+.act-main b{display:block;font-size:11.5px;font-weight:700;color:#1A1A1A;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-main small{display:block;font-size:10px;color:#888;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-price{font-size:10px;font-weight:700;color:#111;flex:none;white-space:nowrap}
+
+/* 黑色胶囊导航：五个板块，白色细线图标，无文字 */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100% - 32px),420px);
+  height:68px;background:#171717;border-radius:999px;display:flex;align-items:center;
+  justify-content:space-around;padding:0 8px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tab{width:56px;height:56px;flex:none;border:0;background:transparent;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tab svg{stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:#fff}
+.tab.on svg{stroke:#171717;fill:none}
+.tab.on.home-tab svg{fill:#171717;stroke:#171717}
+
+/* ===== 我的页（参考 Profile 配色排版） ===== */
+#profileView{display:none}
+body.profile-mode{background:#F7F8F5}
+body.profile-mode #homeView{display:none}
+body.profile-mode #profileView{display:block}
+.profile-bar{display:none}
+body.profile-mode .topbar-in:not(.profile-bar){display:none}
+body.profile-mode .profile-bar{display:flex}
+.profile-bar{position:relative;justify-content:space-between}
+.profile-bar .pb-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:17px;font-weight:700;color:#1A1A1A;white-space:nowrap}
+.pb-btn{width:40px;height:40px;border-radius:50%;border:1px solid #ECECEC;background:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.pb-btn svg{stroke:#1A1A1A;fill:none}
+.pf{max-width:560px;margin:0 auto;padding:22px 4px 20px}
+.pf-user{display:flex;align-items:center;gap:16px}
+.pf-avatar{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#D9C9B6;flex:none;
+  display:flex;align-items:center;justify-content:center;position:relative}
+.pf-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.pf-avatar span{font-size:24px;font-weight:800;color:#7A6350}
+.pf-name{font-size:22px;font-weight:800;color:#1A1A1A;letter-spacing:-.3px}
+.pf-place{font-size:13px;color:#8A8A8E;margin-top:3px}
+.pf-stats{display:flex;align-items:center;gap:26px;margin:22px 0 18px}
+.pf-stat small{display:block;font-size:12px;color:#8A8A8E;font-weight:500}
+.pf-stat b{display:block;font-size:19px;font-weight:800;color:#1A1A1A;margin-top:2px}
+.pf-actions{margin-left:auto;display:flex;gap:10px}
+.pf-act{width:44px;height:44px;border-radius:50%;background:#fff;border:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.pf-act svg{stroke:#1A1A1A;fill:none}
+.pf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.pf-card{border-radius:20px;padding:15px 12px;min-height:88px;
+  display:flex;flex-direction:column;justify-content:space-between}
+.pf-card small{font-size:11px;color:#3A4A42;font-weight:600}
+.pf-card b{font-size:20px;font-weight:800;color:#1A1A1A;letter-spacing:-.4px;line-height:1.2}
+.pf-card.green{background:#BCE8C8}
+.pf-card.blue{background:#B8E4F2}
+.pf-card.orange{background:#FFD08A}
+.pf-list{background:#FFFFFF;border-radius:22px;overflow:hidden;border:1px solid #EFEFED}
+.pf-row{display:flex;align-items:center;gap:14px;padding:15px 16px;cursor:pointer;
+  border-bottom:1px solid #F0F0EE}
+.pf-row:last-child{border-bottom:0}
+.pf-row .pf-ico{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center}
+.pf-row .pf-ico svg{stroke:#1A1A1A;fill:none}
+.pf-row .pf-txt{flex:1;min-width:0}
+.pf-row .pf-txt b{display:block;font-size:14px;font-weight:700;color:#1A1A1A}
+.pf-row .pf-txt small{display:block;font-size:11px;color:#8A8A8E;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-row .pf-chev{stroke:#1A1A1A;fill:none;flex:none}
+@media(min-width:768px){
+  .pf{max-width:620px;padding:32px 0 24px}
+  .pf-avatar{width:76px;height:76px}
+  .pf-card{min-height:104px;padding:20px 16px}
+  .pf-card b{font-size:24px}
+  .pf-row{padding:18px 20px}
+}
+
+/* 浮层：脱离文档流，手机与桌面都能覆盖全屏 */
+.mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:40;
+  align-items:center;justify-content:center;padding:24px}
+.mask.show{display:flex}
+.panel{width:100%;max-width:460px;background:#fff;border-radius:20px;padding:20px;
+  box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.panel h3{font-size:16px;font-weight:800;color:#111;line-height:1.35;margin-bottom:12px}
+.panel .row{font-size:12px;color:#444;font-weight:500;line-height:1.9}
+.panel .row b{color:#111;font-weight:700}
+.panel .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.panel .tags em{font-style:normal;font-size:10px;font-weight:600;color:#4B3A82;
+  background:#EFEAFB;padding:4px 9px;border-radius:999px}
+.panel button{width:100%;border:0;background:#171717;color:#fff;font-size:12px;font-weight:600;
+  padding:11px;border-radius:10px;cursor:pointer;font-family:inherit}
+.panel input{width:100%;border:1px solid #E2E2E2;border-radius:10px;padding:11px 12px;
+  font-size:16px;outline:0;font-family:inherit;margin-bottom:10px}
+.toast{display:none;position:fixed;left:50%;bottom:96px;transform:translateX(-50%);
+  background:rgba(23,23,23,.92);color:#fff;font-size:11px;font-weight:500;
+  padding:9px 16px;border-radius:999px;white-space:nowrap;z-index:50}
+.toast.show{display:block}
+
+/* ===== 平板 ≥768px：两列 ===== */
+@media(min-width:768px){
+  .topbar-in{padding:14px 28px}
+  .main{padding:24px 28px 130px;max-width:980px}
+  .daily{height:230px;border-radius:28px;padding:30px 34px}
+  .daily h2{font-size:38px;width:auto;max-width:58%}
+  .daily .sub{font-size:13px;margin-top:12px}
+  .stack{left:34px;bottom:26px}
+  .stack img,.stack .more{width:32px;height:32px}
+  .deco-daily{width:220px;height:220px;right:0;top:-8px}
+  .cats{gap:10px;margin-bottom:26px}
+  .cat{flex:1 1 0;min-width:0;height:64px;padding:0 8px;font-size:15px}
+  .sec h2{font-size:28px}
+  .grid{grid-template-columns:repeat(2,1fr);grid-template-rows:none;height:auto;gap:14px;margin-bottom:28px}
+  .card.orange{grid-row:auto}
+  .card{min-height:270px;padding:22px;border-radius:24px}
+  .card.pink{min-height:270px}
+  .card h3{font-size:22px;margin-top:16px}
+  .card .info{font-size:13px}
+  .deco-balance{width:140px;height:150px}
+  .social{width:48px;height:48px}
+  .list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .list h2{grid-column:1/-1;margin-bottom:4px}
+  .act{margin-bottom:0}
+  .toast{bottom:100px}
+}
+
+/* ===== 桌面 ≥1100px：三列、顶部导航、铺满浏览器 ===== */
+@media(min-width:1100px){
+  .topbar-in{padding:16px 40px}
+  .greet{flex:none}
+  .greet b{font-size:17px}
+  .navlinks{display:flex;margin-left:auto}
+  .search{margin-left:8px}
+  .main{padding:32px 40px 56px;max-width:1280px}
+  .daily{height:280px;border-radius:32px;padding:40px 46px}
+  .daily h2{font-size:48px;max-width:52%}
+  .daily .sub{font-size:15px}
+  .stack{left:46px;bottom:34px}
+  .deco-daily{width:300px;height:300px;right:24px;top:-10px}
+  .cat{height:70px;font-size:16px}
+  .sec{margin-bottom:16px}
+  .sec h2{font-size:32px}
+  .grid{grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:36px}
+  .card{min-height:300px;padding:26px;border-radius:26px}
+  .card.pink{min-height:300px}
+  .card h3{font-size:24px}
+  .card .info{font-size:14px}
+  .list{grid-template-columns:repeat(3,1fr);gap:12px}
+  .list h2{font-size:26px}
+  .act{padding:14px 16px}
+  .act-main b{font-size:13px}
+  .act-main small{font-size:11px}
+  .tabbar{display:none}
+  .toast{bottom:32px}
+}
+
+@media(max-width:360px){
+  .grid{grid-template-rows:168px 78px}
+  .daily h2{font-size:26px;width:170px}
+  .act-price{font-size:9px}
+}
+
+/* ===== 广场：参考图米白底 + 五色纵向卡片 ===== */
+#squareView{display:none}
+body.square-mode{background:#F9F5EF}
+body.square-mode #homeView,body.square-mode #profileView{display:none}
+body.square-mode #squareView{display:block}
+body.square-mode .topbar{background:rgba(249,245,239,.96);border-bottom:1px solid #E9E3D9}
+body.square-mode .greet b{font-size:18px}
+.sq-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.sq-eyebrow{font-size:10px;letter-spacing:2px;color:#8A796A;font-weight:700;margin-bottom:7px}
+.sq-head h1{font-size:34px;line-height:1.12;letter-spacing:-1.5px;font-weight:800}
+.sq-head p{font-size:12px;color:#83796D;margin-top:10px;line-height:1.6}
+.sq-write{border:0;border-radius:50%;width:48px;height:48px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.sq-write svg{fill:none;stroke:currentColor}
+.sq-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sq-tabs{display:flex;gap:22px}
+.sq-tabs button{position:relative;border:0;padding:9px 0 11px;color:#998D80;background:none;font-size:16px;font-weight:600;cursor:pointer}
+.sq-tabs button.on{color:#191816;font-weight:800}
+.sq-tabs button.on:after{content:'';position:absolute;bottom:2px;left:50%;width:18px;height:3px;transform:translateX(-50%);border-radius:4px;background:#FC635A}
+.sq-order{border:0;background:none;font-size:11px;color:#817467;padding:6px;cursor:pointer}
+.sq-filters{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:2px 0 4px;margin-bottom:12px}
+.sq-filters::-webkit-scrollbar{display:none}
+.sq-chip{flex:none;border:1px solid #E8DFD4;background:transparent;border-radius:999px;font-size:11px;font-weight:600;padding:7px 13px;color:#87796A;cursor:pointer}
+.sq-chip.on{background:#23211F;border-color:#23211F;color:#fff}
+.sq-search{display:flex;align-items:center;gap:9px;border:1px solid #E8DFD4;border-radius:13px;padding:10px 12px;margin-bottom:16px}
+.sq-search svg{stroke:#8E8071;fill:none;flex:none}
+.sq-search input{border:0;outline:0;background:none;min-width:0;width:100%;font-size:13px;color:#24211E}
+.sq-search input::placeholder{color:#A49584}
+.sq-layout{display:grid;gap:24px}
+.sq-feed{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sq-card{--sqbg:#FC635A;--sqink:#34211F;background:var(--sqbg);color:var(--sqink);border-radius:19px;padding:17px 18px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s;isolation:isolate}
+.sq-card:hover{transform:translateY(-2px)}
+.sq-card:focus-visible,.sq-write:focus-visible{outline:3px solid #191816;outline-offset:3px}
+.sq-card-top{display:flex;align-items:center;gap:8px;position:relative;z-index:2;margin-bottom:11px}
+.sq-avatar{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+.sq-author{font-size:10px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%}
+.sq-kind{margin-left:auto;font-size:9px;border:1px solid currentColor;opacity:.72;border-radius:999px;padding:3px 7px;white-space:nowrap;flex:none}
+.sq-card h2{font-size:22px;letter-spacing:-.8px;line-height:1.22;font-weight:800;position:relative;z-index:2;max-width:82%;overflow-wrap:anywhere}
+.sq-summary{position:relative;z-index:2;font-size:11px;line-height:1.65;opacity:.85;margin-top:8px;max-width:82%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sq-meta{position:relative;z-index:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:9px;font-weight:500;margin-top:12px;opacity:.85}
+.sq-meta span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-bottom{position:relative;z-index:2;display:flex;align-items:center;gap:10px;margin-top:11px;padding-top:10px;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent)}
+.sq-topic{font-size:10px;font-weight:600;margin-right:auto}
+.sq-action{border:0;background:transparent;color:inherit;padding:3px;display:flex;align-items:center;gap:4px;font-size:10px;cursor:pointer}
+.sq-action svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sq-action.active svg{fill:currentColor}
+.sq-deco{position:absolute;right:-8px;top:40%;width:94px;height:94px;color:var(--sqink);opacity:.12;z-index:0;pointer-events:none;transform:rotate(-16deg)}
+.sq-note{font-size:10px;color:#938573;line-height:1.8;margin:0 0 15px;display:flex;gap:7px;align-items:flex-start}
+.sq-note:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#FC635A;flex:none;margin-top:6px}
+.sq-empty{padding:42px 20px;border:1px dashed #D8CCBC;border-radius:20px;text-align:center;color:#968573;background:#F5EFE5}
+.sq-empty b{display:block;color:#29241E;font-size:18px;margin:14px 0 10px}
+.sq-empty p{font-size:12px;line-height:1.9}
+.sq-empty button{margin-top:18px;border:0;border-radius:999px;background:#24211F;color:#fff;padding:11px 20px;cursor:pointer}
+.sq-aside{display:none}
+.sq-end{text-align:center;font-size:10px;color:#A18E79;margin-top:20px;letter-spacing:1px}
+.sq-dialog{width:min(100%,520px);max-height:85dvh;overflow:auto;background:#F9F5EF;border-radius:22px;padding:23px;color:#24211F}
+.sq-dialog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sq-dialog-header h2{font-size:23px;letter-spacing:-.7px}
+.sq-close{border:0;width:32px;height:32px;display:grid;place-items:center;background:#EDE5DA;border-radius:50%;cursor:pointer;font-size:21px;color:#24211F}
+.sq-dialog label{display:block;font-size:12px;font-weight:700;margin:16px 0 8px}
+.sq-dialog input,.sq-dialog textarea,.sq-dialog select{width:100%;border:1px solid #DCD2C5;border-radius:11px;background:#FFFCF7;padding:12px;color:#24211F;font:inherit;font-size:14px;outline:0}
+.sq-dialog textarea{height:118px;resize:vertical;line-height:1.7}
+.sq-dialog :is(input,textarea,select):focus{border-color:#FC635A}
+.sq-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sq-submit{width:100%;background:#171717;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:700;margin-top:19px;cursor:pointer}
+.sq-form-note{font-size:10px;color:#8C7A67;line-height:1.8;margin-top:10px}
+.sq-feedback{font-size:12px;color:#A03428;min-height:16px;margin-top:10px}
+.sq-detail-body{font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0}
+.sq-detail-meta{font-size:11px;color:#857361;line-height:1.8}
+.sq-detail-badge{display:inline-block;font-size:11px;padding:5px 10px;background:#FFCE00;border-radius:999px;margin-bottom:10px}
+body.square-mode .tabbar{box-shadow:0 8px 24px rgba(68,45,19,.18)}
+@media(min-width:768px){
+ .sq-head{margin-bottom:26px}.sq-head h1{font-size:46px}.sq-head p{font-size:14px}
+ .sq-feed{gap:14px}.sq-card{padding:24px 28px;border-radius:23px}.sq-card h2{font-size:27px}
+ .sq-summary{font-size:13px}.sq-meta{font-size:11px}.sq-author{font-size:12px}.sq-kind{font-size:10px}
+ .sq-avatar{width:34px;height:34px}.sq-topic,.sq-action{font-size:12px}.sq-deco{width:140px;height:140px;right:4px}
+ .sq-chip{font-size:12px}.sq-tools{margin-bottom:18px}
+}
+@media(min-width:1100px){
+ .sq-layout{grid-template-columns:minmax(0,1fr) 290px;align-items:start;gap:38px}
+ .sq-aside{display:block;position:sticky;top:110px}
+ .sq-aside-box{background:#EEE5D8;border-radius:22px;padding:23px;margin-bottom:16px}
+ .sq-aside-box h3{font-size:19px;margin-bottom:13px;letter-spacing:-.5px}
+ .sq-aside-box p{font-size:12px;color:#8A7864;line-height:1.9;margin-bottom:16px}
+ .sq-aside-box button{border:0;background:#24211F;color:#fff;border-radius:999px;padding:12px 18px;cursor:pointer;width:100%}
+ .sq-aside-tip{font-size:11px;line-height:2;color:#968573;padding:5px 13px}
+ .sq-aside-rule{border-top:1px solid #DED3C3;padding-top:18px;margin-top:16px}
+ #squareView{padding-top:34px}.sq-head h1{font-size:51px}
+}
+@media(prefers-reduced-motion:reduce){.sq-card{transition:none}.sq-card:hover{transform:none}}
+
+
+/* 精确参考结构覆盖：标题+数量，头像左/文字右，五色气泡连续堆叠。 */
+body.square-mode{background:#F9F5EF}
+body.square-mode .topbar{display:none}
+#squareView{max-width:1280px;padding:38px 24px 120px;overflow:visible}
+.sq-reference-head{display:flex;align-items:center;height:45px;gap:12px;margin-bottom:33px}
+.sq-reference-head h1{font-size:36px;line-height:1;font-weight:700;letter-spacing:-1.7px;margin-right:auto;color:#27231E}
+#sqCount{font-size:10px;color:#8C8479;white-space:nowrap}
+.sq-reference-write{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:#EEE6DA;color:#423B32;display:grid;place-items:center;cursor:pointer}
+.sq-feed{gap:0;display:flex;flex-direction:column}
+.sq-card{background:none!important;border-radius:0;padding:0;height:158px;min-height:0;margin:0 0 -28px;color:#27231E!important;overflow:visible;isolation:isolate;transition:none}
+.sq-card:hover{transform:none}
+.sq-bubble-shape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.sq-bubble-inner{position:relative;display:flex;align-items:center;gap:14px;height:130px;padding:21px 25px 18px 22px}
+.sq-portrait{position:relative;width:66px;height:66px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#E6DACA;align-self:center;font-size:25px;font-weight:700}
+.sq-portrait img{width:100%;height:100%;object-fit:cover}
+.sq-copy{flex:1;min-width:0;align-self:center}
+.sq-card .sq-copy h2{font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 9px}
+.sq-line{font-size:10px;line-height:1.5;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.sq-line-secondary{font-size:10px;opacity:.8}
+.sq-line-last{font-size:9px;margin-top:4px;opacity:.65}
+.sq-mini-badge{width:19px;height:22px;position:absolute;right:18px;top:58px;color:#28251F;display:grid;place-items:center}
+.sq-mini-badge svg{width:18px;height:18px}
+.sq-bubble-0 .sq-copy,.sq-bubble-2 .sq-copy{padding-right:12px}
+.sq-bubble-1{z-index:1}.sq-bubble-0{z-index:2}.sq-bubble-2{z-index:0}.sq-bubble-3{z-index:1}.sq-bubble-4{z-index:0}
+body.square-mode .tabbar{display:flex;z-index:20}
+.sq-empty{margin:10px 0 24px}
+@media(max-width:360px){
+ #squareView{padding:30px 19px 115px}.sq-reference-head{margin-bottom:28px}.sq-reference-head h1{font-size:32px}
+ .sq-card{height:140px;margin-bottom:-24px}.sq-bubble-inner{height:116px;padding:17px 22px 16px 17px;gap:11px}
+ .sq-portrait{width:57px;height:57px}.sq-card .sq-copy h2{font-size:15px}.sq-line,.sq-line-secondary{font-size:9px}.sq-line-last{font-size:8px}.sq-mini-badge{right:12px;top:50px}
+}
+@media(min-width:768px){
+ #squareView{padding:48px 45px 140px}.sq-reference-head{height:58px;margin-bottom:42px}.sq-reference-head h1{font-size:47px}#sqCount{font-size:13px}.sq-reference-write{width:54px;height:54px}
+ .sq-card{height:204px;margin-bottom:-35px}.sq-bubble-inner{height:169px;padding:26px 52px;gap:27px}.sq-portrait{width:92px;height:92px}
+ .sq-card .sq-copy h2{font-size:24px;margin-bottom:12px}.sq-line,.sq-line-secondary{font-size:13px}.sq-line-last{font-size:12px}.sq-mini-badge{top:75px;right:33px}
+}
+@media(min-width:1100px){
+ #squareView{padding:48px 74px 145px}.sq-reference-head{margin-bottom:38px}
+ .sq-card{height:220px;margin-bottom:-38px}.sq-bubble-inner{height:182px;padding:30px 66px;gap:34px}.sq-portrait{width:100px;height:100px}.sq-card .sq-copy h2{font-size:28px}.sq-line,.sq-line-secondary{font-size:15px}.sq-line-last{font-size:13px}
+ body.square-mode .tabbar{bottom:22px;width:340px;left:50%;transform:translateX(-50%)}
+}
+
+
+/* 连续叠色：下一张颜色向上补底，上张气泡与尖角整体压在上层。 */
+.sq-feed{position:relative;isolation:isolate}
+.sq-card{border:0!important;outline-offset:2px;box-shadow:none!important;filter:none!important}
+.sq-card:not(:first-child)::before{content:"";position:absolute;left:0;right:0;top:-20%;height:65%;background:var(--sqbg);border:0;border-radius:50% 50% 0 0 / 22px 22px 0 0;z-index:-2;pointer-events:none}
+.sq-card .sq-bubble-shape{border:0;outline:0;filter:none;overflow:visible}
+.sq-card .sq-bubble-shape path{stroke:none!important}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 顶部通栏导航 -->
+  <header class="topbar">
+    <div class="topbar-in">
+      <button class="avatar" onclick="openProfile()" aria-label="个人主页">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80" alt="" onerror="this.style.display='none'">
+      </button>
+      <div class="greet"><b>Hello, 郝康含</b><span>Today 28 Nov. · 天津</span></div>
+      <nav class="navlinks">
+        <button class="cur" data-view="home" onclick="goHome()">首页</button>
+        <button data-view="square" onclick="openSquare()">广场</button>
+        <button onclick="toast('私信 · 和搭子聊天')">私信</button>
+        <button data-view="profile" onclick="openProfile()">我的</button>
+      </nav>
+      <button class="search" onclick="openSearch()" aria-label="搜索">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4 4"/></svg>
+      </button>
+    </div>
+    <div class="topbar-in profile-bar">
+      <button class="pb-btn" onclick="goHome()" aria-label="返回首页">
+        <svg width="19" height="19" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <span class="pb-title">我的</span>
+      <button class="pb-btn" onclick="toast('设置 · 账号与安全')" aria-label="设置">
+        <svg width="19" height="19" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.05A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.05A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.05a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.05A1.7 1.7 0 0 0 21 10h.05a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="homeView">
+
+    <!-- 本周主打 -->
+    <div class="daily" onclick="openDetail(2)">
+      <h2>找到你的<br>同频搭子</h2>
+      <div class="sub">本周主打 · 老狼「纯真年代」天津站<br>12.18 周五 19:30 · 天津大剧院歌剧厅</div>
+      <div class="stack">
+        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+        <span class="more">+8</span>
+      </div>
+      <svg class="deco-daily" viewBox="0 0 160 160" aria-hidden="true">
+        <defs>
+          <linearGradient id="gOrange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6B455"/><stop offset="1" stop-color="#E07A2C"/></linearGradient>
+          <linearGradient id="gOrangeIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4552F"/><stop offset="1" stop-color="#E6753C"/></linearGradient>
+          <linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B5B66"/><stop offset="1" stop-color="#2E2E37"/></linearGradient>
+          <linearGradient id="gGrey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D3C9D5"/><stop offset="1" stop-color="#8F8598"/></linearGradient>
+          <linearGradient id="gBrown" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8978A"/><stop offset="1" stop-color="#6D5F55"/></linearGradient>
+          <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5D45A"/><stop offset="1" stop-color="#DDA92C"/></linearGradient>
+        </defs>
+        <circle cx="112" cy="34" r="27" fill="url(#gOrange)"/>
+        <circle cx="112" cy="34" r="11" fill="url(#gOrangeIn)"/>
+        <ellipse cx="48" cy="56" rx="20" ry="9" fill="#3E3E48"/>
+        <rect x="28" y="56" width="40" height="30" rx="6" fill="url(#gDark)"/>
+        <ellipse cx="48" cy="56" rx="20" ry="9" fill="#4A4A55"/>
+        <ellipse cx="48" cy="56" rx="10" ry="4.5" fill="#25252C"/>
+        <rect x="72" y="52" width="42" height="42" rx="12" fill="url(#gGrey)"/>
+        <circle cx="38" cy="112" r="22" fill="url(#gYellow)"/>
+        <circle cx="38" cy="112" r="9" fill="#C8B8F5"/>
+        <ellipse cx="98" cy="112" rx="24" ry="10" fill="#6B5D52"/>
+        <rect x="74" y="106" width="48" height="26" rx="12" fill="url(#gBrown)"/>
+        <ellipse cx="98" cy="106" rx="24" ry="10" fill="#938274"/>
+        <ellipse cx="98" cy="106" rx="13" ry="5" fill="#6B5D52"/>
+      </svg>
+    </div>
+
+    <!-- 日期栏 -->
+    <div class="cats" id="cats">
+      <div class="cat on" data-cat="all" onclick="filterCat(this)">全部</div>
+      <div class="cat" data-cat="exhibition" onclick="filterCat(this)">展览</div>
+      <div class="cat" data-cat="concert" onclick="filterCat(this)">演唱会</div>
+      <div class="cat" data-cat="music" onclick="filterCat(this)">音乐会</div>
+      <div class="cat" data-cat="drama" onclick="filterCat(this)">话剧</div>
+      <div class="cat" data-cat="dance" onclick="filterCat(this)">舞剧</div>
+      <div class="cat" data-cat="comedy" onclick="filterCat(this)">相声</div>
+      <div class="cat" data-cat="anime" onclick="filterCat(this)">漫展</div>
+      <div class="cat" data-cat="ballet" onclick="filterCat(this)">芭蕾</div>
+    </div>
+
+    <!-- 推荐活动 -->
+    <div class="sec"><h2>为你推荐</h2><small>天津 · 12 月</small></div>
+    <div class="grid">
+      <div class="card orange" onclick="openDetail(0)">
+        <span class="tag">展览 · 免费</span>
+        <h3>群星璀璨<br>美术书法摄影展</h3>
+        <div class="info">11.24-12.20<br>天津美术馆<br>三层 6 号展厅</div>
+        <div class="trainer">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+          <div><small>发起方</small><b>天津美术馆</b></div>
+        </div>
+      </div>
+
+      <div class="card blue" onclick="openDetail(4)">
+        <span class="tag">音乐会</span>
+        <h3>克莱德曼<br>新年钢琴音乐会</h3>
+        <div class="info">12.24 周四 19:30<br>天津大剧院歌剧厅<br>¥680 起</div>
+        <svg class="deco-balance" viewBox="0 0 110 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="gBall" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#F0DDCB"/><stop offset="1" stop-color="#C9AB92"/></radialGradient>
+            <linearGradient id="gDisc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C6560"/><stop offset="1" stop-color="#333A38"/></linearGradient>
+            <linearGradient id="gDisc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A8279"/><stop offset="1" stop-color="#48504B"/></linearGradient>
+          </defs>
+          <circle cx="62" cy="36" r="30" fill="url(#gBall)"/>
+          <ellipse cx="55" cy="92" rx="30" ry="11" fill="url(#gDisc)"/>
+          <ellipse cx="55" cy="86" rx="27" ry="10" fill="url(#gDisc2)"/>
+          <ellipse cx="55" cy="80" rx="24" ry="9" fill="url(#gDisc)"/>
+          <ellipse cx="55" cy="74" rx="20" ry="8" fill="url(#gDisc2)"/>
+        </svg>
+      </div>
+
+      <div class="card pink" onclick="toast('发起一个活动邀约')">
+        <button class="social" onclick="event.stopPropagation();toast('发起搭子邀约')" aria-label="发起邀约">
+          <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="social" onclick="event.stopPropagation();toast('打开私信')" aria-label="私信">
+          <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6a8 8 0 1 1 17-5z"/></svg>
+        </button>
+        <button class="social" onclick="event.stopPropagation();toast('分享给好友')" aria-label="分享">
+          <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.3M8.2 13.2l7.6 4.3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 全部真实活动 -->
+    <div class="list">
+      <h2>全部活动 · 11 场</h2>
+        <div class="act" data-cat="exhibition" onclick="openDetail(0)">
+          <span class="act-tag" style="background:#C8B8F5">展览</span>
+          <div class="act-main">
+            <b>群星璀璨·天津美术书法摄影作品展</b>
+            <small>11.24-12.20 · 天津美术馆三层6号厅</small>
+          </div>
+          <span class="act-price">免费预约</span>
+        </div>
+        <div class="act" data-cat="exhibition" onclick="openDetail(1)">
+          <span class="act-tag" style="background:#C8B8F5">展览</span>
+          <div class="act-main">
+            <b>灵肖呈祥·赵新立生肖绘画作品展</b>
+            <small>11.27-12.25 · 理想云仓艺术馆</small>
+          </div>
+          <span class="act-price">免费 10:00-16:00</span>
+        </div>
+        <div class="act" data-cat="concert" onclick="openDetail(2)">
+          <span class="act-tag" style="background:#FFC266">演唱会</span>
+          <div class="act-main">
+            <b>老狼「纯真年代」巡回演唱会天津站</b>
+            <small>12.18 周五 19:30 · 天津大剧院歌剧厅</small>
+          </div>
+          <span class="act-price">¥280 起</span>
+        </div>
+        <div class="act" data-cat="concert" onclick="openDetail(3)">
+          <span class="act-tag" style="background:#FFC266">演唱会</span>
+          <div class="act-main">
+            <b>郁乐队2026「惊恐症」巡演天津站</b>
+            <small>12.19 · 天津二十年音乐现场</small>
+          </div>
+          <span class="act-price">¥180</span>
+        </div>
+        <div class="act" data-cat="music" onclick="openDetail(4)">
+          <span class="act-tag" style="background:#B4D8F7">音乐会</span>
+          <div class="act-main">
+            <b>理查德·克莱德曼新年钢琴音乐会</b>
+            <small>12.24 周四 19:30 · 天津大剧院歌剧厅</small>
+          </div>
+          <span class="act-price">¥680 起</span>
+        </div>
+        <div class="act" data-cat="music" onclick="openDetail(5)">
+          <span class="act-tag" style="background:#B4D8F7">音乐会</span>
+          <div class="act-main">
+            <b>维也纳之声2027新年音乐会</b>
+            <small>12.19 · 津湾大剧院</small>
+          </div>
+          <span class="act-price">¥60 起</span>
+        </div>
+        <div class="act" data-cat="drama" onclick="openDetail(6)">
+          <span class="act-tag" style="background:#F4B8E2">话剧舞剧</span>
+          <div class="act-main">
+            <b>曹禺经典话剧《雷雨》</b>
+            <small>12.11-12.12 · 津湾大剧院</small>
+          </div>
+          <span class="act-price">¥40 起</span>
+        </div>
+        <div class="act" data-cat="dance" onclick="openDetail(7)">
+          <span class="act-tag" style="background:#F4B8E2">话剧舞剧</span>
+          <div class="act-main">
+            <b>弗拉门戈舞剧《卡门》</b>
+            <small>12.15 · 天津大剧院</small>
+          </div>
+          <span class="act-price">¥126 起</span>
+        </div>
+        <div class="act" data-cat="comedy" onclick="openDetail(8)">
+          <span class="act-tag" style="background:#F6D9A8">相声</span>
+          <div class="act-main">
+            <b>名流茶馆相声专场·12月场</b>
+            <small>12.04-12.31 · 津湾大剧院</small>
+          </div>
+          <span class="act-price">¥60 起</span>
+        </div>
+        <div class="act" data-cat="ballet" onclick="openDetail(9)">
+          <span class="act-tag" style="background:#C9E4D0">芭蕾</span>
+          <div class="act-main">
+            <b>俄罗斯国立古典芭蕾《胡桃夹子》</b>
+            <small>12.24 · 津湾大剧院</small>
+          </div>
+          <span class="act-price">¥60 起</span>
+        </div>
+        <div class="act" data-cat="anime" onclick="openDetail(10)">
+          <span class="act-tag" style="background:#F7B7B7">漫展</span>
+          <div class="act-main">
+            <b>天津·绮梦星游戏动漫展</b>
+            <small>12.19 · 格乐利雅艺术中心</small>
+          </div>
+          <span class="act-price">¥29.9 起</span>
+        </div>
+    </div>
+
+  </main>
+
+
+  <!-- 广场：活动资料与用户发布的帖子分开标注，不生成虚构用户 -->
+  <main class="main" id="squareView" aria-label="帖子广场">
+    <div class="sq-reference-head">
+      <h1>广场</h1>
+      <span id="sqCount">11 条动态</span>
+      <button class="sq-reference-write" onclick="openComposer()" aria-label="发布帖子"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M5 19l4-1L20 7a2.8 2.8 0 0 0-4-4L5 14z"/></svg></button>
+    </div>
+    <div hidden aria-hidden="true"><div id="sqFilters"></div><button id="sqOrder" tabindex="-1"></button><input id="sqSearch" tabindex="-1"><p id="sqNote"></p><div id="sqEnd"></div></div>
+    <section class="sq-feed" id="sqFeed" aria-label="广场帖子列表" aria-live="polite"></section>
+  </main>
+
+  <!-- 我的页（第五个板块） -->
+  <main class="main" id="profileView">
+    <div class="pf">
+      <div class="pf-user">
+        <div class="pf-avatar" aria-label="头像"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&q=80" alt="" onerror="this.remove()"><span>郝</span></div>
+        <div><div class="pf-name">郝康含</div><div class="pf-place">天津 · 同频找搭子</div></div>
+      </div>
+
+      <div class="pf-stats">
+        <div class="pf-stat"><small>全部活动</small><b>11 场</b></div>
+        <div class="pf-stat"><small>活动分类</small><b>8 类</b></div>
+        <div class="pf-actions">
+          <button class="pf-act" onclick="toast('分享我的主页')" aria-label="分享">
+            <svg width="19" height="19" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+          </button>
+          <button class="pf-act" onclick="toast('编辑个人资料')" aria-label="编辑">
+            <svg width="19" height="19" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5 17.5 10.5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pf-cards">
+        <div class="pf-card green"><small>免费活动</small><b>2 场</b></div>
+        <div class="pf-card blue"><small>演出场馆</small><b>6 个</b></div>
+        <div class="pf-card orange"><small>所在城市</small><b>天津</b></div>
+      </div>
+
+      <div class="pf-list">
+        <div class="pf-row" onclick="openSquare();setSquareTab('posts')">
+          <span class="pf-ico"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <span class="pf-txt"><b>我的邀约</b><small>发起一个活动邀约</small></span>
+          <svg class="pf-chev" width="17" height="17" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </div>
+        <div class="pf-row" onclick="toast('想看的活动 · 老狼演唱会')">
+          <span class="pf-ico"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span>
+          <span class="pf-txt"><b>想看的活动</b><small>老狼「纯真年代」12.18 天津大剧院</small></span>
+          <svg class="pf-chev" width="17" height="17" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </div>
+        <div class="pf-row" onclick="toast('搭子私信 · 和同频的人聊天')">
+          <span class="pf-ico"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-8 8 8.6 8.6 0 0 1-2.7-.43L5 20.5l1.3-4A7.6 7.6 0 0 1 4 11.5a8 8 0 0 1 16 0z"/></svg></span>
+          <span class="pf-txt"><b>搭子私信</b><small>和同频的人聊天</small></span>
+          <svg class="pf-chev" width="17" height="17" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </div>
+        <div class="pf-row" onclick="toast('活动分类 · 8 类')">
+          <span class="pf-ico"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.7"><rect x="4" y="4" width="6.4" height="6.4" rx="1.4"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.4"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.4"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.4"/></svg></span>
+          <span class="pf-txt"><b>活动分类</b><small>展览 · 演唱会 · 音乐会 · 相声等 8 类</small></span>
+          <svg class="pf-chev" width="17" height="17" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </div>
+        <div class="pf-row" onclick="toast('设置 · 账号与安全')">
+          <span class="pf-ico"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.05A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.05A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.05a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.05A1.7 1.7 0 0 0 21 10h.05a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></span>
+          <span class="pf-txt"><b>设置</b><small>账号与安全</small></span>
+          <svg class="pf-chev" width="17" height="17" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部悬浮导航（手机 / 平板） -->
+  <div class="tabbar">
+    <button class="tab on home-tab" onclick="goHome()" aria-label="首页">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    </button>
+    <button class="tab" onclick="openSquare()" aria-label="广场">
+      <svg width="22" height="22" viewBox="0 0 24 24"><rect x="4" y="4" width="6.4" height="6.4" rx="1.4"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.4"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.4"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.4"/></svg>
+    </button>
+    <button class="tab" onclick="openComposer()" aria-label="发布">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="tab" onclick="switchTab(this,'私信 · 和搭子聊天')" aria-label="私信">
+      <svg width="23" height="23" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8 8.6 8.6 0 0 1-2.7-.43L5 20.5l1.3-4A7.6 7.6 0 0 1 4 11.5a8 8 0 0 1 16 0z"/></svg>
+    </button>
+    <button class="tab" onclick="openProfile()" aria-label="我的">
+      <svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+    </button>
+  </div>
+
+  <!-- 详情 / 搜索 弹层 -->
+  <div class="mask" id="detailMask" onclick="if(event.target===this)closeAll()">
+    <div class="panel">
+      <h3 id="dTitle"></h3>
+      <div class="row" id="dBody"></div>
+      <div class="tags" id="dTags"></div>
+      <button onclick="closeAll()">关闭</button>
+    </div>
+  </div>
+  <div class="mask" id="searchMask" onclick="if(event.target===this)closeAll()">
+    <div class="panel">
+      <h3>搜索活动 / 场地 / 搭子</h3>
+      <input id="searchInput" placeholder="例如：老狼、天津大剧院、相声" oninput="doSearch()">
+      <div class="row" id="searchResult">输入关键词，实时筛选下方活动</div>
+      <button onclick="closeAll()" style="margin-top:12px">关闭</button>
+    </div>
+  </div>
+
+  <div class="mask" id="sqComposeMask" onclick="if(event.target===this)closeSquareDialogs()">
+    <section class="sq-dialog" role="dialog" aria-modal="true" aria-labelledby="sqComposeTitle" tabindex="-1">
+      <div class="sq-dialog-header"><h2 id="sqComposeTitle">发个帖子<span style="color:#FC635A">.</span></h2><button class="sq-close" aria-label="关闭发布" onclick="closeSquareDialogs()">×</button></div>
+      <form id="sqForm" onsubmit="publishSquare(event)">
+        <label for="sqTitle">标题</label><input id="sqTitle" maxlength="40" required placeholder="给你的计划起个名字，最多 40 字">
+        <label for="sqContent">想分享什么？</label><textarea id="sqContent" maxlength="1000" required placeholder="说说你的计划、想找什么样的搭子……"></textarea>
+        <div class="sq-form-row"><div><label for="sqCategory">兴趣分类</label><select id="sqCategory"><option>展览</option><option>演唱会</option><option>音乐会</option><option>话剧</option><option>舞剧</option><option>相声</option><option>漫展</option><option>芭蕾</option><option>其他</option></select></div><div><label for="sqPlace">地点（选填）</label><input id="sqPlace" maxlength="40" placeholder="例如：天津美术馆"></div></div>
+        <div class="sq-feedback" id="sqFeedback" role="status"></div><button class="sq-submit" type="submit">发布到本机广场 ↗</button><p class="sq-form-note">当前是本机体验，不会向服务器发送。帖子保存在此浏览器，换设备后不可见。请勿填写敏感个人信息。</p>
+      </form>
+    </section>
+  </div>
+  <div class="mask" id="sqDetailMask" onclick="if(event.target===this)closeSquareDialogs()">
+    <section class="sq-dialog" role="dialog" aria-modal="true" aria-labelledby="sqDetailTitle" tabindex="-1"><div class="sq-dialog-header"><span id="sqDetailType" class="sq-detail-badge"></span><button class="sq-close" aria-label="关闭帖子" onclick="closeSquareDialogs()">×</button></div><h2 id="sqDetailTitle" style="line-height:1.35;overflow-wrap:anywhere"></h2><div class="sq-detail-body" id="sqDetailBody"></div><div class="sq-detail-meta" id="sqDetailMeta"></div><p class="sq-form-note">本页未接入真实私信或报名；活动信息请以主办方最新发布为准。</p></section>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const ACTS = [{"title": "群星璀璨·天津美术书法摄影作品展", "meta": "11.24-12.20 · 天津美术馆三层6号厅", "join": "免费预约", "user": "天津美术馆", "tags": ["免费", "原创作品"], "cat": "展览"}, {"title": "灵肖呈祥·赵新立生肖绘画作品展", "meta": "11.27-12.25 · 理想云仓艺术馆", "join": "免费 10:00-16:00", "user": "理想云仓艺术馆", "tags": ["生肖", "国画"], "cat": "展览"}, {"title": "老狼「纯真年代」巡回演唱会天津站", "meta": "12.18 周五 19:30 · 天津大剧院歌剧厅", "join": "¥280 起", "user": "天津大剧院", "tags": ["民谣", "大合唱"], "cat": "演唱会"}, {"title": "郁乐队2026「惊恐症」巡演天津站", "meta": "12.19 · 天津二十年音乐现场", "join": "¥180", "user": "二十年音乐现场", "tags": ["摇滚", "Livehouse"], "cat": "演唱会"}, {"title": "理查德·克莱德曼新年钢琴音乐会", "meta": "12.24 周四 19:30 · 天津大剧院歌剧厅", "join": "¥680 起", "user": "天津大剧院", "tags": ["钢琴", "平安夜"], "cat": "音乐会"}, {"title": "维也纳之声2027新年音乐会", "meta": "12.19 · 津湾大剧院", "join": "¥60 起", "user": "津湾大剧院", "tags": ["交响", "新年"], "cat": "音乐会"}, {"title": "曹禺经典话剧《雷雨》", "meta": "12.11-12.12 · 津湾大剧院", "join": "¥40 起", "user": "津湾大剧院", "tags": ["话剧", "经典"], "cat": "话剧舞剧"}, {"title": "弗拉门戈舞剧《卡门》", "meta": "12.15 · 天津大剧院", "join": "¥126 起", "user": "天津大剧院", "tags": ["舞剧", "西班牙"], "cat": "话剧舞剧"}, {"title": "名流茶馆相声专场·12月场", "meta": "12.04-12.31 · 津湾大剧院", "join": "¥60 起", "user": "名流茶馆", "tags": ["相声", "天津特色"], "cat": "相声"}, {"title": "俄罗斯国立古典芭蕾《胡桃夹子》", "meta": "12.24 · 津湾大剧院", "join": "¥60 起", "user": "津湾大剧院", "tags": ["芭蕾", "圣诞"], "cat": "芭蕾"}, {"title": "天津·绮梦星游戏动漫展", "meta": "12.19 · 格乐利雅艺术中心", "join": "¥29.9 起", "user": "格乐利雅艺术中心", "tags": ["漫展", "二次元"], "cat": "漫展"}];
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+function closeAll(){
+  document.getElementById('detailMask').classList.remove('show');
+  document.getElementById('searchMask').classList.remove('show');
+}
+function openDetail(i){
+  const a=ACTS[i]; if(!a) return;
+  const parts=a.meta.split(' · ');
+  document.getElementById('dTitle').textContent=a.title;
+  document.getElementById('dBody').innerHTML=
+    '<b>类型</b>：'+a.cat+'<br>'+
+    '<b>时间</b>：'+(parts[0]||'')+'<br>'+
+    '<b>地点</b>：'+(parts[1]||'')+'<br>'+
+    '<b>票价</b>：'+a.join+'<br>'+
+    '<b>发布方</b>：'+a.user;
+  document.getElementById('dTags').innerHTML=a.tags.map(t=>'<em>#'+t+'</em>').join('');
+  closeAll();
+  document.getElementById('detailMask').classList.add('show');
+}
+function openSearch(){
+  closeAll();
+  document.getElementById('searchMask').classList.add('show');
+  document.getElementById('searchResult').textContent='输入关键词，实时筛选下方活动';
+  setTimeout(()=>document.getElementById('searchInput').focus(),50);
+}
+function doSearch(){
+  const kw=document.getElementById('searchInput').value.trim();
+  if(!kw){ document.getElementById('searchResult').textContent='输入关键词，实时筛选下方活动'; return; }
+  const hits=ACTS.filter(a=>(a.title+a.meta+a.user+a.tags.join('')).includes(kw));
+  document.getElementById('searchResult').innerHTML = hits.length
+    ? '找到 <b>'+hits.length+'</b> 场：<br>'+hits.map(a=>'· '+a.title).join('<br>')
+    : '没有匹配的活动，换个词试试';
+}
+function filterCat(el){
+  document.querySelectorAll('.cat').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  const c = el.dataset.cat;
+  let n = 0;
+  document.querySelectorAll('.act').forEach(a=>{
+    const show = (c==='all' || a.dataset.cat===c);
+    a.style.display = show ? '' : 'none';
+    if(show) n++;
+  });
+  document.querySelector('.list h2').textContent =
+    (c==='all' ? '全部活动' : el.textContent) + ' · ' + n + ' 场';
+}
+function switchTab(el,msg){
+  if(document.body.classList.contains('profile-mode') || document.body.classList.contains('square-mode')) goHome();
+  document.querySelectorAll('.tabbar .tab').forEach(t=>t.classList.remove('on','home-tab'));
+  el.classList.add('on');
+  toast(msg);
+}
+function openProfile(){
+  closeSquareDialogs(false);
+  document.body.classList.remove('square-mode');
+  document.body.classList.add('profile-mode');
+  updateTopNav('profile');
+  document.querySelectorAll('.tabbar .tab').forEach(t=>t.classList.remove('on','home-tab'));
+  const mine=[...document.querySelectorAll('.tabbar .tab')].find(t=>t.getAttribute('aria-label')==='我的');
+  if(mine) mine.classList.add('on');
+  window.scrollTo(0,0);
+}
+function goHome(){
+  closeSquareDialogs(false);
+  document.body.classList.remove('profile-mode','square-mode');
+  updateTopNav('home');
+  document.querySelectorAll('.tabbar .tab').forEach(t=>t.classList.remove('on','home-tab'));
+  const home=[...document.querySelectorAll('.tabbar .tab')].find(t=>t.getAttribute('aria-label')==='首页');
+  if(home) home.classList.add('on','home-tab');
+  window.scrollTo(0,0);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeAll(); });
+
+// 广场数据：无虚构用户、无虚构点赞。活动与本机用户帖子分别标注。
+
+const SQ_BUBBLES=[
+ 'M28 1C39 1 43 5 54 5C66 5 70 1 83 1C97 1 101 5 113 5C125 5 128 1 140 1C156 1 168 14 168 32C168 51 156 65 140 65H129C123 65 124 73 124 78C119 70 116 64 107 63C99 63 96 66 84 66C70 66 68 62 55 62C43 62 40 66 28 66C12 66 0 52 0 33C0 15 12 1 28 1Z',
+ 'M18 1H110C121 1 121 12 125 19L126 4H150C161 4 168 12 168 23V47C168 59 161 66 149 66H64C56 66 51 73 45 80L46 67H20C7 67 0 59 0 47V21C0 8 7 1 18 1Z',
+ 'M13 0H45V9L57 0H154Q168 0 168 14V54Q168 67 155 67H89Q79 67 73 78L72 67H13Q0 67 0 54V13Q0 0 13 0Z',
+ 'M32 1H67L73 15L84 1H136C154 1 168 15 168 33C168 50 160 60 151 64L155 78C148 70 141 67 131 67H32C14 67 0 52 0 34C0 16 14 1 32 1Z',
+ 'M18 4H143L155 17L154 5C164 5 168 13 168 23V52C168 64 161 69 153 69H143L138 79L135 69H18C6 69 0 62 0 51V23C0 11 6 4 18 4Z'
+];
+function squarePortrait(p,i){
+ // Local SVG topic portraits keep the avatar column visible without remote image requests.
+ const symbols=[
+ '<path d="M9 27V10h22v17M12 23l6-7 5 6 3-4 5 9M14 13h2"/>',
+ '<path d="M12 28V12l17-3v16M12 15l17-3"/><ellipse cx="8" cy="28" rx="4" ry="3"/><ellipse cx="25" cy="25" rx="4" ry="3"/>',
+ '<path d="M11 10v16m4-20v20m4-16v16m4-22v22m4-13v13m4-19v19M8 30h26"/>',
+ '<path d="M9 12c3-3 7-3 10 0v14c-5 5-9 0-10-5zM21 8c4-3 8-3 11 0v14c-4 6-9 3-11-2zM12 16h2m2 0h1m7-4h1m3 0h1M12 21l4 1m8-6 5 2"/>',
+ '<path d="M10 27l5-16h11l6 16M14 19h14M14 29h14M18 9V6h5v3"/>'
+ ];
+ const bgs=['#7492B6','#C0A27F','#BDAB96','#A1A8BD','#C7C1A4'];
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="'+bgs[i%5]+'"/><g fill="none" stroke="#302F2A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+symbols[i%5]+'</g></svg>';
+ if(!p.isActivity)return '<span>'+sqEscape((p.author||'我').slice(0,1))+'</span>';
+ return '<img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'" alt="" draggable="false">';
+}
+
+const SQ_KEY='samefreq_square_v1';
+const SQ_COLORS=[['#FD635A','#27231E'],['#FFCE00','#27231E'],['#FEA000','#27231E'],['#3486F5','#27231E'],['#CDB6E2','#27231E']];
+const SQ_CATS=['全部','展览','演唱会','音乐会','话剧','舞剧','相声','漫展','芭蕾','其他'];
+let sqState={posts:[],liked:[],saved:[]};
+try{
+ const raw=JSON.parse(localStorage.getItem(SQ_KEY)||'null');
+ if(raw&&typeof raw==='object'){
+  sqState.posts=Array.isArray(raw.posts)?raw.posts.filter(p=>p&&typeof p.id==='string'&&typeof p.title==='string'&&typeof p.content==='string'&&Number.isFinite(p.created)&&SQ_CATS.includes(p.cat)).slice(0,100):[];
+  sqState.liked=Array.isArray(raw.liked)?raw.liked.filter(x=>typeof x==='string'):[];
+  sqState.saved=Array.isArray(raw.saved)?raw.saved.filter(x=>typeof x==='string'):[];
+ }
+}catch(e){ /* 禁用/损坏存储时仍可看活动资料，写入时清晰提示。 */ }
+let sqTab='all',sqCat='全部',sqNewest=true,sqReturnFocus=null;
+const sqSeed=ACTS.map((a,i)=>({id:'activity-'+i,title:a.title,content:a.meta+'\n'+a.join+'\n发布方：'+a.user,author:a.user,cat:a.cat==='话剧舞剧'?(i===6?'话剧':'舞剧'):a.cat,place:a.meta.split(' · ').slice(1).join(' · '),meta:a.meta,join:a.join,created:0,isActivity:true,color:i%5}));
+function sqEscape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sqPersist(){try{localStorage.setItem(SQ_KEY,JSON.stringify(sqState));return true;}catch(e){return false;}}
+function updateTopNav(view){
+ document.querySelectorAll('.navlinks button').forEach(b=>b.classList.toggle('cur',b.dataset.view===view));
+ const b=document.querySelector('.greet b'),sub=document.querySelector('.greet span');
+ if(!b.dataset.original){b.dataset.original=b.textContent;sub.dataset.original=sub.textContent;}
+ b.textContent=view==='square'?'同频 · 广场':b.dataset.original;
+ sub.textContent=view==='square'?'天津 / 找到你的同频伙伴':sub.dataset.original;
+}
+function openSquare(){
+ closeAll();closeSquareDialogs(false);
+ document.body.classList.remove('profile-mode');document.body.classList.add('square-mode');
+ document.querySelectorAll('.tabbar .tab').forEach(t=>t.classList.remove('on','home-tab'));
+ document.querySelector('.tabbar [aria-label="广场"]').classList.add('on');
+ updateTopNav('square');sqTab='all';sqCat='全部';document.getElementById('sqSearch').value='';renderSquare();window.scrollTo(0,0);
+}
+function setSquareTab(tab){sqTab=tab;renderSquare();}
+function setSquareCat(cat){sqCat=cat;renderSquare();}
+function toggleSquareOrder(){sqNewest=!sqNewest;renderSquare();}
+function sqTime(ms){return new Date(ms).toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})+' 发布';}
+function sqItems(){return [...sqState.posts,...sqSeed];}
+function renderSquare(){
+ document.querySelectorAll('[data-sqtab]').forEach(b=>{b.classList.toggle('on',b.dataset.sqtab===sqTab);b.setAttribute('aria-pressed',String(b.dataset.sqtab===sqTab));});
+ const filters=document.getElementById('sqFilters');
+ if(!filters.children.length){
+  SQ_CATS.forEach(cat=>{const b=document.createElement('button');b.className='sq-chip';b.textContent=cat;b.onclick=()=>setSquareCat(cat);filters.appendChild(b);});
+ }
+ [...filters.children].forEach((b,i)=>{b.classList.toggle('on',SQ_CATS[i]===sqCat);b.setAttribute('aria-pressed',String(SQ_CATS[i]===sqCat));});
+ document.getElementById('sqOrder').textContent=sqNewest?'最新发布 ↓':'最早发布 ↑';
+ const kw=document.getElementById('sqSearch').value.trim().toLowerCase();
+ let items=sqItems().filter(p=>(sqTab!=='posts'||!p.isActivity)&&(sqTab!=='saved'||sqState.saved.includes(p.id))&&(sqCat==='全部'||p.cat===sqCat)&&(!kw||(p.title+p.content+p.author+p.place).toLowerCase().includes(kw)));
+ items.sort((a,b)=>sqNewest?b.created-a.created:a.created-b.created);
+ document.getElementById('sqCount').textContent=items.length+' 条动态';
+ const feed=document.getElementById('sqFeed');
+ feed.innerHTML='';
+ if(!items.length){
+  feed.innerHTML='<div class="sq-empty"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#A08B72" stroke-width="1.5"><path d="M8 9h32v25H23L12 41v-7H8z"/><path d="M16 18h16M16 25h10"/></svg><b>'+(sqTab==='saved'?'还没有收藏':sqTab==='posts'&&!kw&&sqCat==='全部'?'第一条帖子，等你来发':'暂时没有匹配的动态')+'</b><p>'+(sqTab==='saved'?'点击卡片右下角的书签，就能留住感兴趣的内容。':'不编造用户动态。分享一个计划，让广场从你开始。')+'</p><button onclick="openComposer()">＋ 发个帖子</button></div>';
+ }
+ for(const p of items){
+  const [bg,ink]=SQ_COLORS[items.indexOf(p)%5];
+  const card=document.createElement('article');card.className='sq-card';card.style.setProperty('--sqbg',bg);card.style.setProperty('--sqink',ink);card.tabIndex=0;card.setAttribute('aria-label',(p.isActivity?'活动资料：':'用户帖子：')+p.title);
+  card.onclick=()=>openSquareDetail(p.id);card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSquareDetail(p.id);}};
+  const liked=sqState.liked.includes(p.id),saved=sqState.saved.includes(p.id);
+  const index=items.indexOf(p),shape=index%5;
+  card.classList.add('sq-bubble-'+shape);
+  card.style.zIndex=String(items.length-index);
+  card.innerHTML='<svg class="sq-bubble-shape" viewBox="0 0 168 80" preserveAspectRatio="none" aria-hidden="true"><path d="'+SQ_BUBBLES[shape]+'" fill="'+bg+'"/></svg><div class="sq-bubble-inner"><div class="sq-portrait">'+squarePortrait(p,index)+'</div><div class="sq-copy"><h2>'+sqEscape(p.title)+'</h2><p class="sq-line">'+sqEscape(p.isActivity?p.meta:p.content)+'</p><p class="sq-line sq-line-secondary">'+sqEscape(p.isActivity?p.join:p.author+' · '+sqTime(p.created))+'</p><p class="sq-line sq-line-last">'+sqEscape(p.isActivity?'活动资料 · '+p.cat:p.cat+' · '+(p.place||'地点待商议'))+'</p></div>'+(index===0||index===2?'<span class="sq-mini-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 6h10v14l-5-3-5 3z"/></svg></span>':'')+'</div>';
+
+  feed.appendChild(card);
+ }
+ document.getElementById('sqNote').textContent=sqTab==='posts'?'这里只显示你在当前浏览器真实发布的帖子，不填充虚构用户动态。':sqTab==='saved'?'收藏保存在当前浏览器，不与其他设备同步。':'活动资料来自原页面，不代表用户发帖；本机帖子仅保存在当前浏览器。';
+ document.getElementById('sqEnd').hidden=!items.length;
+}
+function toggleSquareItem(id,key){
+ const old=[...sqState[key]];sqState[key]=old.includes(id)?old.filter(x=>x!==id):[...old,id];
+ if(!sqPersist()){sqState[key]=old;toast('浏览器未允许保存，请检查存储权限');return;}
+ renderSquare();
+}
+function openSquareDetail(id){
+ const p=sqItems().find(x=>x.id===id);if(!p)return;
+ sqReturnFocus=document.activeElement;
+ document.getElementById('sqDetailType').textContent=(p.isActivity?'活动资料':'本机帖子')+' / '+p.cat;
+ document.getElementById('sqDetailTitle').textContent=p.title;
+ document.getElementById('sqDetailBody').textContent=p.content;
+ document.getElementById('sqDetailMeta').textContent=p.author+' · '+(p.isActivity?'原页面活动资料，尚未重新核验':sqTime(p.created))+(p.place?' · '+p.place:'');
+ document.getElementById('sqDetailMask').classList.add('show');document.body.style.overflow='hidden';
+ document.querySelector('#sqDetailMask .sq-close').focus();
+}
+function openComposer(){
+ openSquare();sqReturnFocus=document.activeElement;
+ document.getElementById('sqFeedback').textContent='';document.getElementById('sqComposeMask').classList.add('show');document.body.style.overflow='hidden';document.getElementById('sqTitle').focus();
+}
+function closeSquareDialogs(restore=true){
+ document.querySelectorAll('#sqComposeMask,#sqDetailMask').forEach(x=>x.classList.remove('show'));document.body.style.overflow='';
+ if(restore&&sqReturnFocus&&sqReturnFocus.isConnected)sqReturnFocus.focus();sqReturnFocus=null;
+}
+function publishSquare(e){
+ e.preventDefault();
+ const title=document.getElementById('sqTitle').value.trim(),content=document.getElementById('sqContent').value.trim(),cat=document.getElementById('sqCategory').value,place=document.getElementById('sqPlace').value.trim();
+ const feedback=document.getElementById('sqFeedback');
+ if(!title||!content){feedback.textContent='标题和正文不能只有空格。';return;}
+ if(title.length>40||content.length>1000||place.length>40||!SQ_CATS.includes(cat)){feedback.textContent='内容长度或分类不正确。';return;}
+ if(sqState.posts.length>=100){feedback.textContent='本机体验最多保存 100 条帖子。';return;}
+ const post={id:'local-'+crypto.randomUUID(),title,content,cat,place,author:'我',created:Date.now(),isActivity:false,color:sqState.posts.length%5};
+ sqState.posts.unshift(post);
+ if(!sqPersist()){sqState.posts.shift();feedback.textContent='保存失败，请检查浏览器存储权限或剩余空间。内容仍保留在表单中。';return;}
+ document.getElementById('sqForm').reset();closeSquareDialogs();sqTab='posts';sqCat='全部';sqNewest=true;document.getElementById('sqSearch').value='';renderSquare();window.scrollTo(0,0);toast('已发布到本机广场');
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeSquareDialogs();
+ if(e.key==='Tab'){
+  const dialog=document.querySelector('#sqComposeMask.show .sq-dialog,#sqDetailMask.show .sq-dialog');if(!dialog)return;
+  const focusable=[...dialog.querySelectorAll('button,input,textarea,select')].filter(x=>!x.disabled);
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
+renderSquare();
+if(location.hash!=='#home')openSquare();
+
+</script>
+</body>
+</html>

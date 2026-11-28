@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>健身瑜伽预约 · 首页 UI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#101012;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:20px;
+}
+.screen{
+  width:375px;height:812px;background:#FFFFFF;border-radius:44px;
+  position:relative;overflow:hidden;flex:none;
+  box-shadow:0 12px 40px rgba(0,0,0,.18);
+}
+
+/* 状态栏 */
+.statusbar{height:44px;position:relative;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 26px 0;font-size:13px;font-weight:700;color:#111}
+.island{position:absolute;left:50%;top:9px;transform:translateX(-50%);
+  width:104px;height:27px;background:#050505;border-radius:999px;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:11px}
+.island i{width:7px;height:7px;border-radius:50%;background:#2B2440;display:block}
+.sb-right{display:flex;align-items:center;gap:5px}
+.sb-right svg{display:block}
+
+/* 顶部导航 */
+.nav{height:66px;padding:6px 16px 0;display:flex;align-items:center;gap:13px}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;
+  background:#D9C9B6;border:0;cursor:pointer;padding:0;overflow:hidden}
+.greet{flex:1;min-width:0;text-align:left}
+.greet b{display:block;font-size:17px;font-weight:700;color:#111111;line-height:1.25}
+.greet span{display:block;font-size:12px;color:#777777;margin-top:3px;font-weight:500}
+.search{width:40px;height:40px;border-radius:50%;border:1px solid #E6E6E6;background:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.search svg{stroke:#333333}
+
+/* Daily challenge */
+.daily{margin:8px 16px 0;height:186px;background:#C8B8F5;border-radius:24px;
+  padding:22px 20px;position:relative;overflow:hidden;cursor:pointer}
+.daily h2{font-size:30px;font-weight:800;line-height:1.03;letter-spacing:-.8px;color:#141018;
+  position:relative;z-index:2;width:190px}
+.daily .sub{font-size:11px;font-weight:600;color:#2A2233;margin-top:10px;position:relative;z-index:2}
+.stack{display:flex;align-items:center;position:absolute;left:20px;bottom:18px;z-index:2}
+.stack img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #C8B8F5;
+  margin-right:-9px;background:#D9C9B6}
+.stack .more{width:28px;height:28px;border-radius:50%;background:#4B3A82;color:#fff;
+  font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  border:2px solid #C8B8F5;margin-right:-9px}
+.deco-daily{position:absolute;right:-4px;top:6px;width:152px;height:152px;z-index:1}
+
+/* 日期栏 */
+.dates{margin:16px 16px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;
+  scroll-snap-type:x proximity;padding-bottom:2px}
+.dates::-webkit-scrollbar{display:none}
+.date{width:45px;height:66px;flex:none;border-radius:999px;border:1px solid #E2E2E2;
+  background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;position:relative;cursor:pointer;scroll-snap-align:start}
+.date .dw{font-size:11px;color:#777777;font-weight:500}
+.date .dd{font-size:15px;color:#111111;font-weight:700}
+.date .dot{position:absolute;top:7px;width:4px;height:4px;border-radius:50%;background:#111111}
+.date.on{background:#1A1A1A;border-color:#1A1A1A}
+.date.on .dw,.date.on .dd{color:#fff}
+.date.on .dot{background:#fff}
+
+/* Your plan */
+.plan-title{margin:22px 16px 0;font-size:24px;font-weight:800;letter-spacing:-.5px;color:#111}
+
+/* 课程卡片网格 */
+.grid{margin:12px 16px 0;height:268px;display:grid;
+  grid-template-columns:1fr 1fr;grid-template-rows:176px 82px;gap:10px}
+.card{border-radius:20px;position:relative;overflow:hidden;cursor:pointer;padding:16px}
+.card.orange{background:#FFC266;grid-row:1 / span 2;display:flex;flex-direction:column}
+.card.blue{background:#B4D8F7}
+.card.pink{background:#F4B8E2;display:flex;align-items:center;justify-content:center;gap:10px;padding:0}
+.tag{display:inline-block;background:rgba(255,255,255,.55);border-radius:999px;
+  padding:5px 11px;font-size:10px;font-weight:600;color:#3A332A}
+.card h3{font-size:21px;font-weight:800;letter-spacing:-.4px;color:#1A1A1A;margin-top:16px;position:relative;z-index:2}
+.card .info{font-size:12px;font-weight:600;color:#3A332A;line-height:1.72;margin-top:8px;position:relative;z-index:2}
+.trainer{display:flex;align-items:center;gap:8px;margin-top:auto}
+.trainer img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#D9C9B6}
+.trainer small{display:block;font-size:10px;color:#5A4C36;font-weight:500}
+.trainer b{display:block;font-size:12px;color:#2A2418;font-weight:700}
+.deco-balance{position:absolute;right:-8px;bottom:-10px;width:104px;height:112px}
+.social{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);
+  display:flex;align-items:center;justify-content:center;background:transparent;padding:0;cursor:pointer}
+.social svg{stroke:#fff;fill:none}
+
+/* 底部导航 */
+.tabbar{position:absolute;left:16px;right:16px;bottom:28px;height:64px;
+  background:#171717;border-radius:999px;display:flex;align-items:center;
+  justify-content:space-around;padding:0 10px;z-index:5}
+.tab{width:56px;height:56px;border:0;background:transparent;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;padding:0;border-radius:50%}
+.tab svg{stroke:#fff;fill:none}
+.tab.home{background:#fff;width:56px;height:56px}
+.tab.home svg{stroke:#171717;fill:#171717}
+.home-indicator{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
+  width:112px;height:4px;border-radius:99px;background:#111;z-index:6}
+
+/* 交互层：默认隐藏，不参与静态布局 */
+.search-mask{display:none;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:20;
+  align-items:flex-start;justify-content:center;padding-top:120px}
+.search-mask.show{display:flex}
+.search-box{width:311px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.search-box input{width:100%;border:1px solid #E2E2E2;border-radius:10px;padding:11px 12px;
+  font-size:13px;outline:0;font-family:inherit}
+.search-box button{width:100%;margin-top:10px;border:0;background:#171717;color:#fff;
+  font-size:12px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer;font-family:inherit}
+.toast{display:none;position:absolute;left:50%;bottom:110px;transform:translateX(-50%);
+  background:rgba(23,23,23,.92);color:#fff;font-size:11px;font-weight:500;
+  padding:9px 16px;border-radius:999px;white-space:nowrap;z-index:30}
+.toast.show{display:block}
+
+@media(max-width:420px){
+  body{padding:0;background:#FFFFFF}
+  .screen{width:100%;height:100vh;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- 状态栏 -->
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="island"><i></i></div>
+    <div class="sb-right">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="#111"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0M3.4 6.8a6 6 0 0 1 8.2 0M5.8 9.3a2.4 2.4 0 0 1 3.4 0"/><circle cx="7.5" cy="11" r=".9" fill="#111" stroke="none"/></svg>
+      <svg width="24" height="12" viewBox="0 0 24 12"><rect x=".6" y=".6" width="20" height="10.8" rx="3" fill="none" stroke="#111" stroke-width="1.2"/><rect x="2.4" y="2.4" width="16" height="7.2" rx="1.8" fill="#111"/><path d="M22 4v4a2 2 0 0 0 0-4z" fill="#111"/></svg>
+    </div>
+  </div>
+
+  <!-- 1 顶部导航 -->
+  <div class="nav">
+    <button class="avatar" onclick="toast('打开个人主页')" aria-label="个人主页">
+      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80" alt="" onerror="this.style.display='none'">
+    </button>
+    <div class="greet"><b>Hello, Sandra</b><span>Today 25 Nov.</span></div>
+    <button class="search" onclick="openSearch()" aria-label="搜索">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4 4"/></svg>
+    </button>
+  </div>
+
+  <!-- 2 Daily challenge -->
+  <div class="daily" onclick="toast('进入每日挑战')">
+    <h2>Daily<br>challenge</h2>
+    <div class="sub">Do your plan before 09:00 AM</div>
+    <div class="stack">
+      <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+      <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+      <span class="more">+4</span>
+    </div>
+    <svg class="deco-daily" viewBox="0 0 160 160" aria-hidden="true">
+      <defs>
+        <linearGradient id="gOrange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6B455"/><stop offset="1" stop-color="#E07A2C"/></linearGradient>
+        <linearGradient id="gOrangeIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4552F"/><stop offset="1" stop-color="#E6753C"/></linearGradient>
+        <linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B5B66"/><stop offset="1" stop-color="#2E2E37"/></linearGradient>
+        <linearGradient id="gGrey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D3C9D5"/><stop offset="1" stop-color="#8F8598"/></linearGradient>
+        <linearGradient id="gBrown" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8978A"/><stop offset="1" stop-color="#6D5F55"/></linearGradient>
+        <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5D45A"/><stop offset="1" stop-color="#DDA92C"/></linearGradient>
+      </defs>
+      <circle cx="112" cy="34" r="27" fill="url(#gOrange)"/>
+      <circle cx="112" cy="34" r="11" fill="url(#gOrangeIn)"/>
+      <circle cx="112" cy="34" r="11" fill="none" stroke="#C9632F" stroke-width="1" opacity=".5"/>
+      <ellipse cx="48" cy="56" rx="20" ry="9" fill="#3E3E48"/>
+      <rect x="28" y="56" width="40" height="30" rx="6" fill="url(#gDark)"/>
+      <ellipse cx="48" cy="56" rx="20" ry="9" fill="#4A4A55"/>
+      <ellipse cx="48" cy="56" rx="10" ry="4.5" fill="#25252C"/>
+      <rect x="72" y="52" width="42" height="42" rx="12" fill="url(#gGrey)"/>
+      <rect x="78" y="57" width="42" height="42" rx="12" fill="#8D8494" opacity=".28"/>
+      <circle cx="38" cy="112" r="22" fill="url(#gYellow)"/>
+      <circle cx="38" cy="112" r="9" fill="#C8B8F5"/>
+      <ellipse cx="98" cy="112" rx="24" ry="10" fill="#6B5D52"/>
+      <rect x="74" y="106" width="48" height="26" rx="12" fill="url(#gBrown)"/>
+      <ellipse cx="98" cy="106" rx="24" ry="10" fill="#938274"/>
+      <ellipse cx="98" cy="106" rx="13" ry="5" fill="#6B5D52"/>
+    </svg>
+  </div>
+
+  <!-- 3 日期栏 -->
+  <div class="dates" id="dates">
+    <div class="date"><span class="dot"></span><span class="dw">Sun</span><span class="dd">22</span></div>
+    <div class="date"><span class="dot"></span><span class="dw">Mon</span><span class="dd">23</span></div>
+    <div class="date"><span class="dw">Tue</span><span class="dd">24</span></div>
+    <div class="date on"><span class="dot"></span><span class="dw">Wed</span><span class="dd">25</span></div>
+    <div class="date"><span class="dw">Thu</span><span class="dd">26</span></div>
+    <div class="date"><span class="dot"></span><span class="dw">Fri</span><span class="dd">27</span></div>
+    <div class="date"><span class="dot"></span><span class="dw">Sat</span><span class="dd">28</span></div>
+  </div>
+
+  <!-- 4 板块标题 -->
+  <div class="plan-title">Your plan</div>
+
+  <!-- 5 课程卡片网格 -->
+  <div class="grid">
+    <div class="card orange" onclick="toast('课程详情 · Yoga Group')">
+      <span class="tag">Medium</span>
+      <h3>Yoga Group</h3>
+      <div class="info">25 Nov.<br>14:00-15:00<br>A5 room</div>
+      <div class="trainer">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+        <div><small>Trainer</small><b>Tiffany Way</b></div>
+      </div>
+    </div>
+
+    <div class="card blue" onclick="toast('课程详情 · Balance')">
+      <span class="tag">Light</span>
+      <h3>Balance</h3>
+      <div class="info">28 Nov.<br>18:00-19:30<br>A2 room</div>
+      <svg class="deco-balance" viewBox="0 0 110 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="gBall" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#F0DDCB"/><stop offset="1" stop-color="#C9AB92"/></radialGradient>
+          <linearGradient id="gDisc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C6560"/><stop offset="1" stop-color="#333A38"/></linearGradient>
+          <linearGradient id="gDisc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A8279"/><stop offset="1" stop-color="#48504B"/></linearGradient>
+        </defs>
+        <circle cx="62" cy="36" r="30" fill="url(#gBall)"/>
+        <ellipse cx="55" cy="92" rx="30" ry="11" fill="url(#gDisc)"/>
+        <ellipse cx="55" cy="86" rx="27" ry="10" fill="url(#gDisc2)"/>
+        <ellipse cx="55" cy="80" rx="24" ry="9" fill="url(#gDisc)"/>
+        <ellipse cx="55" cy="74" rx="20" ry="8" fill="url(#gDisc2)"/>
+      </svg>
+    </div>
+
+    <div class="card pink">
+      <button class="social" onclick="toast('分享到 Instagram')" aria-label="Instagram">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".9" fill="#fff" stroke="none"/></svg>
+      </button>
+      <button class="social" onclick="toast('分享到 YouTube')" aria-label="YouTube">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10.5 9.5 5 2.5-5 2.5z"/></svg>
+      </button>
+      <button class="social" onclick="toast('分享到 X')" aria-label="X">
+        <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 6 底部导航 -->
+  <div class="tabbar">
+    <button class="tab home" onclick="switchTab(this,'首页')" aria-label="首页">
+      <svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.6" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    </button>
+    <button class="tab" onclick="switchTab(this,'课程分类')" aria-label="课程分类">
+      <svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </button>
+    <button class="tab" onclick="switchTab(this,'数据统计')" aria-label="数据统计">
+      <svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>
+    </button>
+    <button class="tab" onclick="switchTab(this,'个人中心')" aria-label="个人中心">
+      <svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+    </button>
+  </div>
+  <div class="home-indicator"></div>
+
+  <!-- 交互浮层（默认隐藏） -->
+  <div class="search-mask" id="searchMask" onclick="if(event.target===this)closeSearch()">
+    <div class="search-box">
+      <input id="searchInput" placeholder="搜索课程、教练、活动">
+      <button onclick="closeSearch()">关闭</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+function openSearch(){
+  document.getElementById('searchMask').classList.add('show');
+  setTimeout(()=>document.getElementById('searchInput').focus(),50);
+}
+function closeSearch(){document.getElementById('searchMask').classList.remove('show')}
+function switchTab(el,name){
+  // 只做交互反馈，保持参考图中"首页为激活态"的静态视觉，不改动布局
+  toast(name);
+}
+document.querySelectorAll('.date').forEach(d=>{
+  d.addEventListener('click',()=>{
+    document.querySelectorAll('.date').forEach(x=>x.classList.remove('on'));
+    d.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

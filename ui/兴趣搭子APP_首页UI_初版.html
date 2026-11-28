@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>同频 · 兴趣搭子</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#101012;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;
+}
+.screen{
+  width:375px;height:812px;background:#FFFFFF;border-radius:44px;
+  position:relative;overflow:hidden;flex:none;box-shadow:0 12px 40px rgba(0,0,0,.18);
+}
+.scroll{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:104px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* 状态栏 */
+.statusbar{height:44px;position:relative;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 26px 0;font-size:13px;font-weight:700;color:#111}
+.island{position:absolute;left:50%;top:9px;transform:translateX(-50%);
+  width:104px;height:27px;background:#050505;border-radius:999px;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:11px}
+.island i{width:7px;height:7px;border-radius:50%;background:#2B2440;display:block}
+.sb-right{display:flex;align-items:center;gap:5px}
+.sb-right svg{display:block}
+
+/* 顶部导航 */
+.nav{height:66px;padding:6px 16px 0;display:flex;align-items:center;gap:13px}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;
+  background:#D9C9B6;border:0;cursor:pointer;padding:0;overflow:hidden}
+.greet{flex:1;min-width:0;text-align:left}
+.greet b{display:block;font-size:17px;font-weight:700;color:#111111;line-height:1.25}
+.greet span{display:block;font-size:12px;color:#777777;margin-top:3px;font-weight:500}
+.search{width:40px;height:40px;border-radius:50%;border:1px solid #E6E6E6;background:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.search svg{stroke:#333333}
+
+/* 本周主打横幅 */
+.daily{margin:8px 16px 0;height:186px;background:#C8B8F5;border-radius:24px;
+  padding:22px 20px;position:relative;overflow:hidden;cursor:pointer}
+.daily h2{font-size:29px;font-weight:800;line-height:1.05;letter-spacing:-.8px;color:#141018;
+  position:relative;z-index:2;width:200px}
+.daily .sub{font-size:11px;font-weight:600;color:#2A2233;margin-top:10px;position:relative;z-index:2;line-height:1.5}
+.stack{display:flex;align-items:center;position:absolute;left:20px;bottom:18px;z-index:2}
+.stack img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #C8B8F5;
+  margin-right:-9px;background:#D9C9B6}
+.stack .more{width:28px;height:28px;border-radius:50%;background:#4B3A82;color:#fff;
+  font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  border:2px solid #C8B8F5;margin-right:-9px}
+.deco-daily{position:absolute;right:-4px;top:6px;width:152px;height:152px;z-index:1}
+
+/* 日期栏 */
+.dates{margin:16px 16px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;
+  scroll-snap-type:x proximity;padding-bottom:2px}
+.dates::-webkit-scrollbar{display:none}
+.date{width:45px;height:66px;flex:none;border-radius:999px;border:1px solid #E2E2E2;
+  background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;position:relative;cursor:pointer;scroll-snap-align:start}
+.date .dw{font-size:11px;color:#777777;font-weight:500}
+.date .dd{font-size:15px;color:#111111;font-weight:700}
+.date .dot{position:absolute;top:7px;width:4px;height:4px;border-radius:50%;background:#111111}
+.date.on{background:#1A1A1A;border-color:#1A1A1A}
+.date.on .dw,.date.on .dd{color:#fff}
+.date.on .dot{background:#fff}
+
+/* 板块标题 */
+.sec{margin:20px 16px 0;display:flex;align-items:baseline;justify-content:space-between}
+.sec h2{font-size:24px;font-weight:800;letter-spacing:-.5px;color:#111}
+.sec small{font-size:11px;color:#777;font-weight:600}
+
+/* 活动卡片网格 */
+.grid{margin:12px 16px 0;height:268px;display:grid;
+  grid-template-columns:1fr 1fr;grid-template-rows:176px 82px;gap:10px}
+.card{border-radius:20px;position:relative;overflow:hidden;cursor:pointer;padding:16px}
+.card.orange{background:#FFC266;grid-row:1 / span 2;display:flex;flex-direction:column}
+.card.blue{background:#B4D8F7}
+.card.pink{background:#F4B8E2;display:flex;align-items:center;justify-content:center;gap:10px;padding:0}
+.tag{display:inline-block;background:rgba(255,255,255,.55);border-radius:999px;
+  padding:5px 11px;font-size:10px;font-weight:600;color:#3A332A}
+.card h3{font-size:17px;font-weight:800;letter-spacing:-.4px;color:#1A1A1A;margin-top:14px;
+  position:relative;z-index:2;line-height:1.3}
+.card .info{font-size:11.5px;font-weight:600;color:#3A332A;line-height:1.7;margin-top:8px;
+  position:relative;z-index:2}
+.trainer{display:flex;align-items:center;gap:8px;margin-top:auto;position:relative;z-index:2}
+.trainer img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#D9C9B6}
+.trainer small{display:block;font-size:10px;color:#5A4C36;font-weight:500}
+.trainer b{display:block;font-size:11px;color:#2A2418;font-weight:700}
+.deco-balance{position:absolute;right:-8px;bottom:-10px;width:104px;height:112px}
+.social{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);
+  display:flex;align-items:center;justify-content:center;background:transparent;padding:0;cursor:pointer}
+.social svg{stroke:#fff;fill:none}
+
+/* 全部活动列表 */
+.list{margin:20px 16px 0}
+.list h2{font-size:20px;font-weight:800;letter-spacing:-.4px;color:#111;margin-bottom:10px}
+.act{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #EFEFEF;
+  border-radius:16px;margin-bottom:8px;cursor:pointer;background:#fff}
+.act-tag{font-size:9px;font-weight:700;color:#332B22;padding:4px 8px;border-radius:999px;
+  flex:none;white-space:nowrap}
+.act-main{flex:1;min-width:0}
+.act-main b{display:block;font-size:11.5px;font-weight:700;color:#1A1A1A;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-main small{display:block;font-size:10px;color:#888;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-price{font-size:10px;font-weight:700;color:#111;flex:none;white-space:nowrap}
+
+/* 底部导航 */
+.tabbar{position:absolute;left:16px;right:16px;bottom:28px;height:64px;
+  background:#171717;border-radius:999px;display:flex;align-items:center;
+  justify-content:space-around;padding:0 10px;z-index:5}
+.tab{width:56px;height:56px;border:0;background:transparent;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;padding:0;border-radius:50%}
+.tab svg{stroke:#fff;fill:none}
+.tab.home{background:#fff;width:56px;height:56px}
+.tab.home svg{stroke:#171717;fill:#171717}
+.home-indicator{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
+  width:112px;height:4px;border-radius:99px;background:#111;z-index:6}
+
+/* 交互浮层，默认隐藏不占布局 */
+.mask{display:none;position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:20;
+  align-items:center;justify-content:center;padding:24px}
+.mask.show{display:flex}
+.panel{width:100%;background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.panel h3{font-size:16px;font-weight:800;color:#111;line-height:1.35;margin-bottom:12px}
+.panel .row{font-size:12px;color:#444;font-weight:500;line-height:1.9}
+.panel .row b{color:#111;font-weight:700}
+.panel .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.panel .tags em{font-style:normal;font-size:10px;font-weight:600;color:#4B3A82;
+  background:#EFEAFB;padding:4px 9px;border-radius:999px}
+.panel button{width:100%;border:0;background:#171717;color:#fff;font-size:12px;font-weight:600;
+  padding:11px;border-radius:10px;cursor:pointer;font-family:inherit}
+.panel input{width:100%;border:1px solid #E2E2E2;border-radius:10px;padding:11px 12px;
+  font-size:13px;outline:0;font-family:inherit;margin-bottom:10px}
+.toast{display:none;position:absolute;left:50%;bottom:110px;transform:translateX(-50%);
+  background:rgba(23,23,23,.92);color:#fff;font-size:11px;font-weight:500;
+  padding:9px 16px;border-radius:999px;white-space:nowrap;z-index:30}
+.toast.show{display:block}
+
+@media(max-width:420px){
+  body{padding:0;background:#FFFFFF}
+  .screen{width:100%;height:100vh;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="screen">
+<div class="scroll">
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="island"><i></i></div>
+    <div class="sb-right">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="#111"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9.5 9.5 0 0 1 13 0M3.4 6.8a6 6 0 0 1 8.2 0M5.8 9.3a2.4 2.4 0 0 1 3.4 0"/><circle cx="7.5" cy="11" r=".9" fill="#111" stroke="none"/></svg>
+      <svg width="24" height="12" viewBox="0 0 24 12"><rect x=".6" y=".6" width="20" height="10.8" rx="3" fill="none" stroke="#111" stroke-width="1.2"/><rect x="2.4" y="2.4" width="16" height="7.2" rx="1.8" fill="#111"/><path d="M22 4v4a2 2 0 0 0 0-4z" fill="#111"/></svg>
+    </div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <div class="nav">
+    <button class="avatar" onclick="toast('我的主页 · 郝康含')" aria-label="个人主页">
+      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80" alt="" onerror="this.style.display='none'">
+    </button>
+    <div class="greet"><b>Hello, 郝康含</b><span>Today 28 Nov. · 天津</span></div>
+    <button class="search" onclick="openSearch()" aria-label="搜索">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4 4"/></svg>
+    </button>
+  </div>
+
+  <!-- 本周主打 -->
+  <div class="daily" onclick="openDetail(2)">
+    <h2>找到你的<br>同频搭子</h2>
+    <div class="sub">本周主打 · 老狼「纯真年代」天津站<br>12.18 周五 19:30 · 天津大剧院歌剧厅</div>
+    <div class="stack">
+      <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+      <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+      <span class="more">+8</span>
+    </div>
+    <svg class="deco-daily" viewBox="0 0 160 160" aria-hidden="true">
+      <defs>
+        <linearGradient id="gOrange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6B455"/><stop offset="1" stop-color="#E07A2C"/></linearGradient>
+        <linearGradient id="gOrangeIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4552F"/><stop offset="1" stop-color="#E6753C"/></linearGradient>
+        <linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B5B66"/><stop offset="1" stop-color="#2E2E37"/></linearGradient>
+        <linearGradient id="gGrey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D3C9D5"/><stop offset="1" stop-color="#8F8598"/></linearGradient>
+        <linearGradient id="gBrown" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8978A"/><stop offset="1" stop-color="#6D5F55"/></linearGradient>
+        <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5D45A"/><stop offset="1" stop-color="#DDA92C"/></linearGradient>
+      </defs>
+      <circle cx="112" cy="34" r="27" fill="url(#gOrange)"/>
+      <circle cx="112" cy="34" r="11" fill="url(#gOrangeIn)"/>
+      <ellipse cx="48" cy="56" rx="20" ry="9" fill="#3E3E48"/>
+      <rect x="28" y="56" width="40" height="30" rx="6" fill="url(#gDark)"/>
+      <ellipse cx="48" cy="56" rx="20" ry="9" fill="#4A4A55"/>
+      <ellipse cx="48" cy="56" rx="10" ry="4.5" fill="#25252C"/>
+      <rect x="72" y="52" width="42" height="42" rx="12" fill="url(#gGrey)"/>
+      <circle cx="38" cy="112" r="22" fill="url(#gYellow)"/>
+      <circle cx="38" cy="112" r="9" fill="#C8B8F5"/>
+      <ellipse cx="98" cy="112" rx="24" ry="10" fill="#6B5D52"/>
+      <rect x="74" y="106" width="48" height="26" rx="12" fill="url(#gBrown)"/>
+      <ellipse cx="98" cy="106" rx="24" ry="10" fill="#938274"/>
+      <ellipse cx="98" cy="106" rx="13" ry="5" fill="#6B5D52"/>
+    </svg>
+  </div>
+
+  <!-- 日期栏 -->
+  <div class="dates" id="dates">
+    <div class="date"><span class="dot"></span><span class="dw">Sun</span><span class="dd">22</span></div>
+    <div class="date"><span class="dot"></span><span class="dw">Mon</span><span class="dd">23</span></div>
+    <div class="date"><span class="dw">Tue</span><span class="dd">24</span></div>
+    <div class="date"><span class="dot"></span><span class="dw">Wed</span><span class="dd">25</span></div>
+    <div class="date"><span class="dw">Thu</span><span class="dd">26</span></div>
+    <div class="date"><span class="dot"></span><span class="dw">Fri</span><span class="dd">27</span></div>
+    <div class="date on"><span class="dot"></span><span class="dw">Sat</span><span class="dd">28</span></div>
+  </div>
+
+  <!-- 推荐活动 -->
+  <div class="sec"><h2>为你推荐</h2><small>天津 · 12 月</small></div>
+  <div class="grid">
+    <div class="card orange" onclick="openDetail(0)">
+      <span class="tag">展览 · 免费</span>
+      <h3>群星璀璨<br>美术书法摄影展</h3>
+      <div class="info">11.24-12.20<br>天津美术馆<br>三层 6 号展厅</div>
+      <div class="trainer">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&q=80" alt="" onerror="this.style.visibility='hidden'">
+        <div><small>发起方</small><b>天津美术馆</b></div>
+      </div>
+    </div>
+
+    <div class="card blue" onclick="openDetail(4)">
+      <span class="tag">音乐会</span>
+      <h3>克莱德曼<br>新年钢琴音乐会</h3>
+      <div class="info">12.24 周四 19:30<br>天津大剧院歌剧厅<br>¥680 起</div>
+      <svg class="deco-balance" viewBox="0 0 110 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="gBall" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#F0DDCB"/><stop offset="1" stop-color="#C9AB92"/></radialGradient>
+          <linearGradient id="gDisc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5C6560"/><stop offset="1" stop-color="#333A38"/></linearGradient>
+          <linearGradient id="gDisc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A8279"/><stop offset="1" stop-color="#48504B"/></linearGradient>
+        </defs>
+        <circle cx="62" cy="36" r="30" fill="url(#gBall)"/>
+        <ellipse cx="55" cy="92" rx="30" ry="11" fill="url(#gDisc)"/>
+        <ellipse cx="55" cy="86" rx="27" ry="10" fill="url(#gDisc2)"/>
+        <ellipse cx="55" cy="80" rx="24" ry="9" fill="url(#gDisc)"/>
+        <ellipse cx="55" cy="74" rx="20" ry="8" fill="url(#gDisc2)"/>
+      </svg>
+    </div>
+
+    <div class="card pink" onclick="toast('发起一个活动邀约')">
+      <button class="social" onclick="event.stopPropagation();toast('发起搭子邀约')" aria-label="发起邀约">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="social" onclick="event.stopPropagation();toast('打开私信')" aria-label="私信">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6a8 8 0 1 1 17-5z"/></svg>
+      </button>
+      <button class="social" onclick="event.stopPropagation();toast('分享给好友')" aria-label="分享">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.3M8.2 13.2l7.6 4.3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 全部真实活动 -->
+  <div class="list">
+    <h2>全部活动 · 11 场</h2>
+      <div class="act" onclick="openDetail(0)">
+        <span class="act-tag" style="background:#C8B8F5">展览</span>
+        <div class="act-main">
+          <b>群星璀璨·天津美术书法摄影作品展</b>
+          <small>11.24-12.20 · 天津美术馆三层6号厅</small>
+        </div>
+        <span class="act-price">免费预约</span>
+      </div>
+      <div class="act" onclick="openDetail(1)">
+        <span class="act-tag" style="background:#C8B8F5">展览</span>
+        <div class="act-main">
+          <b>灵肖呈祥·赵新立生肖绘画作品展</b>
+          <small>11.27-12.25 · 理想云仓艺术馆</small>
+        </div>
+        <span class="act-price">免费 10:00-16:00</span>
+      </div>
+      <div class="act" onclick="openDetail(2)">
+        <span class="act-tag" style="background:#FFC266">演唱会</span>
+        <div class="act-main">
+          <b>老狼「纯真年代」巡回演唱会天津站</b>
+          <small>12.18 周五 19:30 · 天津大剧院歌剧厅</small>
+        </div>
+        <span class="act-price">¥280 起</span>
+      </div>
+      <div class="act" onclick="openDetail(3)">
+        <span class="act-tag" style="background:#FFC266">演唱会</span>
+        <div class="act-main">
+          <b>郁乐队2026「惊恐症」巡演天津站</b>
+          <small>12.19 · 天津二十年音乐现场</small>
+        </div>
+        <span class="act-price">¥180</span>
+      </div>
+      <div class="act" onclick="openDetail(4)">
+        <span class="act-tag" style="background:#B4D8F7">音乐会</span>
+        <div class="act-main">
+          <b>理查德·克莱德曼新年钢琴音乐会</b>
+          <small>12.24 周四 19:30 · 天津大剧院歌剧厅</small>
+        </div>
+        <span class="act-price">¥680 起</span>
+      </div>
+      <div class="act" onclick="openDetail(5)">
+        <span class="act-tag" style="background:#B4D8F7">音乐会</span>
+        <div class="act-main">
+          <b>维也纳之声2027新年音乐会</b>
+          <small>12.19 · 津湾大剧院</small>
+        </div>
+        <span class="act-price">¥60 起</span>
+      </div>
+      <div class="act" onclick="openDetail(6)">
+        <span class="act-tag" style="background:#F4B8E2">话剧舞剧</span>
+        <div class="act-main">
+          <b>曹禺经典话剧《雷雨》</b>
+          <small>12.11-12.12 · 津湾大剧院</small>
+        </div>
+        <span class="act-price">¥40 起</span>
+      </div>
+      <div class="act" onclick="openDetail(7)">
+        <span class="act-tag" style="background:#F4B8E2">话剧舞剧</span>
+        <div class="act-main">
+          <b>弗拉门戈舞剧《卡门》</b>
+          <small>12.15 · 天津大剧院</small>
+        </div>
+        <span class="act-price">¥126 起</span>
+      </div>
+      <div class="act" onclick="openDetail(8)">
+        <span class="act-tag" style="background:#F6D9A8">相声</span>
+        <div class="act-main">
+          <b>名流茶馆相声专场·12月场</b>
+          <small>12.04-12.31 · 津湾大剧院</small>
+        </div>
+        <span class="act-price">¥60 起</span>
+      </div>
+      <div class="act" onclick="openDetail(9)">
+        <span class="act-tag" style="background:#C9E4D0">芭蕾</span>
+        <div class="act-main">
+          <b>俄罗斯国立古典芭蕾《胡桃夹子》</b>
+          <small>12.24 · 津湾大剧院</small>
+        </div>
+        <span class="act-price">¥60 起</span>
+      </div>
+      <div class="act" onclick="openDetail(10)">
+        <span class="act-tag" style="background:#F7B7B7">漫展</span>
+        <div class="act-main">
+          <b>天津·绮梦星游戏动漫展</b>
+          <small>12.19 · 格乐利雅艺术中心</small>
+        </div>
+        <span class="act-price">¥29.9 起</span>
+      </div>
+  </div>
+
+</div>
+
+<!-- 底部导航 -->
+<div class="tabbar">
+  <button class="tab home" onclick="toast('首页')" aria-label="首页">
+    <svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.6" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+  </button>
+  <button class="tab" onclick="toast('广场 · 活动分类')" aria-label="广场">
+    <svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  </button>
+  <button class="tab" onclick="toast('私信 · 和搭子聊天')" aria-label="私信">
+    <svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6a8 8 0 1 1 17-5z"/></svg>
+  </button>
+  <button class="tab" onclick="toast('我的 · 个人主页')" aria-label="我的">
+    <svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+  </button>
+</div>
+<div class="home-indicator"></div>
+
+<!-- 详情 / 搜索 弹层 -->
+<div class="mask" id="detailMask" onclick="if(event.target===this)closeAll()">
+  <div class="panel">
+    <h3 id="dTitle"></h3>
+    <div class="row" id="dBody"></div>
+    <div class="tags" id="dTags"></div>
+    <button onclick="closeAll()">关闭</button>
+  </div>
+</div>
+<div class="mask" id="searchMask" onclick="if(event.target===this)closeAll()">
+  <div class="panel">
+    <h3>搜索活动 / 场地 / 搭子</h3>
+    <input id="searchInput" placeholder="例如：老狼、天津大剧院、相声" oninput="doSearch()">
+    <div class="row" id="searchResult">输入关键词，实时筛选下方活动</div>
+    <button onclick="closeAll()" style="margin-top:12px">关闭</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+const ACTS = [{"title": "群星璀璨·天津美术书法摄影作品展", "meta": "11.24-12.20 · 天津美术馆三层6号厅", "join": "免费预约", "user": "天津美术馆", "tags": ["免费", "原创作品"], "cat": "展览"}, {"title": "灵肖呈祥·赵新立生肖绘画作品展", "meta": "11.27-12.25 · 理想云仓艺术馆", "join": "免费 10:00-16:00", "user": "理想云仓艺术馆", "tags": ["生肖", "国画"], "cat": "展览"}, {"title": "老狼「纯真年代」巡回演唱会天津站", "meta": "12.18 周五 19:30 · 天津大剧院歌剧厅", "join": "¥280 起", "user": "天津大剧院", "tags": ["民谣", "大合唱"], "cat": "演唱会"}, {"title": "郁乐队2026「惊恐症」巡演天津站", "meta": "12.19 · 天津二十年音乐现场", "join": "¥180", "user": "二十年音乐现场", "tags": ["摇滚", "Livehouse"], "cat": "演唱会"}, {"title": "理查德·克莱德曼新年钢琴音乐会", "meta": "12.24 周四 19:30 · 天津大剧院歌剧厅", "join": "¥680 起", "user": "天津大剧院", "tags": ["钢琴", "平安夜"], "cat": "音乐会"}, {"title": "维也纳之声2027新年音乐会", "meta": "12.19 · 津湾大剧院", "join": "¥60 起", "user": "津湾大剧院", "tags": ["交响", "新年"], "cat": "音乐会"}, {"title": "曹禺经典话剧《雷雨》", "meta": "12.11-12.12 · 津湾大剧院", "join": "¥40 起", "user": "津湾大剧院", "tags": ["话剧", "经典"], "cat": "话剧舞剧"}, {"title": "弗拉门戈舞剧《卡门》", "meta": "12.15 · 天津大剧院", "join": "¥126 起", "user": "天津大剧院", "tags": ["舞剧", "西班牙"], "cat": "话剧舞剧"}, {"title": "名流茶馆相声专场·12月场", "meta": "12.04-12.31 · 津湾大剧院", "join": "¥60 起", "user": "名流茶馆", "tags": ["相声", "天津特色"], "cat": "相声"}, {"title": "俄罗斯国立古典芭蕾《胡桃夹子》", "meta": "12.24 · 津湾大剧院", "join": "¥60 起", "user": "津湾大剧院", "tags": ["芭蕾", "圣诞"], "cat": "芭蕾"}, {"title": "天津·绮梦星游戏动漫展", "meta": "12.19 · 格乐利雅艺术中心", "join": "¥29.9 起", "user": "格乐利雅艺术中心", "tags": ["漫展", "二次元"], "cat": "漫展"}];
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+function closeAll(){
+  document.getElementById('detailMask').classList.remove('show');
+  document.getElementById('searchMask').classList.remove('show');
+}
+function openDetail(i){
+  const a=ACTS[i]; if(!a) return;
+  const parts=a.meta.split(' · ');
+  document.getElementById('dTitle').textContent=a.title;
+  document.getElementById('dBody').innerHTML=
+    '<b>类型</b>：'+a.cat+'<br>'+
+    '<b>时间</b>：'+(parts[0]||'')+'<br>'+
+    '<b>地点</b>：'+(parts[1]||'')+'<br>'+
+    '<b>票价</b>：'+a.join+'<br>'+
+    '<b>发布方</b>：'+a.user;
+  document.getElementById('dTags').innerHTML=a.tags.map(t=>'<em>#'+t+'</em>').join('');
+  closeAll();
+  document.getElementById('detailMask').classList.add('show');
+}
+function openSearch(){
+  closeAll();
+  document.getElementById('searchMask').classList.add('show');
+  document.getElementById('searchResult').textContent='输入关键词，实时筛选下方活动';
+  setTimeout(()=>document.getElementById('searchInput').focus(),50);
+}
+function doSearch(){
+  const kw=document.getElementById('searchInput').value.trim();
+  if(!kw){ document.getElementById('searchResult').textContent='输入关键词，实时筛选下方活动'; return; }
+  const hits=ACTS.filter(a=>(a.title+a.meta+a.user+a.tags.join('')).includes(kw));
+  document.getElementById('searchResult').innerHTML = hits.length
+    ? '找到 <b>'+hits.length+'</b> 场：<br>'+hits.map(a=>'· '+a.title).join('<br>')
+    : '没有匹配的活动，换个词试试';
+}
+document.querySelectorAll('.date').forEach(d=>{
+  d.addEventListener('click',()=>{
+    document.querySelectorAll('.date').forEach(x=>x.classList.remove('on'));
+    d.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

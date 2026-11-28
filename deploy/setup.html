@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>同频 · 发信设置</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F6F7;color:#1C1C1E;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:28px 16px}
+.wrap{max-width:420px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.sub{font-size:12px;color:#8E8E93;margin:0 0 22px;line-height:1.6}
+.card{background:#fff;border:1px solid #EBEBEE;border-radius:14px;padding:20px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:500;margin-bottom:6px}
+input{width:100%;border:1px solid #EBEBEE;background:#F6F6F7;border-radius:9px;padding:12px;font-size:14px;outline:0;margin-bottom:14px;font-family:inherit}
+button{width:100%;border:0;background:#FF6B4A;color:#fff;font-size:14px;padding:13px;border-radius:10px;cursor:pointer}
+button.gray{background:#8E8E93;margin-top:10px}
+.msg{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:9px;margin-top:12px;display:none;word-break:break-all}
+.msg.show{display:block}
+.msg.ok{background:#E1F5EE;color:#0F6E56}
+.msg.err{background:#FCEBEB;color:#A32D2D}
+.stat{font-size:12px;color:#8E8E93;line-height:1.9}
+.tip{font-size:12px;color:#8E8E93;line-height:1.7;background:#fff;border:1px solid #EBEBEE;border-radius:12px;padding:16px}
+.tip b{color:#1C1C1E;font-weight:500}
+a{color:#FF6B4A}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>发信设置</h1>
+  <p class="sub">配置 QQ 邮箱 SMTP，让所有访客都能收到验证码。<br>填完点保存，立刻生效，不用重启服务器。</p>
+
+  <div class="card">
+    <label>发件 QQ 邮箱</label>
+    <input id="user" placeholder="例如 123456789@qq.com" inputmode="email">
+    <label>16 位 SMTP 授权码</label>
+    <input id="pass" placeholder="不是 QQ 密码，是邮箱设置里生成的授权码">
+    <button onclick="saveCfg()">保存并测试发信</button>
+    <button class="gray" onclick="testOnly()">只测试当前配置</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="stat" id="stat">正在读取当前状态…</div>
+  </div>
+
+  <div class="tip">
+    <b>授权码怎么拿</b><br>
+    1. 电脑打开 mail.qq.com 并登录<br>
+    2. 设置 → 账户 → 找到「POP3/IMAP/SMTP… 服务」<br>
+    3. 开启 <b>IMAP/SMTP 服务</b>，按提示用手机发条短信<br>
+    4. 页面显示 16 位授权码，复制粘贴到上面<br><br>
+    <b>如果一直报 535</b><br>
+    多半是服务没真正开启，或授权码是旧的。重新关闭再开启一次会生成新码，旧的立刻作废。短时间内试太多次也会被 QQ 限流，等 10~30 分钟再试。<br><br>
+    <a href="/">← 返回网站</a>
+  </div>
+</div>
+<script>
+function show(t, ok){
+  const e=document.getElementById('msg');
+  e.textContent=t; e.className='msg show '+(ok?'ok':'err');
+}
+async function status(){
+  try{
+    const d=await (await fetch('/api/mail-diagnose',{cache:'no-store'})).json();
+    const p=d.probe||{};
+    document.getElementById('stat').innerHTML =
+      '配置状态：'+(d.emailEnabled?'已启用':'演示模式')+'<br>'+
+      '当前发件邮箱：'+(d.userMasked||'未填写')+'<br>'+
+      '授权码长度：'+(d.passLength||0)+' 位<br>'+
+      'SMTP 登录：'+(p.ok===true?'<b style="color:#0F6E56">成功</b>':'<b style="color:#A32D2D">失败</b>')+
+      (p.error?'<br><span style="font-size:11px">'+String(p.error).slice(0,120)+'</span>':'');
+  }catch(e){ document.getElementById('stat').textContent='读取失败：'+e.message; }
+}
+async function saveCfg(){
+  const user=document.getElementById('user').value.trim();
+  const pass=document.getElementById('pass').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user)){show('请填写正确的 QQ 邮箱',false);return}
+  if(pass.length<16){show('授权码应是 16 位，不要填 QQ 密码',false);return}
+  show('正在保存…',true);
+  try{
+    const r=await fetch('/api/set-smtp',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user,pass})});
+    const d=await r.json();
+    if(!d.ok){show('保存失败：'+(d.error||'未知错误'),false);return}
+    show('已保存，正在测试发信…',true);
+    const t=await (await fetch('/api/mail-test?to='+encodeURIComponent(user),{cache:'no-store'})).json();
+    if(t.ok) show('✅ 成功！测试邮件已发出，请查收（含垃圾箱）。现在所有访客都能收到验证码了。',true);
+    else show('配置已保存，但发信仍失败：'+String(t.error||'').slice(0,180)+'\n\n多半是 IMAP/SMTP 服务没开或授权码失效，按下方步骤重新生成一次。',false);
+    status();
+  }catch(e){show('请求失败：'+e.message,false)}
+}
+async function testOnly(){
+  show('正在测试…',true);
+  try{
+    const t=await (await fetch('/api/mail-test',{cache:'no-store'})).json();
+    if(t.ok) show('✅ 发信成功，QQ 已接受邮件。',true);
+    else show('发信失败：'+String(t.error||'').slice(0,200),false);
+  }catch(e){show('请求失败：'+e.message,false)}
+}
+status();
+</script>
+</body>
+</html>

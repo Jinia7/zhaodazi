@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同频 · 找搭子 Demo</title>
+<style>
+:root{
+  --primary:#FF6B4A;
+  --primary-2:#FF9575;
+  --primary-soft:#FFF0EB;
+  --bg:#F6F6F7;
+  --card:#FFFFFF;
+  --ink:#1C1C1E;
+  --ink2:#8E8E93;
+  --ink3:#B9B9BE;
+  --line:#EBEBEE;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  min-height:100vh;
+  background:#E8E8ED;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 12px;
+}
+.phone{
+  width:390px;
+  height:844px;
+  background:var(--bg);
+  border:8px solid #1C1C1E;
+  border-radius:44px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,.22);
+  flex:none;
+}
+.screen{
+  height:100%;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding-bottom:78px;
+  scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.page{display:none}
+.page.active{display:block}
+.statusbar{
+  position:absolute;
+  top:8px;left:0;right:0;
+  height:28px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 26px;
+  font-size:12px;
+  font-weight:500;
+  color:#fff;
+  z-index:5;
+  pointer-events:none;
+}
+.statusbar .right{display:flex;gap:5px;align-items:center}
+.statusbar i{display:block;width:15px;height:10px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.statusbar i::after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:7px;background:currentColor;border-radius:1px}
+.statusbar b{font-size:11px;font-weight:500}
+
+/* 首页 */
+.hero{
+  height:218px;
+  position:relative;
+  background-image:url("https://images.unsplash.com/photo-1514565131-fce0801e5785?w=900&q=80");
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:0 20px 22px;
+  color:#fff;
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to bottom,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.62) 100%);
+  z-index:1;
+}
+.hero>*{position:relative;z-index:2}
+.hero .search{
+  position:absolute;
+  top:44px;right:18px;
+  width:34px;height:34px;
+  border-radius:50%;
+  background:rgba(255,255,255,.2);
+  backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+}
+.hero .kicker{font-size:11px;opacity:.85;margin:0 0 6px;letter-spacing:2px}
+.hero h1{font-size:25px;font-weight:500;margin:0 0 6px;letter-spacing:1px}
+.hero p{font-size:12px;opacity:.9;margin:0}
+.catbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:var(--bg);
+  padding:11px 14px 10px;
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  border-bottom:1px solid var(--line);
+}
+.catbar::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;
+  padding:7px 14px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid var(--line);
+  font-size:12px;
+  color:var(--ink2);
+  cursor:pointer;
+  transition:.18s;
+  white-space:nowrap;
+}
+.chip.on{
+  background:var(--primary);
+  border-color:var(--primary);
+  color:#fff;
+  font-weight:500;
+}
+.feed{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  padding:12px;
+}
+.card{
+  background:var(--card);
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  cursor:pointer;
+}
+.card img{
+  width:100%;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  display:block;
+  background:#E9E9EC;
+}
+.card .body{padding:9px 10px 10px}
+.card h3{font-size:13px;font-weight:500;margin:0 0 6px;line-height:1.35}
+.card .meta{font-size:11px;color:var(--ink2);margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .foot{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.card .user{display:flex;align-items:center;gap:5px;min-width:0}
+.card .user img{width:19px;height:19px;border-radius:50%;aspect-ratio:auto;flex:none}
+.card .user span{font-size:10px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .join{font-size:10px;color:var(--primary);background:var(--primary-soft);padding:3px 6px;border-radius:6px;white-space:nowrap}
+.card .tags{display:flex;gap:4px;margin-top:7px}
+.card .tags em{font-style:normal;font-size:9px;color:var(--ink2);background:var(--bg);padding:2px 5px;border-radius:4px}
+.empty{text-align:center;color:var(--ink2);font-size:13px;padding:60px 0}
+
+/* 通用页头 */
+.phead{padding:48px 18px 12px;display:flex;align-items:center;justify-content:space-between}
+.phead h2{font-size:20px;font-weight:500;margin:0}
+.phead .icon-btn{width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.searchbox{
+  margin:0 14px 14px;
+  height:38px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:999px;
+  display:flex;align-items:center;
+  padding:0 14px;
+  gap:8px;
+}
+.searchbox input{border:0;outline:0;background:transparent;font-size:12px;flex:1;color:var(--ink)}
+.searchbox input::placeholder{color:var(--ink3)}
+.sec-title{font-size:14px;font-weight:500;margin:18px 16px 10px}
+.topic-row{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+.topic-row::-webkit-scrollbar{display:none}
+.topic{flex:none;padding:9px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:11px;color:var(--ink2);white-space:nowrap}
+.topic strong{display:block;font-size:12px;color:var(--ink);font-weight:500;margin-bottom:3px}
+.grid-cat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding:4px 14px 10px}
+.grid-cat .item{text-align:center}
+.grid-cat .pic{
+  width:52px;height:52px;margin:0 auto 6px;
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--primary-soft);
+  color:var(--primary);
+}
+.grid-cat .item span{font-size:11px;color:var(--ink2)}
+.near{padding:0 14px}
+.near .row{
+  display:flex;gap:10px;background:#fff;
+  border:1px solid var(--line);border-radius:12px;
+  padding:9px;margin-bottom:9px;align-items:center;
+}
+.near .row img{width:66px;height:66px;border-radius:9px;object-fit:cover;background:#E9E9EC}
+.near .row .txt{flex:1;min-width:0}
+.near .row h4{font-size:12px;font-weight:500;margin:0 0 5px}
+.near .row p{font-size:11px;color:var(--ink2);margin:0 0 6px}
+.near .row small{font-size:10px;color:var(--primary);background:var(--primary-soft);padding:2px 6px;border-radius:5px}
+
+/* 私信 */
+.msg-list{padding:0 14px}
+.msg{
+  display:flex;align-items:center;gap:11px;
+  padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;
+}
+.msg:last-child{border-bottom:0}
+.msg img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#E9E9EC;flex:none}
+.msg .mid{flex:1;min-width:0}
+.msg .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.msg .top b{font-size:13px;font-weight:500}
+.msg .top time{font-size:10px;color:var(--ink3)}
+.msg .bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.msg .bottom p{font-size:11px;color:var(--ink2);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none}
+.msg .dot.num{width:auto;min-width:16px;height:16px;border-radius:8px;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.msg .dot.gray{background:var(--ink3)}
+.chat{display:none;padding-bottom:10px}
+.chat.show{display:block}
+.chat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}
+.chat-head .back{border:0;background:transparent;font-size:19px;cursor:pointer;padding:0 4px;color:var(--ink)}
+.chat-head img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.chat-head b{font-size:13px;font-weight:500;flex:1}
+.bubble-wrap{padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.bubble{max-width:76%;font-size:12px;line-height:1.55;padding:10px 12px;border-radius:12px}
+.bubble.them{background:#fff;align-self:flex-start;border-top-left-radius:3px}
+.bubble.me{background:var(--primary);color:#fff;align-self:flex-end;border-top-right-radius:3px}
+.bubble-wrap .time{align-self:center;font-size:10px;color:var(--ink3)}
+.chat-input{
+  position:absolute;left:0;right:0;bottom:66px;
+  height:58px;background:#fff;border-top:1px solid var(--line);
+  display:none;align-items:center;gap:8px;padding:0 12px;z-index:40;
+}
+.chat-input.show{display:flex}
+.chat-input input{flex:1;height:36px;border:1px solid var(--line);border-radius:18px;padding:0 14px;font-size:12px;outline:0;background:var(--bg)}
+.chat-input button{border:0;background:var(--primary);color:#fff;font-size:12px;padding:8px 14px;border-radius:18px;cursor:pointer}
+
+/* 我的 · 抖音风格 */
+.mine-cover{
+  height:186px;
+  background-image:url("https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=900&q=80");
+  background-size:cover;background-position:center;
+  position:relative;
+}
+.mine-cover .statusbar{top:8px}
+.mine-info{background:#fff;padding:0 16px 14px;position:relative}
+.mine-info .avatar{
+  width:74px;height:74px;border-radius:50%;
+  border:3px solid #fff;object-fit:cover;
+  margin-top:-38px;display:block;background:#E9E9EC;
+}
+.mine-info .name-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.mine-info h2{font-size:18px;font-weight:500;margin:0}
+.mine-info .id{font-size:11px;color:var(--ink2);margin:4px 0 12px}
+.mine-info .edit{
+  margin-left:auto;border:1px solid var(--line);background:#fff;
+  font-size:11px;color:var(--ink);padding:6px 11px;border-radius:7px;cursor:pointer;
+}
+.stats{display:flex;gap:26px;margin-bottom:12px}
+.stats div{text-align:center}
+.stats b{display:block;font-size:15px;font-weight:500}
+.stats span{font-size:11px;color:var(--ink2)}
+.bio{font-size:12px;line-height:1.7;color:var(--ink);margin:0 0 8px}
+.mytags{display:flex;gap:6px;flex-wrap:wrap}
+.mytags em{font-style:normal;font-size:10px;color:var(--primary);background:var(--primary-soft);padding:3px 7px;border-radius:5px}
+.work-tabs{display:flex;gap:26px;padding:14px 16px 10px;background:#fff;border-top:8px solid var(--bg);border-bottom:1px solid var(--line)}
+.work-tabs div{font-size:13px;color:var(--ink2);cursor:pointer;padding-bottom:8px;position:relative}
+.work-tabs div.on{color:var(--ink);font-weight:500}
+.work-tabs div.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:20px;height:2px;background:var(--primary);border-radius:2px}
+.work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#fff;padding:2px}
+.work-grid img{width:100%;aspect-ratio:1;object-fit:cover;background:#E9E9EC;display:block}
+
+/* 底部导航 */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;
+  height:66px;background:rgba(255,255,255,.98);
+  border-top:1px solid var(--line);
+  display:flex;align-items:flex-start;justify-content:space-around;
+  padding:0 6px;z-index:60;
+}
+.tab{
+  flex:1;background:transparent;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding-top:9px;color:var(--ink2);
+}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:10px}
+.tab.on{color:var(--primary)}
+.tab.add{padding-top:0;margin-top:-13px}
+.tab.add .plus{
+  width:50px;height:38px;border-radius:12px;
+  background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 14px rgba(255,107,74,.35);
+}
+.tab.add .plus svg{width:24px;height:24px;stroke:#fff;stroke-width:2.2}
+.tab.add span{color:var(--ink2);margin-top:2px}
+
+/* 发布面板 */
+.mask{
+  position:absolute;inset:0;background:rgba(0,0,0,.42);
+  z-index:80;display:none;align-items:flex-end;
+}
+.mask.show{display:flex}
+.sheet{
+  width:100%;background:#fff;border-radius:20px 20px 0 0;
+  padding:18px 16px 26px;max-height:82%;overflow-y:auto;
+}
+.sheet .bar{width:36px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 16px}
+.sheet h3{font-size:16px;font-weight:500;margin:0 0 4px}
+.sheet .hint{font-size:11px;color:var(--ink2);margin:0 0 16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--ink2);margin-bottom:6px}
+.field input,.field textarea{
+  width:100%;border:1px solid var(--line);background:var(--bg);
+  border-radius:9px;padding:10px 11px;font-size:12px;outline:0;
+  font-family:inherit;color:var(--ink);resize:none;
+}
+.field textarea{height:60px}
+.field .cats{display:flex;gap:6px;flex-wrap:wrap}
+.field .cats .chip{padding:6px 11px;font-size:11px}
+.publish-btn{
+  width:100%;border:0;background:var(--primary);color:#fff;
+  font-size:13px;padding:12px;border-radius:10px;cursor:pointer;margin-top:4px;
+}
+.close-row{text-align:right;margin-bottom:8px}
+.close-row button{border:0;background:transparent;color:var(--ink2);font-size:16px;cursor:pointer}
+.toast{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  background:rgba(28,28,30,.86);color:#fff;font-size:12px;
+  padding:10px 18px;border-radius:9px;z-index:100;display:none;white-space:nowrap;
+}
+.toast.show{display:block}
+.note{
+  position:fixed;left:50%;bottom:14px;transform:translateX(-50%);
+  font-size:11px;color:#7A7A80;text-align:center;width:100%;
+}
+
+/* ===== 网页版响应式：桌面铺满浏览器，手机自适应 ===== */
+body{display:block;padding:0;background:var(--bg)}
+.phone{width:100%;height:auto;min-height:100vh;border:0;border-radius:0;box-shadow:none;overflow:visible;padding-bottom:0}
+.screen{height:auto;overflow:visible;padding-bottom:78px;max-width:1120px;margin:0 auto}
+.statusbar{display:none}
+.hero{height:300px;background-image:url("https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1600&q=80")}
+.hero .search{top:26px}
+.hero h1{font-size:32px}
+.phead{padding:24px 18px 12px}
+.feed{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:16px}
+.grid-cat{grid-template-columns:repeat(8,1fr)}
+.work-grid{grid-template-columns:repeat(6,1fr)}
+.near{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.near .row{margin-bottom:0}
+.mine-cover{height:260px;background-image:url("https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=1600&q=80")}
+.tabbar{position:fixed;max-width:1120px;margin:0 auto}
+.chat-input{position:fixed;max-width:1120px;margin:0 auto}
+.mask{position:fixed;align-items:center;justify-content:center}
+.sheet{width:100%;max-width:480px;border-radius:20px;max-height:86%}
+.toast{position:fixed}
+.note{display:none}
+
+/* 桌面端：抖音式左侧导航栏 */
+@media(min-width:1025px){
+  .phone{padding-left:220px}
+  .tabbar{
+    position:fixed;left:0;right:auto;top:0;bottom:0;
+    width:220px;height:100%;max-width:none;margin:0;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;
+    padding:0 14px;gap:4px;
+    border-top:0;border-right:1px solid var(--line);
+    background:#fff;border-radius:0;z-index:60;
+  }
+  .tabbar::before{
+    content:"同频 · SAME FREQ";
+    font-size:15px;font-weight:500;color:var(--primary);
+    padding:28px 12px 24px;letter-spacing:.5px;
+  }
+  .tab{
+    flex-direction:row;justify-content:flex-start;gap:14px;
+    padding:12px 14px;border-radius:10px;
+  }
+  .tab span{font-size:13px}
+  .tab.on{background:var(--primary-soft)}
+  .tab.add{
+    margin:14px 0 0;padding:0;background:var(--primary);
+    border-radius:10px;gap:8px;
+  }
+  .tab.add .plus{width:auto;height:44px;background:transparent;box-shadow:none;padding-left:14px}
+  .tab.add .plus svg{width:22px;height:22px}
+  .tab.add span:not(.plus){color:#fff}
+  .chat-input{left:220px;margin:0}
+}
+
+@media(max-width:1024px){
+  .feed{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid-cat{grid-template-columns:repeat(4,1fr)}
+  .near{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .statusbar{display:flex}
+  .hero{height:218px;background-image:url("https://images.unsplash.com/photo-1514565131-fce0801e5785?w=900&q=80")}
+  .hero h1{font-size:25px}
+  .hero .search{top:44px}
+  .phead{padding:48px 18px 12px}
+  .feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+  .grid-cat{grid-template-columns:repeat(4,1fr)}
+  .near{display:block}
+  .near .row{margin-bottom:9px}
+  .mine-cover{height:186px;background-image:url("https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=900&q=80")}
+  .work-grid{grid-template-columns:repeat(3,1fr)}
+  .mask{align-items:flex-end;justify-content:stretch}
+  .sheet{max-width:none;border-radius:20px 20px 0 0}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen" id="screen">
+
+    <!-- 首页 -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="statusbar"><span>9:41</span><span class="right"><b>●●●</b><i></i></span></div>
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+        </div>
+        <p class="kicker">SAME FREQ</p>
+        <h1>找到同频的人，一起出发</h1>
+        <p>今天想找谁一起出门？</p>
+      </div>
+      <div class="catbar" id="catbar">
+        <div class="chip on" data-cat="all">全部</div>
+        <div class="chip" data-cat="exhibition">看展</div>
+        <div class="chip" data-cat="movie">观影</div>
+        <div class="chip" data-cat="hiking">徒步</div>
+        <div class="chip" data-cat="concert">演唱会</div>
+        <div class="chip" data-cat="citywalk">Citywalk</div>
+        <div class="chip" data-cat="dinner">聚餐</div>
+        <div class="chip" data-cat="escape">密室</div>
+        <div class="chip" data-cat="travel">旅行</div>
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+
+    <!-- 广场 -->
+    <section class="page" id="page-square">
+      <div class="phead"><h2>广场</h2><div class="icon-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </div></div>
+      <div class="searchbox">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B9B9BE" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+        <input placeholder="搜索活动、地点或搭子">
+      </div>
+      <div class="sec-title">热门话题</div>
+      <div class="topic-row">
+        <div class="topic"><strong>#周末去哪儿</strong>2.3万人在聊</div>
+        <div class="topic"><strong>#天津看展</strong>8,612人在聊</div>
+        <div class="topic"><strong>#搭子招募</strong>1.8万人在聊</div>
+        <div class="topic"><strong>#夜跑团</strong>3,204人在聊</div>
+      </div>
+      <div class="sec-title">活动分类</div>
+      <div class="grid-cat">
+        <div class="item" data-go="exhibition"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg></div><span>看展</span></div>
+        <div class="item" data-go="movie"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span>观影</span></div>
+        <div class="item" data-go="hiking"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 19 7-11 4 6 2-3 7 8z"/></svg></div><span>徒步</span></div>
+        <div class="item" data-go="concert"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><span>演唱会</span></div>
+        <div class="item" data-go="citywalk"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><span>Citywalk</span></div>
+        <div class="item" data-go="dinner"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-2 6 0 8v10"/></svg></div><span>聚餐</span></div>
+        <div class="item" data-go="escape"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 2v2M15 2v2M9 20v2M15 20v2"/></svg></div><span>密室</span></div>
+        <div class="item" data-go="travel"><div class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17 10 6l4 6 2-3 5 8z"/><circle cx="17" cy="5" r="2"/></svg></div><span>旅行</span></div>
+      </div>
+      <div class="sec-title">附近正在发生</div>
+      <div class="near">
+        <div class="row"><img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=300&h=300&fit=crop&q=80"><div class="txt"><h4>五大道日落骑行小队</h4><p>今天 17:30 · 民园广场集合</p><small>还差 3 人</small></div></div>
+        <div class="row"><img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=300&h=300&fit=crop&q=80"><div class="txt"><h4>相声局，缺一个搭子</h4><p>周五 19:00 · 鼓楼附近</p><small>还差 1 人</small></div></div>
+        <div class="row"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=300&h=300&fit=crop&q=80"><div class="txt"><h4>周末去蓟州看星星</h4><p>周六 08:00 · 集合出发</p><small>还差 5 人</small></div></div>
+      </div>
+    </section>
+
+    <!-- 私信 -->
+    <section class="page" id="page-message">
+      <div class="chat-input" id="chatInput">
+        <input placeholder="说点什么..."><button onclick="sendMsg()">发送</button>
+      </div>
+      <div class="chat" id="chatView">
+        <div class="chat-head">
+          <button class="back" onclick="closeChat()">‹</button>
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80">
+          <b>小满</b>
+          <span style="font-size:10px;color:#8E8E93">在线</span>
+        </div>
+        <div class="bubble-wrap">
+          <span class="time">今天 10:18</span>
+          <div class="bubble them">嗨！看到你发的看展帖，周六那个还去吗？</div>
+          <div class="bubble me">去呀～我刚看完展览介绍，感觉很值得</div>
+          <div class="bubble them">太好了！那我们两点在美术馆门口见？</div>
+          <div class="bubble them">我可以帮你占个位置 📷</div>
+          <div class="bubble me">好呀，到时候见！</div>
+        </div>
+      </div>
+      <div id="msgListWrap">
+        <div class="phead"><h2>私信</h2><div class="icon-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div></div>
+        <div class="searchbox">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B9B9BE" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+          <input placeholder="搜索消息">
+        </div>
+        <div class="msg-list">
+          <div class="msg" onclick="openChat()"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80"><div class="mid"><div class="top"><b>小满</b><time>10:24</time></div><div class="bottom"><p>周六的展还去吗？</p><span class="dot"></span></div></div></div>
+          <div class="msg" onclick="openChat()"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&h=120&fit=crop&q=80"><div class="mid"><div class="top"><b>阿橘</b><time>昨天</time></div><div class="bottom"><p>我找到票了，两张连座～</p><span class="dot"></span></div></div></div>
+          <div class="msg" onclick="openChat()"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=120&h=120&fit=crop&q=80"><div class="mid"><div class="top"><b>看展小分队</b><time>昨天</time></div><div class="bottom"><p>明早七点，老地方集合</p><span class="dot num">5</span></div></div></div>
+          <div class="msg" onclick="openChat()"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=120&h=120&fit=crop&q=80"><div class="mid"><div class="top"><b>一一</b><time>周三</time></div><div class="bottom"><p>五大道那张照片好好看！</p><span class="dot gray"></span></div></div></div>
+          <div class="msg" onclick="openChat()"><img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=120&h=120&fit=crop&q=80"><div class="mid"><div class="top"><b>系统通知</b><time>周二</time></div><div class="bottom"><p>你的搭子申请已通过，快去打个招呼吧</p><span class="dot gray"></span></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 · 抖音风格 -->
+    <section class="page" id="page-mine">
+      <div class="mine-cover">
+        <div class="statusbar"><span>9:41</span><span class="right"><b>●●●</b><i></i></span></div>
+      </div>
+      <div class="mine-info">
+        <img class="avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&q=80">
+        <div class="name-row"><h2>郝康含</h2><button class="edit">编辑资料</button></div>
+        <p class="id">同频号：TF20241127 · 天津</p>
+        <div class="stats">
+          <div><b>128</b><span>关注</span></div>
+          <div><b>1,204</b><span>粉丝</span></div>
+          <div><b>8.6万</b><span>获赞</span></div>
+        </div>
+        <p class="bio">产品设计专业 · 大三<br>爱看展、爱拍照、爱 Citywalk<br>在天津，找同频的人一起出门</p>
+        <div class="mytags"><em>#看展搭子</em><em>#Citywalk</em><em>#摄影</em></div>
+      </div>
+      <div class="work-tabs">
+        <div class="on" data-tab="works" onclick="switchWork('works',this)">作品 24</div>
+        <div data-tab="likes" onclick="switchWork('likes',this)">喜欢 86</div>
+        <div data-tab="fav" onclick="switchWork('fav',this)">收藏 12</div>
+      </div>
+      <div class="work-grid" id="workGrid"></div>
+    </section>
+
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <button class="tab on" data-page="home" onclick="switchTab('home',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span>
+    </button>
+    <button class="tab" data-page="square" onclick="switchTab('square',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>广场</span>
+    </button>
+    <button class="tab add" onclick="openSheet()">
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>发布</span>
+    </button>
+    <button class="tab" data-page="message" onclick="switchTab('message',this)">
+      <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6a8 8 0 1 1 17-5z"/></svg><span>私信</span>
+    </button>
+    <button class="tab" data-page="mine" onclick="switchTab('mine',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>我的</span>
+    </button>
+  </nav>
+
+  <!-- 发布面板 -->
+  <div class="mask" id="publishMask" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="bar"></div>
+      <div class="close-row"><button onclick="closeSheet()">✕</button></div>
+      <h3>发起一个活动邀约</h3>
+      <p class="hint">写下你想做的事，等同频的人来找你</p>
+      <div class="field">
+        <label>活动类型</label>
+        <div class="cats">
+          <div class="chip on" data-pcat="exhibition">看展</div>
+          <div class="chip" data-pcat="movie">观影</div>
+          <div class="chip" data-pcat="hiking">徒步</div>
+          <div class="chip" data-pcat="concert">演唱会</div>
+          <div class="chip" data-pcat="citywalk">Citywalk</div>
+          <div class="chip" data-pcat="dinner">聚餐</div>
+        </div>
+      </div>
+      <div class="field"><label>标题</label><input id="fTitle" placeholder="例：老狼演唱会找搭子，一起拼票"></div>
+      <div class="field"><label>时间</label><input placeholder="例：周六 14:00"></div>
+      <div class="field"><label>地点</label><input placeholder="例：市美术馆门口"></div>
+      <div class="field"><label>招募人数</label><input placeholder="例：6 人，已有 2 人报名"></div>
+      <div class="field"><label>补充说明</label><textarea placeholder="简单说说你的计划、期待的搭子类型..."></textarea></div>
+      <button class="publish-btn" onclick="doPublish()">发布邀约</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已发布，等同频的人来找你</div>
+</div>
+
+
+<script>
+const posts = [
+  {cat:'exhibition',title:'周末看展搭子',meta:'周六 14:00 · 市美术馆',join:'3/6 人',user:'阿橘',tags:['文艺','拍照'],img:'photo-1518998053901-5348d3961a04',av:'photo-1494790108377-be9c29b29330'},
+  {cat:'movie',title:'深夜场电影搭子',meta:'周五 21:30 · 万达影城',join:'2/4 人',user:'小满',tags:['悬疑','安静'],img:'photo-1489599849927-2ee91cede3ba',av:'photo-1534528741775-53994a69daeb'},
+  {cat:'hiking',title:'海河晨跑约起',meta:'周三 07:00 · 海河沿岸',join:'5/8 人',user:'大熊',tags:['运动','早八人'],img:'photo-1464822759023-fed622ff2c3b',av:'photo-1500648767791-00dcc994a43e'},
+  {cat:'concert',title:'演唱会搭子蹲一个',meta:'12.10 · 体育中心',join:'4/6 人',user:'橘子汽水',tags:['追星','合唱'],img:'photo-1459749411175-04bf5292ceea',av:'photo-1544005313-94ddf0286df2'},
+  {cat:'citywalk',title:'五大道 Citywalk',meta:'周日 15:00 · 五大道',join:'2/6 人',user:'一一',tags:['拍照','慢生活'],img:'photo-1477959858617-67f85cf4f1df',av:'photo-1531123897727-8f129e1688ce'},
+  {cat:'dinner',title:'火锅搭子征集',meta:'周六 18:30 · 鼓楼',join:'3/8 人',user:'吃货小林',tags:['美食','拼桌'],img:'photo-1504674900247-0877df9cc836',av:'photo-1517841905240-472988babdf9'},
+  {cat:'escape',title:'密室逃脱找人',meta:'周日 19:00 · 密室馆',join:'4/6 人',user:'阿Wu',tags:['烧脑','刺激'],img:'photo-1513506003901-1e6a229e2d15',av:'photo-1507003211169-0a1dd7228f2d'},
+  {cat:'travel',title:'周末短途旅行',meta:'12.05-06 · 蓟州',join:'5/10 人',user:'阿宁',tags:['自驾','摄影'],img:'photo-1478131143081-80f7f84ca84d',av:'photo-1529156069898-49953e39b3ac'}
+];
+const catNames = {exhibition:'看展',movie:'观影',hiking:'徒步',concert:'演唱会',citywalk:'Citywalk',dinner:'聚餐',escape:'密室',travel:'旅行'};
+const STORE = {
+  _d:{},
+  getItem(k){ return Promise.resolve(this._d[k] || null); },
+  setItem(k,v){ this._d[k]=v; return Promise.resolve(v); }
+};
+
+const SEED = posts.slice();
+let currentFilter = 'all';
+
+function renderFeed(filter){
+  currentFilter = filter;
+  const list = filter==='all' ? posts : posts.filter(p=>p.cat===filter);
+  document.getElementById('feed').innerHTML = list.length ? list.map(p=>`
+    <article class="card" data-cat="${p.cat}" onclick="cardClick('${p.title}')">
+      <img src="https://images.unsplash.com/${p.img}?w=400&h=540&fit=crop&q=80" alt="">
+      <div class="body">
+        <h3>${p.title}</h3>
+        <p class="meta">${p.meta}</p>
+        <div class="foot">
+          <div class="user"><img src="https://images.unsplash.com/${p.av}?w=60&h=60&fit=crop&q=80"><span>${p.user}</span></div>
+          <span class="join">${p.join}</span>
+        </div>
+        <div class="tags">${p.tags.map(t=>`<em>#${t}</em>`).join('')}</div>
+      </div>
+    </article>`).join('') : '<div class="empty">这个类型还没有帖子，来发第一条吧</div>';
+}
+renderFeed('all');
+
+document.querySelectorAll('#catbar .chip').forEach(chip=>{
+  chip.onclick=()=>{
+    document.querySelectorAll('#catbar .chip').forEach(c=>c.classList.remove('on'));
+    chip.classList.add('on');
+    renderFeed(chip.dataset.cat);
+    window.scrollTo(0,0);
+  };
+});
+document.querySelectorAll('.grid-cat .item').forEach(it=>{
+  it.onclick=()=>{
+    switchTab('home',document.querySelector('[data-page="home"]'));
+    document.querySelectorAll('#catbar .chip').forEach(c=>c.classList.toggle('on',c.dataset.cat===it.dataset.go));
+    renderFeed(it.dataset.go);
+  };
+});
+
+function switchTab(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.tab[data-page]').forEach(t=>t.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  window.scrollTo(0,0);
+  document.getElementById('chatInput').classList.remove('show');
+  document.getElementById('chatView').classList.remove('show');
+  document.getElementById('msgListWrap').style.display='block';
+}
+
+function openSheet(){document.getElementById('publishMask').classList.add('show')}
+function closeSheet(){document.getElementById('publishMask').classList.remove('show')}
+document.querySelectorAll('#publishMask .cats .chip').forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll('#publishMask .cats .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+  };
+});
+async function doPublish(){
+  const cats = document.querySelectorAll('#publishMask .cats .chip');
+  let cat = 'citywalk';
+  cats.forEach(c=>{ if(c.classList.contains('on')) cat = c.dataset.pcat; });
+  const fields = document.querySelectorAll('#publishMask .field input');
+  const title = fields[0].value.trim();
+  const when  = fields[1].value.trim() || '时间待定';
+  const where = fields[2].value.trim() || '地点待定';
+  const people= fields[3].value.trim() || '招募中';
+  const note  = document.querySelector('#publishMask textarea').value.trim();
+  if(!title){ alert('请先填写活动标题'); return; }
+  const newPost = {
+    cat: cat,
+    title: title,
+    meta: when + ' · ' + where,
+    join: people,
+    user: '我',
+    tags: note ? [note.slice(0,10)] : ['我来发起'],
+    img: 'photo-1518998053901-5348d3961a04',
+    av: 'photo-1494790108377-be9c29b29330'
+  };
+  try {
+    const mine = await STORE.getItem('myPosts') || [];
+    mine.unshift(newPost);
+    await STORE.setItem('myPosts', mine);
+  } catch(e) { console.warn('保存失败', e); }
+  posts.unshift(newPost);
+  fields.forEach(f=>f.value='');
+  document.querySelector('#publishMask textarea').value='';
+  closeSheet();
+  renderFeed(currentFilter);
+  showToast('发布成功！已保存到本机数据库');
+}
+
+function openChat(){
+  document.getElementById('msgListWrap').style.display='none';
+  document.getElementById('chatView').classList.add('show');
+  document.getElementById('chatInput').classList.add('show');
+}
+function closeChat(){
+  document.getElementById('chatView').classList.remove('show');
+  document.getElementById('chatInput').classList.remove('show');
+  document.getElementById('msgListWrap').style.display='block';
+}
+async function sendMsg(){
+  const input=document.querySelector('#chatInput input');
+  const text=input.value.trim();
+  if(!text)return;
+  const div=document.createElement('div');
+  div.className='bubble me';
+  div.textContent=text;
+  document.querySelector('.bubble-wrap').appendChild(div);
+  input.value='';
+  document.querySelector('.bubble-wrap').scrollTop = 99999;
+  try {
+    const msgs = await STORE.getItem('messages') || [];
+    msgs.push(text);
+    await STORE.setItem('messages', msgs);
+  } catch(e) { console.warn('保存失败', e); }
+}
+function cardClick(title){showToast('打开帖子：'+title)}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>{t.classList.remove('show');t.textContent='已发布，等同频的人来找你'},1600);
+}
+
+function renderWorks(type){
+  const seeds = type==='likes'
+    ? ['photo-1561214115-f2f134cc4912','photo-1579783902614-a3fb3927b6a5','photo-1504674900247-0877df9cc836','photo-1464822759023-fed622ff2c3b','photo-1459749411175-04bf5292ceea','photo-1489599849927-2ee91cede3ba','photo-1478131143081-80f7f84ca84d','photo-1500534623283-312aade485b7','photo-1518998053901-5348d3961a04']
+    : type==='fav'
+      ? ['photo-1541961017774-22349e4a1262','photo-1577083552431-6e5fd01aa342','photo-1517248135467-4c7edcad34c4','photo-1559847844-5315695dadae','photo-1477959858617-67f85cf4f1df','photo-1500648767791-00dcc994a43e']
+      : ['photo-1518998053901-5348d3961a04','photo-1541961017774-22349e4a1262','photo-1504674900247-0877df9cc836','photo-1477959858617-67f85cf4f1df','photo-1459749411175-04bf5292ceea','photo-1464822759023-fed622ff2c3b','photo-1500534623283-312aade485b7','photo-1489599849927-2ee91cede3ba','photo-1478131143081-80f7f84ca84d'];
+  document.getElementById('workGrid').innerHTML=seeds.map(s=>`<img src="https://images.unsplash.com/${s}?w=300&h=300&fit=crop&q=80">`).join('');
+}
+renderWorks('works');
+
+// 从浏览器数据库恢复数据
+(async function initDB(){
+  try {
+    const mine = await STORE.getItem('myPosts') || [];
+    if(mine.length){
+      posts = mine.concat(SEED);
+      renderFeed(currentFilter);
+    }
+    const msgs = await STORE.getItem('messages') || [];
+    if(msgs.length){
+      const wrap = document.querySelector('.bubble-wrap');
+      msgs.forEach(m=>{
+        const d=document.createElement('div');
+        d.className='bubble me';
+        d.textContent=m;
+        wrap.appendChild(d);
+      });
+    }
+  } catch(e){ console.warn('数据库读取失败', e); }
+})();
+
+function switchWork(type,el){
+  document.querySelectorAll('.work-tabs div').forEach(d=>d.classList.remove('on'));
+  el.classList.add('on');
+  renderWorks(type);
+}
+</script>
+<div class="note">同频 SAME FREQ · 找搭子平台交互演示（图片来自 Picsum，需联网加载）</div>
+</body>
+</html>
