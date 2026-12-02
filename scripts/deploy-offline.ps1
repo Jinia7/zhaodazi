@@ -1,10 +1,13 @@
-# SameFreq / Zhaodazi - OFFLINE one-click deployment (NO internet needed).
+# SameFreq / Zhaodazi - OFFLINE one-click MERGE (NO internet needed).
 # Copy this single file to the Windows server (Remote Desktop clipboard / shared drive), then run:
 #   powershell -ExecutionPolicy Bypass -File .\deploy-offline.ps1
-# It finds the live site folder, backs up index.html, and writes the newest page.
-# server.js / data.json / config.json are NEVER touched. No restart required.
+# It finds the live site folder, backs up index.html, writes the newest page,
+# starts the Node service on port 3000 if it is down, and verifies the real database.
+# server.js / data.json / config.json / auth.json are NEVER touched.
 
 $ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+[Net.WebRequest]::DefaultWebProxy = $null
 $marker = 'siteStateBox'
 
 # 1. Decode the embedded newest page
@@ -3122,7 +3125,9 @@ Write-Host ("EMBEDDED_PAGE_OK chars=" + $html.Length)
 $cands = New-Object System.Collections.ArrayList
 if ($PSScriptRoot) { [void]$cands.Add($PSScriptRoot) }
 if (Get-Location) { [void]$cands.Add((Get-Location).Path) }
-foreach ($r in @('C:\buddy-server','D:\buddy-server','C:\inetpub\wwwroot','C:\www','C:\site','D:\site')) { [void]$cands.Add($r) }
+foreach ($r in @('C:\buddy-server','D:\buddy-server','C:\inetpub\wwwroot','C:\www','D:\www',
+                 'C:\site','D:\site','C:\wwwroot','D:\wwwroot',
+                 'C:\Users\Administrator\Desktop','C:\Users\Administrator\Documents')) { [void]$cands.Add($r) }
 try {
   foreach ($p in (Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue)) {
     $cl = [string]$p.CommandLine
@@ -3134,6 +3139,9 @@ try {
 } catch { Write-Host "PROCESS_SCAN_SKIPPED" }
 try {
   foreach ($r in (Get-ChildItem 'C:\' -Directory -ErrorAction SilentlyContinue)) { [void]$cands.Add($r.FullName) }
+} catch {}
+try {
+  foreach ($r in (Get-ChildItem 'D:\' -Directory -ErrorAction SilentlyContinue)) { [void]$cands.Add($r.FullName) }
 } catch {}
 $dir = $null
 foreach ($r in $cands) {
@@ -3157,7 +3165,41 @@ Write-Host 'LEGACY_URL=/index_legacy.html'
 [IO.File]::WriteAllText($target, $html, (New-Object Text.UTF8Encoding($false)))
 Write-Host ("DEPLOYED=" + $target)
 
-# 4. Verify: real data must be intact and the homepage must be the new page
+# 4. Make sure the Node service on port 3000 is running (fixes 502 / connection refused)
+function Test-Port3000 {
+  try {
+    $c = New-Object Net.Sockets.TcpClient
+    $r = $c.BeginConnect('127.0.0.1', 3000, $null, $null)
+    $open = $r.AsyncWaitHandle.WaitOne(700, $false)
+    $c.Close()
+    return $open
+  } catch { return $false }
+}
+if (-not (Test-Port3000)) {
+  if ($env:TP_SKIP_START -eq '1') {
+    Write-Host 'SERVICE_START_SKIPPED (TP_SKIP_START=1)'
+  } else {
+    $node = $null
+    $cmd = Get-Command node -ErrorAction SilentlyContinue
+    if ($cmd) { $node = $cmd.Source }
+    if (-not $node) {
+      foreach ($p in @('C:\Program Files\nodejs\node.exe','C:\Program Files (x86)\nodejs\node.exe')) {
+        if (Test-Path $p) { $node = $p; break }
+      }
+    }
+    $srv = Join-Path $dir 'server.js'
+    if ($node -and (Test-Path $srv)) {
+      Start-Process -FilePath $node -ArgumentList 'server.js' -WorkingDirectory $dir -WindowStyle Hidden | Out-Null
+      Write-Host "SERVICE_STARTED=$node server.js"
+      for ($i=0; $i -lt 10; $i++) { Start-Sleep -Milliseconds 800; if (Test-Port3000) { break } }
+    } else {
+      Write-Host 'SERVICE_START_FAILED (node.exe or server.js not found - start it manually)'
+    }
+  }
+}
+Write-Host ("PORT3000_OPEN=" + (Test-Port3000))
+
+# 5. Verify: real data must be intact and the homepage must be the new page
 try {
   $d = (Invoke-WebRequest 'http://localhost:3000/api/data' -UseBasicParsing -TimeoutSec 10).Content | ConvertFrom-Json
   Write-Host ("DATA_OK posts=" + $d.posts.Count + " users=" + $d.users.Count + " messages=" + $d.messages.Count)
@@ -3166,4 +3208,5 @@ try {
   $h = (Invoke-WebRequest 'http://localhost:3000/' -UseBasicParsing -TimeoutSec 10).Content
   Write-Host ("HOME_BYTES=" + $h.Length + " NEW_UI=" + $h.Contains($marker))
 } catch { Write-Host 'HOME_CHECK_SKIPPED' }
-Write-Host 'DONE. Service restart is NOT required.'
+Write-Host 'OPEN_URL=http://47.114.121.11:3000/'
+Write-Host 'DONE. If NEW_UI=True and DATA_OK is printed, the merge succeeded.'
