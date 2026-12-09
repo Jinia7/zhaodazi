@@ -1,0 +1,29 @@
+{
+  "name": "@alipay/alipay-aipay",
+  "version": "2.0.3",
+  "description": "支付宝 AI 付接入 Skill：Vibe Pay、Machine Pay 与 Token Pay",
+  "type": "module",
+  "bin": {
+    "alipay-aipay": "bin/install.mjs"
+  },
+  "files": [
+    "bin",
+    "skills/alipay-aipay/SKILL.md",
+    "skills/alipay-aipay/PROFILE",
+    "skills/alipay-aipay/references"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "alipayAipayChannels": {
+    "stable": "2.0.3"
+  },
+  "scripts": {
+    "test": "node --test skills/alipay-aipay/test/*.test.mjs"
+  }
+}

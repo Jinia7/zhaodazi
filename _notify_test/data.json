@@ -1,0 +1,87 @@
+{
+  "posts": [],
+  "users": [
+    {
+      "phone": "a@test.com",
+      "account": "a@test.com",
+      "type": "email",
+      "name": "小A",
+      "lastSeen": 1796483086839
+    },
+    {
+      "phone": "b@test.com",
+      "account": "b@test.com",
+      "type": "email",
+      "name": "小B",
+      "lastSeen": 1796483086875
+    }
+  ],
+  "messages": [
+    {
+      "from": "a@test.com",
+      "to": "b@test.com",
+      "text": "周六见？",
+      "time": 1796483086947,
+      "readBy": [
+        "b@test.com"
+      ]
+    },
+    {
+      "from": "a@test.com",
+      "to": "b@test.com",
+      "text": "历史老消息",
+      "time": 1796483026974
+    },
+    {
+      "from": "a@test.com",
+      "to": "b@test.com",
+      "text": "第二条",
+      "time": 1796483087016,
+      "readBy": [
+        "b@test.com"
+      ]
+    }
+  ],
+  "friendRequests": [
+    {
+      "id": "fr-1796483086892-bbh4c",
+      "from": "a@test.com",
+      "to": "b@test.com",
+      "fromName": "小A",
+      "note": "一起看演出",
+      "status": "accepted",
+      "time": 1796483086892,
+      "handled": 1796483086920
+    }
+  ],
+  "friends": [
+    {
+      "pair": "a@test.com|b@test.com",
+      "a": "a@test.com",
+      "b": "b@test.com",
+      "time": 1796483086920
+    }
+  ],
+  "orders": [
+    {
+      "outTradeNo": "SFMXAJN9IO9D70FB",
+      "account": "a@test.com",
+      "sku": "aurora",
+      "subject": "同频 · 极光流光 头像框",
+      "amount": "1.00",
+      "status": "PAID",
+      "time": 1796483087088,
+      "paidAt": 1796483087135,
+      "tradeNo": "MOCK_TRADE_2026"
+    }
+  ],
+  "entitlements": [
+    {
+      "account": "a@test.com",
+      "sku": "aurora",
+      "outTradeNo": "SFMXAJN9IO9D70FB",
+      "tradeNo": "MOCK_TRADE_2026",
+      "time": 1796483087135
+    }
+  ]
+}

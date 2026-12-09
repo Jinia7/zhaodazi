@@ -1,0 +1,63 @@
+{
+  "posts": [],
+  "users": [
+    {
+      "phone": "alice@qq.com",
+      "account": "alice@qq.com",
+      "type": "email",
+      "name": "alice",
+      "lastSeen": 1796475860030
+    },
+    {
+      "phone": "bob@qq.com",
+      "account": "bob@qq.com",
+      "type": "email",
+      "name": "bob",
+      "lastSeen": 1796475860030
+    },
+    {
+      "phone": "carol@qq.com",
+      "account": "carol@qq.com",
+      "type": "email",
+      "name": "carol",
+      "lastSeen": 1796475886775
+    }
+  ],
+  "messages": [
+    {
+      "from": "alice@qq.com",
+      "to": "bob@qq.com",
+      "text": "周六漫展一起？",
+      "time": 1796475867515
+    }
+  ],
+  "friendRequests": [
+    {
+      "id": "fr-1796475860030-spl99",
+      "from": "alice@qq.com",
+      "to": "bob@qq.com",
+      "fromName": "小爱",
+      "note": "想一起看漫展",
+      "status": "accepted",
+      "time": 1796475860030,
+      "handled": 1796475866826
+    },
+    {
+      "id": "fr-1796475886775-6dlo9",
+      "from": "alice@qq.com",
+      "to": "carol@qq.com",
+      "fromName": "小爱",
+      "note": "演唱会搭子?",
+      "status": "pending",
+      "time": 1796475886775
+    }
+  ],
+  "friends": [
+    {
+      "pair": "alice@qq.com|bob@qq.com",
+      "a": "alice@qq.com",
+      "b": "bob@qq.com",
+      "time": 1796475866826
+    }
+  ]
+}

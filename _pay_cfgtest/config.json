@@ -1,0 +1,15 @@
+{
+    "adminPass":  "MySecret2026",
+    "smtp":  {
+                 "user":  "c16@qq.com",
+                 "pass":  "mail-secret",
+                 "host":  "smtp.qq.com"
+             },
+    "alipay":  {
+                   "appId":  "2024001234567890",
+                   "privateKey":  "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDfk0jepLonb770\nQy0pNBS1Fzri9Uf85L8OZtJY2X0+LPqW/4CP6AV4kPPCYQcppTApe16quMeSXt/9\nMd7ZXTXwSSCjRsapruBPItmJXT06/ZLM+qlqkQly6PGc5MHevV4HtvwbzGA0ydRk\noYU2HlbWrTxF2t2Bd/pvxsGCBF8+27fE0DEZu9z52dYERbrHOCr4jdTTkpvrWTxT\nzvY8CuDgs2FhJNbvKXvds/Y5zknqBa1qatOKhhNvzIoJq49UKX2jkPU9TgXpCbe/\nb0PsecNdXsnKyorrmu5/LsTdGjYt0/HqSJFM/Buv1YgeNxRPy/O53Ysx+jiChSaO\norq0FX1DAgMBAAECggEAV/EUuDLeYFXFrEniMTNhs8uj55MoklKdzjnmonlGGNdT\naGKu/Kv8vuxxXXOSADEQTTjQR2HwamQ0QeFEcYaHCXGSS3cy/Jqjc61XGP+abqJA\nhK1SR28uYss7AoY+tfER1AIHj52n+AutpjmcbumnKcExlJ6fA2aglSf+hLhYiJ3i\n+NJKiLEgy2kZWU6MyH3xKO3TEmngBKq9QTu+Gw9bDuN2OmBqqgctY5fvyYKkFOXv\nuKjaLNakPmuYELvAUAtCtZAh+5CYY4+W5gmupUiln3nv88+dQRpogOsmbZ/U3wVL\ne7fEa5XmGnO+tZ7oE/Q2yVsPcDXQWRwT+qPwkFeZ+QKBgQD6NDHVdiY0192MJSwA\nbvJF8DR5cdYRdweWmgzassqxgCRz5PtD7boIQpstg7I8InSice9hLnKy40GUEYgO\nOIjxI7OKwHfGUeLXpD8CGXfViWFa7XK/becj5dNzHga3aPhLoLJwfvnWEKB0qofI\nBUiLtNTW+s5f1ghmHJ/8GBee+QKBgQDkwSwixpGstyWCMJLMPp1buKjsE1QnhM+1\ni6tsHwgf8T6INneHv+ipiX8ME8Hgbiy4nm8xnTz4px5/SyMFsMV/p+HowBKDftJc\nMJLWggOsO/WdAWLOtNifntZDe6xshc5VFqdw6FynpRkHqROJfuZtsH632PSn1w0f\nyxhqmi7BGwKBgQD1wJyOES13y+tlAwHULyUyQrwX6RMdNm+yof8sNF7Yt4eWefu+\nfdqy0FFBBFDlteYfxI8eQhQQ1xyLhii/5xHC4JEyINfEaJvJuR7WPhOxHu4L9Jw3\noIhefxgQwxZPwf/XsLBzxJQ6iTxBO1qAwYe/CU/hFJnuEflP6p/NahCRaQKBgEY2\n1OlHseclwCmZ5zUx8vL4V0E/HZGTvn2nBVMGo2PKlLsSnNXaHfwL7Cc02UmeB7QT\nTWYZMWHRShcgZPuWKsjoKvtaGVSrVL5fWnLlLWNsdBNhHYb9E5DLHFFSYLZey9pq\nPbL2X5pFns0vJIQLo4b/qaWcvlvWMn0TxcbS1I8JAoGAdlamQS75ezb/NXX4HP7S\ncV63uZibuDrW8YV9NAFa4W5Thhpo/HsadTbJ00LzMYdNVUzGjmYQvkfS/Nyf+8Ez\n/b14/1P7ksgI5g7VXBR3zcfr3jv+Hs4i0QurJSuGZE7ZYqiOBijCHj7yEcce0acq\nCFcTvUz0x8fytjTuVWU7ycM=\n-----END PRIVATE KEY-----\n",
+                   "alipayPublicKey":  "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA35NI3qS6J2++9EMtKTQU\ntRc64vVH/OS/DmbSWNl9Piz6lv+Aj+gFeJDzwmEHKaUwKXteqrjHkl7f/THe2V01\n8Ekgo0bGqa7gTyLZiV09Ov2SzPqpapEJcujxnOTB3r1eB7b8G8xgNMnUZKGFNh5W\n1q08RdrdgXf6b8bBggRfPtu3xNAxGbvc+dnWBEW6xzgq+I3U05Kb61k8U872PArg\n4LNhYSTW7yl73bP2Oc5J6gWtamrTioYTb8yKCauPVCl9o5D1PU4F6Qm3v29D7HnD\nXV7JysqK65rufy7E3Ro2LdPx6kiRTPwbr9WIHjcUT8vzud2LMfo4goUmjqK6tBV9\nQwIDAQAB\n-----END PUBLIC KEY-----\n",
+                   "sellerId":  "2088000000000001",
+                   "sandbox":  false
+               }
+}

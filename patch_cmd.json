@@ -1,0 +1,6 @@
+{
+  "O_B64": "cmV0dXJuIC9eaHR0cHM/OlwvXC8vaS50ZXN0KGIpP2I6Jyc7",
+  "N_B64": "cmV0dXJuIGJ8fGxvY2F0aW9uLm9yaWdpbjs=",
+  "O_TEXT": "return /^https?:\\/\\//i.test(b)?b:'';",
+  "N_TEXT": "return b||location.origin;"
+}

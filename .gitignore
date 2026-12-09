@@ -1,32 +1,6 @@
-# Local credentials and live runtime state
-.env
-.env.*
-!.env.example
-**/config.json
-**/auth.json
-**/data.json
-!deploy/data.json
-*.log
-*.pem
-*.key
+# 按用户要求：所有文件（含 config.json / data.json / *.pem 等密钥与配置）全部入库。
+# 此文件仅保留 Git 自身机制相关的极少数忽略项。
+.git/
 node_modules/
-.workbuddy/
 __pycache__/
-
-# 调试产物与浏览器临时 profile（体积大且可能含本地浏览数据，不入库）
-.chrome-tmp*/
-.look-tmp1/
-_debug.html
-previews/_dom_tmp.html
-
-# 原件含明文服务器远程桌面凭据，不入库；仓库内改放脱敏副本
-docs/0_先看这里.txt
-
-# 测试缓存与临时校验产物（体积大、含本机浏览数据，永不入库）
-*_test/
-_verify*.html
-_sync_verify*.html
-_live_*.html
-*.bak
-*.bak_before_*
-*.bak_*
+*.pyc

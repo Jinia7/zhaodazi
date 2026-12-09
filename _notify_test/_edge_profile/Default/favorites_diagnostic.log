@@ -1,0 +1,12 @@
+2026-12-05 14:58:48.220: [INFO] CurrentProfilePath: C:\Users\Lenovo\WorkBuddy\2026-12-04-15-02-44\_notify_test\_edge_profile\Default
+2026-12-05 14:58:48.220: [INFO] Profiles total count: 1
+2026-12-05 14:58:48.220: [INFO] Profile: name=用户配置 1 path=C:\Users\Lenovo\WorkBuddy\2026-12-04-15-02-44\_notify_test\_edge_profile\Default lastActive=2026-12-05T14:58:48.201Z
+2026-12-05 14:58:48.220: [INFO] LastUsedProfileDir: C:\Users\Lenovo\WorkBuddy\2026-12-04-15-02-44\_notify_test\_edge_profile\Default
+2026-12-05 14:58:48.220: [INFO] MostRecentlyActiveProfile: name=用户配置 1 path=C:\Users\Lenovo\WorkBuddy\2026-12-04-15-02-44\_notify_test\_edge_profile\Default lastActive=2026-12-05T14:58:48.201Z
+2026-12-05 14:58:48.220: [INFO] OnDoneLoading sync enabled: 0
+2026-12-05 14:58:48.220: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-05 14:58:48.220: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-05 14:58:48.221: [INFO] BookmarksSnapshot Startup total=2 bar=2 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-05 14:58:48.250: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-05 14:58:48.503: [INFO] VisibilityChanged: 0
+2026-12-05 14:58:51.724: [INFO] BookmarksSnapshot Shutdown total=2 bar=2 other=0 mobile=0 showBar=0 showBarNTP=1

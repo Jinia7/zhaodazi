@@ -1,0 +1,7 @@
+{
+  "adminPass": "testpass2026",
+  "smtp": {
+    "user": "keep@qq.com",
+    "pass": "keepsecret"
+  }
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>同频 · 管理后台</title>
+<style>
+:root{--bg:#FBFAF8;--card:#fff;--ink:#24211F;--sub:#8C7A67;--line:#EAE2D8;--pur:#6B4FD8;--coral:#FC635A;--ok:#1E6B3A;--shadow:0 8px 30px rgba(60,40,20,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit}
+.hide{display:none!important}
+/* 登录 */
+#login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:min(100%,400px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px 28px;box-shadow:var(--shadow)}
+.login-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--pur);background:#EFEAFF;border-radius:999px;padding:6px 13px;letter-spacing:.5px}
+.login-card h1{font-size:27px;letter-spacing:-.8px;margin:18px 0 4px}
+.login-card p.sub{color:var(--sub);font-size:13px;margin:0 0 26px}
+.login-card label{display:block;font-size:12px;font-weight:700;margin:0 0 8px}
+.login-card input[type=password]{width:100%;border:1px solid var(--line);border-radius:12px;background:#FFFCF7;padding:13px 14px;outline:0;color:var(--ink)}
+.login-card input[type=password]:focus{border-color:var(--pur)}
+.login-card button{width:100%;margin-top:18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;padding:14px;cursor:pointer}
+.login-msg{color:var(--coral);font-size:12px;min-height:18px;margin-top:10px}
+.login-foot{font-size:11px;color:var(--sub);margin-top:22px;line-height:1.8}
+/* 面板 */
+#panel{max-width:940px;margin:0 auto;padding:26px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .orb{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#6B4FD8,#9B7BFF);display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(107,79,216,.28)}
+.brand h1{font-size:20px;margin:0;letter-spacing:-.4px}
+.brand small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.top-actions{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn.danger{color:var(--coral);border-color:#F5D2CE}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat small{display:block;color:var(--sub);font-size:11px;font-weight:700;margin-bottom:6px}
+.stat b{font-size:30px;letter-spacing:-1px;line-height:1}
+.stat.pur b{color:var(--pur)}.stat.coral b{color:var(--coral)}
+.tabs{display:flex;gap:6px;background:#F1EBE3;border-radius:14px;padding:5px;margin-bottom:16px;overflow-x:auto}
+.tabs button{flex:1;min-width:76px;border:0;background:transparent;border-radius:10px;padding:10px 8px;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(60,40,20,.07)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 17px;box-shadow:var(--shadow)}
+.item h3{margin:0 0 5px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.item .meta{font-size:11.5px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap}
+.item .content{font-size:12.5px;color:#5A5149;margin-top:9px;padding:10px 12px;background:#FAF7F2;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:#EFEAFF;color:var(--pur)}
+.tag.coral{background:#FFEDEB;color:var(--coral)}
+.tag.ok{background:#E4F4E9;color:var(--ok)}
+.empty{text-align:center;color:var(--sub);padding:50px 20px;font-size:13px}
+.empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
+.err{background:#FFEDEB;color:#A33B31;border:1px solid #F5D2CE;border-radius:12px;padding:12px 14px;font-size:12.5px;margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-size:13px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media(max-width:600px){.stats{gap:8px}.stat{padding:14px}.stat b{font-size:24px}.top{padding:0 2px}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <span class="login-badge">● 管理后台 · 仅限管理员</span>
+    <h1>同频找搭子</h1>
+    <p class="sub">数据管理入口 · 与用户网站分离</p>
+    <form id="loginForm">
+      <label for="pw">管理密码</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="输入管理员密码">
+      <div class="login-msg" id="loginMsg"></div>
+      <button type="submit">进入后台 →</button>
+    </form>
+    <p class="login-foot">此端口仅供管理员查看站点数据。<br>连续输错会暂时锁定，请勿在公共设备登录。</p>
+  </div>
+</div>
+
+<div id="panel" class="hide">
+  <div class="top">
+    <div class="brand">
+      <div class="orb">✦</div>
+      <div><h1>数据概览</h1><small id="siteInfo">同频找搭子 · 管理后台</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" onclick="loadData()">刷新数据</button>
+      <button class="btn danger" onclick="logout()">退出登录</button>
+    </div>
+  </div>
+  <div id="errBox"></div>
+  <div class="stats">
+    <div class="stat pur"><small>帖子总数</small><b id="stPosts">—</b></div>
+    <div class="stat"><small>注册用户</small><b id="stUsers">—</b></div>
+    <div class="stat coral"><small>私信消息</small><b id="stMsgs">—</b></div>
+  </div>
+  <div class="tabs">
+    <button class="on" data-t="posts" onclick="switchTab('posts')">帖子</button>
+    <button data-t="users" onclick="switchTab('users')">用户</button>
+    <button data-t="msgs" onclick="switchTab('msgs')">私信</button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<div id="toast" class="toast hide"></div>
+
+<script>
+var curTab='posts',cache={posts:[],users:[],messages:[]};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.remove('hide');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.add('hide');},1800);}
+
+$('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();var msg=$('loginMsg');msg.textContent='正在验证…';
+  fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})})
+    .then(function(r){return r.json().then(function(d){return {code:r.status,d:d};});})
+    .then(function(o){
+      if(o.d.ok){showPanel();loadData();}
+      else{msg.textContent=o.d.error||'密码错误，请重试';$('pw').value='';$('pw').focus();}
+    }).catch(function(){msg.textContent='连接失败，请刷新重试';});
+});
+
+function showPanel(){$('login').classList.add('hide');$('panel').classList.remove('hide');}
+function logout(){
+  fetch('/api/admin/logout',{method:'POST'}).then(function(){location.reload();});
+}
+function checkSession(){
+  fetch('/api/admin/session').then(function(r){return r.json();}).then(function(d){
+    if(d.ok){showPanel();loadData();}
+  }).catch(function(){});
+}
+function switchTab(t){
+  curTab=t;
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
+  renderList();
+}
+function loadData(){
+  $('errBox').innerHTML='';
+  fetch('/api/admin/data').then(function(r){
+    if(r.status===401){location.reload();throw new Error('unauthorized');}
+    return r.json();
+  }).then(function(d){
+    if(!d||!d.ok)throw new Error((d&&d.error)||'读取失败');
+    cache=d.data||{};
+    $('stPosts').textContent=(cache.posts||[]).length;
+    $('stUsers').textContent=(cache.users||[]).length;
+    $('stMsgs').textContent=(cache.messages||[]).length;
+    $('siteInfo').textContent='同频找搭子 · 数据读取时间 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    renderList();
+  }).catch(function(e){if(e.message!=='unauthorized')$('errBox').innerHTML='<div class="err">读取失败：'+esc(e.message)+'</div>';});
+}
+function renderList(){
+  var box=$('list'),html='',arr=cache[curTab]||[];
+  if(curTab==='posts'){
+    if(!arr.length)html=emptyBox('还没有帖子');
+    arr.slice().reverse().forEach(function(p,i){
+      var tag=p.cat?('<span class="tag">'+esc(p.cat)+'</span>'):'';
+      html+='<div class="item"><h3>'+esc(p.title||'（无标题）')+' '+tag+'</h3>'
+        +'<div class="meta"><span>作者：'+esc(p.user||'匿名')+'</span><span>'+esc(p.meta||'')+'</span></div>'
+        +(p.tp&&p.tp.content?'<div class="content">'+esc(p.tp.content)+'</div>':'')+'</div>';
+    });
+  }else if(curTab==='users'){
+    if(!arr.length)html=emptyBox('还没有注册用户');
+    arr.forEach(function(u){
+      html+='<div class="item"><h3>'+esc(u.name||'未命名用户')+' <span class="tag ok">'+(u.type==='email'?'邮箱':'手机')+'</span></h3>'
+        +'<div class="meta"><span>账号：'+esc(u.account||u.phone||'—')+'</span><span>活跃：'+esc(u.lastSeen?new Date(u.lastSeen).toLocaleString('zh-CN'):'—')+'</span></div></div>';
+    });
+  }else{
+    if(!arr.length)html=emptyBox('还没有私信');
+    arr.slice().reverse().forEach(function(m){
+      html+='<div class="item"><h3>'+esc(m.from||'?')+' → '+esc(m.to||'?')+'</h3>'
+        +'<div class="meta"><span>'+esc(m.time?new Date(m.time).toLocaleString('zh-CN'):'—')+'</span></div>'
+        +'<div class="content">'+esc(m.text||'')+'</div></div>';
+    });
+  }
+  box.innerHTML=html;
+}
+function emptyBox(t){return '<div class="empty"><b>'+esc(t)+'</b>暂无数据</div>';}
+checkSession();
+</script>
+</body>
+</html>

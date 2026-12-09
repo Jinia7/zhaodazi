@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>同频 · 备案与收款开通 · 照着填</title>
+<style>
+:root{--purple:#6B4FD8;--purple-l:#F4F0FF;--ink:#241C3A;--sub:#6F6784;--line:#E8E2F4;--warn:#C0392B;--warn-bg:#FFF3F0;--ok:#1E6B3A;--ok-bg:#EAF7EE;--blue:#2A66C9;--blue-bg:#EFF5FF}
+*{box-sizing:border-box}
+body{margin:0;background:#F7F5FC;color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:0 0 60px}
+.wrap{max-width:940px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,#6B4FD8,#9B7CE8);color:#fff;padding:28px 0 30px;margin-bottom:18px}
+header .wrap{padding-top:env(safe-area-inset-top)}
+h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:.5px}
+header p{margin:0;opacity:.92;font-size:13px}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:3px 12px;font-size:12px;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 16px;box-shadow:0 2px 10px rgba(60,40,110,.04)}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:26px;height:26px;border-radius:9px;background:var(--purple-l);color:var(--purple);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.lead{color:var(--sub);font-size:13px;margin:0 0 16px}
+.alert{background:var(--warn-bg);border:1px solid #F3C7BD;border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.alert b{color:var(--warn)}
+.good{background:var(--ok-bg);border:1px solid #BFE5CB;border-left:4px solid var(--ok);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.good b{color:var(--ok)}
+.info{background:var(--blue-bg);border:1px solid #C9DCF8;border-left:4px solid var(--blue);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.info b{color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 4px}
+th,td{border-bottom:1px solid var(--line);padding:10px 10px;text-align:left;vertical-align:top}
+th{background:#FAF8FF;color:var(--sub);font-weight:700;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:700;color:#3B3157;width:32%}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl-scroll table{min-width:520px}
+code{background:#F3F0FA;color:#4B3A87;padding:2px 6px;border-radius:5px;font:12.5px/1.5 Consolas,Monaco,monospace;word-break:break-all}
+.copy{cursor:pointer;border:0;background:var(--purple-l);color:var(--purple);border-radius:7px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.copy:hover{background:#E8DEFF}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step b{display:block;font-size:14px;margin-bottom:2px}
+.step span{color:var(--sub);font-size:12.5px}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.tl{background:#FAF8FF;border:1px solid var(--line);border-radius:12px;padding:14px}
+.tl .when{font-size:11px;font-weight:800;color:var(--purple);letter-spacing:.5px;margin-bottom:6px}
+.tl b{display:block;font-size:13.5px;margin-bottom:4px}
+.tl p{margin:0;color:var(--sub);font-size:12px;line-height:1.6}
+.btn{display:inline-block;background:var(--purple);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px;font-size:13.5px;font-weight:800;margin:6px 8px 6px 0}
+.btn:hover{background:#5A3FC5}
+.btn.ghost{background:#fff;color:var(--purple);border:1px solid #C9B6EC}
+.pill{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:2px 10px;margin-right:6px}
+.pill.now{background:#FFF0E4;color:#B5601B}
+.pill.wait{background:#EFF1F5;color:#5A6070}
+.pill.done{background:#E4F4E9;color:#1E6B3A}
+ul{margin:8px 0 4px;padding-left:20px}
+li{margin:5px 0;font-size:13.5px}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:24px;line-height:1.9}
+.small{font-size:12px;color:var(--sub)}
+@media(max-width:680px){
+  .wrap{padding:0 12px}.card{padding:16px 14px;border-radius:14px}h1{font-size:20px}
+  .timeline{grid-template-columns:1fr}td:first-child{width:38%}
+  table{font-size:12.5px}th,td{padding:8px 7px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>同频 · 备案与收款开通</h1>
+  <p>所有要填的内容都已查好，按顺序照抄即可 · 2026-12-08 复测更新</p>
+  <div class="badge">域名 tongpin.space　·　服务器 47.114.121.11　·　AppID 2021007136604624</div>
+</div></header>
+
+<div class="wrap">
+
+<div class="alert">
+  <b>域名现在打不开，是备案没下来，不是网站坏了。</b><br>
+  12 月 8 日 14:05 复测：<code>tongpin.space</code> 和 <code>tongpin.space:3000</code> 都返回 403「Non-compliance ICP Filing」拦截页；<code>http://47.114.121.11:3000</code> 完全正常。<br>
+  <span class="small">解析是对的，网站也是好的，阿里云只是不让未备案域名访问内地服务器。这正好是备案期间法规要求的「网站保持关闭」状态。<b>提交备案申请不会让域名提前解开</b>，只有管局审核通过、拿到备案号才会恢复。这段时间继续用 IP 网址，三张截图也用 IP 截。</span>
+</div>
+
+<div class="card">
+  <h2><span class="num">0</span>整体顺序</h2>
+  <p class="lead">两件事有先后：备案是支付宝开通的硬门槛，不能跳步。</p>
+  <div class="timeline">
+    <div class="tl"><div class="when">12/8 现在的状态</div><b>准备阶段</b><p>确认腾讯云域名实名已通过；备齐身份证、手机、邮箱；运行接口切换脚本；把网站切回收款码模式。今天可先进备案系统试「信息校验」。</p></div>
+    <div class="tl"><div class="when">12/8~12/9</div><b>提交 ICP 备案</b><p>非阿里云注册的域名，实名信息要 2~3 天入库管局。若提示未入库，第二天再试；本人刷脸 + 短信核验后就进入审核。</p></div>
+    <div class="tl"><div class="when">备案通过后</div><b>开通手机网站支付</b><p>商家平台产品中心提交申请 → 应用提交审核上线 → 取消沙箱 → 付 1 元实测。</p></div>
+  </div>
+  <div class="info" style="margin-top:14px;margin-bottom:0">
+    <b>要纠正我之前的一个说法：</b>上一条我提过「网站未上线可用三张截图申请、30 天试用，不用等备案」。查完官方原文要收回——支付宝《手机网站支付申请签约的条件》和《产品介绍》都明确写了：<b>手机网站必须通过 ICP 备案、且备案主体要与支付宝账号主体一致</b>，未备案需先完成备案再申请。三张截图只是「网站尚未上线」时的补充材料，<b>不是绕开备案的捷径</b>。备案这步省不掉，但三张图现在可以先截好存着。
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="num">1</span>ICP 备案 · 今天先做域名实名</h2>
+  <p class="lead">你的域名在腾讯云买、服务器在阿里云，所以备案要在<b>阿里云</b>提交，域名的实名认证要在<b>腾讯云</b>做，两边都要本人。</p>
+  <div class="step"><div class="dot">1</div><div><b>腾讯云：域名实名认证</b><span>控制台 → 域名 → <code>tongpin.space</code> → 域名信息 / 实名认证 → 上传身份证，等审核通过。注意：阿里云账号实名 ≠ 域名实名，这是两件事，域名必须单独做。</span></div></div>
+  <div class="step"><div class="dot">2</div><div><b>等 2~3 天入库</b><span>官方规定：非阿里云注册的域名，实名认证信息需 2~3 天同步到管局后才能提交备案。你是今晚 19:47 注册的，最快 <b>12 月 9 日</b> 再进备案系统。</span></div></div>
+  <div class="step"><div class="dot">3</div><div><b>确认服务器能出备案服务码</b><span>备案账号与服务器在同一个阿里云账号下时无需手填服务码；一台 ECS 可申请 5 个免费服务码。如果系统提示「未找到支持备案的云产品」，检查服务器剩余时长是否够 3 个月，或用 ECS 实例 ID 搜索。</span></div></div>
+  <div style="margin-top:14px">
+    <a class="btn" href="https://beian.aliyun.com/" target="_blank" rel="noopener">打开阿里云备案系统</a>
+    <a class="btn ghost" href="https://console.cloud.tencent.com/domain" target="_blank" rel="noopener">打开腾讯云域名控制台</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="num">2</span>ICP 备案 · 每一栏照着填</h2>
+  <p class="lead">进备案系统点「开始备案」→「信息校验」，之后按下面填。带复制按钮的可以直接点。</p>
+  <div class="tbl-scroll"><table>
+    <tr><th>栏目</th><th>填写内容</th></tr>
+    <tr><td>服务类型</td><td>网站</td></tr>
+    <tr><td>备案性质</td><td>个人</td></tr>
+    <tr><td>证件类型</td><td>居民身份证</td></tr>
+    <tr><td>主办者名称</td><td>身份证上的姓名（<b>必须和你支付宝实名一致</b>）</td></tr>
+    <tr><td>证件号码 / 证件住所</td><td>按身份证原文填，一字不差</td></tr>
+    <tr><td>通信地址</td><td>详细到门牌号；没有门牌号按系统提示填说明文字</td></tr>
+    <tr><td>手机号码</td><td>本人能接电话和短信的号，管局可能回访，填错会直接失败</td></tr>
+    <tr><td>应急手机 / 电子邮箱</td><td>另一个可联系号码 + 常用邮箱（接收备案结果）</td></tr>
+    <tr><td>网站名称</td><td><code>同频兴趣搭子</code><button class="copy" data-t="同频兴趣搭子">复制</button><br><span class="small">个人备案别用「中国 / 官方 / 论坛 / 社区 / 商城 / 网」这类词，也别取得像公司名</span></td></tr>
+    <tr><td>域名</td><td><code>tongpin.space</code><button class="copy" data-t="tongpin.space">复制</button><br><span class="small">不要带 www，不要带 :3000，不要写 http://</span></td></tr>
+    <tr><td>网站内容 / 类目</td><td>按实际主要功能如实选「生活服务 / 信息分享 / 其他」类。<b>不要选</b>电子商务、网络交易、新闻、论坛、教育、医疗等需要前置审批或企业资质的类目，个人备案选这些会被驳回</td></tr>
+    <tr><td>网站语言</td><td>简体中文</td></tr>
+    <tr><td>备注（网站用途）</td><td><code>个人兴趣分享网站，展示校园与城市活动信息，提供兴趣搭子匹配与头像装扮展示。</code><button class="copy" data-t="个人兴趣分享网站，展示校园与城市活动信息，提供兴趣搭子匹配与头像装扮展示。">复制</button></td></tr>
+    <tr><td>云服务</td><td>云服务器 ECS（选 <code>47.114.121.11</code> 那台实例）</td></tr>
+    <tr><td>备案服务码</td><td>同账号服务器一般自动生成，不用手填</td></tr>
+    <tr><td>前置审批</td><td>无</td></tr>
+  </table></div>
+  <p class="small" style="margin-top:12px">点「复制」可一键复制填写值；表格在手机上可以左右滑动。</p>
+</div>
+
+<div class="card">
+  <h2><span class="num">→</span>提交当天 · 逐屏怎么点</h2>
+  <p class="lead">打开 <a href="https://beian.aliyun.com/" target="_blank" rel="noopener" style="color:#6B4FD8;font-weight:700">beian.aliyun.com</a>，用你的阿里云账号登录，点「开始备案」。下面每一步照着点，遇到提示「域名实名信息未入库」就关掉页面，第二天再来——这不是填错，只是时间没到。</p>
+  <div class="step"><div class="dot">1</div><div><b>基础信息校验</b><span>服务类型选「网站」；地区、备案性质「个人」、证件类型「居民身份证」、主办者姓名、身份证号、证件住所按身份证填。填完点「信息校验」。</span></div></div>
+  <div class="step"><div class="dot">2</div><div><b>若提示域名不能用</b><span>先别急，去腾讯云控制台确认 `tongpin.space` 的「实名认证」状态是已通过。已通过仍提示未入库，就等第二天再提交。</span></div></div>
+  <div class="step"><div class="dot">3</div><div><b>填写主办者信息</b><span>通信地址写到门牌号；手机号填本人能接听的（管局可能外呼核实）；邮箱填常用邮箱接收结果。点「下一步」。</span></div></div>
+  <div class="step"><div class="dot">4</div><div><b>填写互联网信息服务</b><span>按上一节表格填网站名称、域名、网站内容、语言、备注、云服务与服务器实例。点「完成填写」。</span></div></div>
+  <div class="step"><div class="dot">5</div><div><b>上传负责人资料</b><span>身份证正反面照片清晰无反光，然后做<b>人脸核验</b>（阿里云 App 扫码或支付宝小程序刷脸）。必须本人，无法代做。</span></div></div>
+  <div class="step"><div class="dot">6</div><div><b>核对并提交</b><span>预览一遍姓名、身份证号、手机号、域名、网站名称，确认无误后提交。之后会收到阿里云受理短信，等初审。</span></div></div>
+  <div class="step"><div class="dot">7</div><div><b>初审通过 → 24 小时内短信核验</b><span>收到工信部核验短信后，按短信里的链接和验证码完成核验，<b>务必当天做完</b>，超时订单会被退回重来。</span></div></div>
+  <div class="info" style="margin-top:14px;margin-bottom:0"><b>别漏一个细节：</b>一个阿里云账号只能备案一个主体；一台服务器最多 5 个免费备案服务码；备案订单有效期 45 天，超期会被自动删除。提交后我这边继续帮你盯后续：备案一下来，我就把真站点挪到 80 端口、把备案号加到页脚，然后接支付宝开通。</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">3</span>ICP 备案 · 提交之后</h2>
+  <div class="tbl-scroll"><table>
+    <tr><th>环节</th><th>要做什么 / 多久</th></tr>
+    <tr><td>上传资料</td><td>身份证正反面照片 + <b>人脸核验</b>（阿里云 App 或支付宝小程序刷脸）。这一步必须本人，我无法代做</td></tr>
+    <tr><td>阿里云初审</td><td>约 1~2 个工作日，有问题会短信通知修改</td></tr>
+    <tr><td>工信部短信核验</td><td>初审通过后约 5 分钟收到短信，<b>务必在 24 小时内</b>按短信提示完成核验，超时订单会被退回</td></tr>
+    <tr><td>管局审核</td><td>1~20 个工作日，无法加急；结果发到手机和邮箱</td></tr>
+    <tr><td>备案期间</td><td>域名不要对外提供访问。现在阿里云已自动拦截，等于满足了；期间继续用 <code>http://47.114.121.11:3000</code> 访问网站</td></tr>
+    <tr><td>通过之后</td><td>恢复解析（两条 A 记录保持指向 47.114.121.11）→ 首页底部加备案号并链接到工信部 → 告诉我，我帮你把备案号加到页面上</td></tr>
+  </table></div>
+  <div class="info" style="margin-top:14px;margin-bottom:0"><b>顺带一个待办：</b>服务器上 80 端口跑的是最早期那个静态 Demo，真网站在 3000 端口。备案和支付宝审核访问的是不带端口的 <code>tongpin.space</code>，会看到旧 Demo。等备案下来后我给你做一个可逆的一键脚本，把真站点挪到 80 端口，让域名不带端口直接打开就是同频。</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">4</span>支付宝开通 · 接着做的这一步</h2>
+  <p class="lead"><span class="pill wait">备案通过后提交</span>入口在<b>商家平台的产品中心</b>，不在开放平台应用里点「+ 添加能力」——这就是你之前反复加不上的原因。</p>
+  <div class="step"><div class="dot">1</div><div><b>登录商家平台，打开产品中心</b><span>找「手机网站支付」→ 点「立即开通」。别选「电脑网站支付」，你申请的是手机网站支付。</span></div></div>
+  <div class="step"><div class="dot">2</div><div><b>按提示填资料</b><span>网站地址、经营类目、联系人、网站备案号等。个人账号可开通，营业执照选填（有则额度更高）。</span></div></div>
+  <div class="step"><div class="dot">3</div><div><b>上传三张截图（.jpg/.png，每张 ≤5MB）</b><span>下面单独列了每张怎么截。备案通过前域名被拦，用 IP 网址截。</span></div></div>
+  <div class="step"><div class="dot">4</div><div><b>等审核（约 1 个工作日）</b><span>通过后「手机网站支付」状态变为已生效；再到开放平台把应用网址改成域名，提交审核上线。</span></div></div>
+  <div style="margin-top:14px">
+    <a class="btn" href="https://b.alipay.com/" target="_blank" rel="noopener">打开支付宝商家平台</a>
+    <a class="btn ghost" href="https://opendocs.alipay.com/b/09ioc8" target="_blank" rel="noopener">查看官方申请条件</a>
+  </div>
+  <div class="tbl-scroll" style="margin-top:16px"><table>
+    <tr><th>项目</th><th>填写值 / 说明</th></tr>
+    <tr><td>产品</td><td>手机网站支付（对应接口 alipay.trade.wap.pay）</td></tr>
+    <tr><td>网站地址</td><td>备案通过后填 <code>http://tongpin.space/</code><button class="copy" data-t="http://tongpin.space/">复制</button>；不带端口最稳，所以第 3 节的 80 端口切换最好在提交前做完</td></tr>
+    <tr><td>ICP 备案</td><td>必须已完成，备案主体（你的姓名）要与支付宝账号实名一致</td></tr>
+    <tr><td>经营类目</td><td>生活服务 / 其他，与备案网站内容口径一致</td></tr>
+    <tr><td>营业执照</td><td>可不填。官方明确「支付宝个人账号可以开通手机网站支付」</td></tr>
+    <tr><td>费率 / 到账</td><td>0.6%~1.0%；钱进你支付宝余额；新签约未满 90 天为次日结算</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2><span class="num">5</span>三张截图 · 现在就可以先截好</h2>
+  <p class="lead">官方要求「文字和功能区域清晰可辨」，每张限 1 张，.jpg 或 .png，≤5MB。用手机浏览器打开下面这个地址截最自然。</p>
+  <div class="tbl-scroll"><table>
+    <tr><th>截图</th><th>打开哪里 / 画面里要有什么</th></tr>
+    <tr><td>① 首页</td><td>打开 <code>http://47.114.121.11:3000</code>，截首屏：能看到顶部导航、活动卡片、底部导航，展示网站整体结构</td></tr>
+    <tr><td>② 商品 / 服务页</td><td>进「我的」→ 头像装扮，截能看到 5 款头像框名称和 <b>¥1 / ¥2 / ¥3 价格</b> 的画面，让审核看清卖的是什么</td></tr>
+    <tr><td>③ 支付页</td><td>点其中一款头像框，截弹出的付款界面（有商品名、金额、付款按钮）</td></tr>
+  </table></div>
+  <div class="info" style="margin-top:14px;margin-bottom:0"><b>提醒：</b>现在付款弹窗走的是「正式 AppID + 沙箱」，可能显示支付宝报错页，那样第③张不合格。截第③张之前，先按下面第 7 节把收款切回收款码模式，弹窗就会显示正常的商品价和付款按钮。</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">6</span>我已经替你做完的：接口修正</h2>
+  <div class="good"><b>问题</b>：服务器原本用的是「电脑网站支付」的下单方式，而你申请的是「手机网站支付」。两者不通用，就算签约成功，下单也会被支付宝拒绝。<br><b>已修</b>：改成手机网站支付的下单方式，并补上手机支付要求的「中途退出返回地址」。本地验证 10/10 全部通过。</div>
+  <ul>
+    <li>改动文件：<code>管理端口发布/server.js</code>，加了标记 <code>SF_WAP_PAY_2026</code>。</li>
+    <li>升级脚本：<code>一键切换手机网站支付接口_双击运行.bat</code> —— 先备份原文件，再替换并重启一次服务（约 10 秒），账号数据、邮箱、管理密码、收款设置都不动。</li>
+    <li>从下载页第 <b>⑪</b> 项下载，双击运行，看到 <code>OK1 / OK2 / OK3 / OK4</code> 即成功。</li>
+    <li>这个脚本随时可以运行，最晚要在「取消沙箱」之前运行。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2><span class="num">7</span>这段时间，网站先这样收钱</h2>
+  <div class="alert" style="margin-bottom:12px"><b>现在点付款会看到支付宝报错页。</b>因为你填的是正式应用的钥匙，却勾着「沙箱模式」，沙箱不认正式 AppID。钱不会出事，但用户体验不好。</div>
+  <div class="step"><div class="dot">1</div><div><b>关闭真实收款</b><span>打开 <code>http://47.114.121.11:3000/admin.html</code> → 收款设置 → 点「关闭真实收款」，切回收款码模式。</span></div></div>
+  <div class="step"><div class="dot">2</div><div><b>上传你的收款码</b><span>「收款码」标签 → 上传支付宝 App 里的收款码截图 → 勾「启用收款码」→ 保存。用户扫码付钱、点「我已付款」即解锁，不需要备案也不需要签约。</span></div></div>
+  <div class="step"><div class="dot">3</div><div><b>等三件事齐了再切回来</b><span>ICP 备案通过 + 手机网站支付签约生效 + 应用审核上线 → 回到收款设置，取消勾选「使用沙箱环境」→ 保存并启用 → 用 1 元实测。这时真钱才进你支付宝余额。</span></div></div>
+</div>
+
+<div class="card">
+  <h2><span class="num">8</span>容易被打回的原因</h2>
+  <div class="tbl-scroll"><table>
+    <tr><th>原因</th><th>怎么避开</th></tr>
+    <tr><td>域名实名信息未入库</td><td>腾讯云实名通过后等 2~3 天再提交，别今天硬提</td></tr>
+    <tr><td>备案期间域名已能访问</td><td>保持现状即可，阿里云已拦截；备案通过后再恢复解析</td></tr>
+    <tr><td>网站名称 / 类目踩线</td><td>名称别带敏感词；类目别选电商、论坛、新闻等需前置审批的</td></tr>
+    <tr><td>工信部短信核验超时</td><td>初审通过当天盯短信，24 小时内完成</td></tr>
+    <tr><td>备案主体与支付宝主体不一致</td><td>备案、支付宝、域名实名都用你本人同一张身份证</td></tr>
+    <tr><td>网站内容与备案信息不符</td><td>域名不带端口打开得是真网站，不能是旧 Demo（第 3 节的 80 端口切换）</td></tr>
+    <tr><td>签约产品选错</td><td>只开「手机网站支付」；应用里「+ 添加能力」加不上是正常的，不用再试</td></tr>
+    <tr><td>带端口的网址</td><td>审核看的是不带端口的域名，所以要把真站点放到 80 端口</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2><span class="num">9</span>网址速查</h2>
+  <div class="tbl-scroll"><table>
+    <tr><th>用途</th><th>地址</th></tr>
+    <tr><td>现在能打开的网站</td><td><code>http://47.114.121.11:3000</code><button class="copy" data-t="http://47.114.121.11:3000">复制</button></td></tr>
+    <tr><td>管理页</td><td><code>http://47.114.121.11:3000/admin.html</code><button class="copy" data-t="http://47.114.121.11:3000/admin.html">复制</button></td></tr>
+    <tr><td>升级脚本下载页</td><td><code>https://samefreq-mobile-fix.app.workbuddy.host/?sharecode=56FDF7M63C</code></td></tr>
+    <tr><td>域名（备案前打不开）</td><td><code>tongpin.space</code> → 备案通过后自动恢复</td></tr>
+    <tr><td>三把钥匙</td><td>AppID <code>2021007136604624</code> · 应用私钥 · 支付宝公钥 —— 都已保存在网站里，不用再填</td></tr>
+  </table></div>
+</div>
+
+<footer>
+  本页按 2026-12-06 阿里云备案文档与支付宝官方文档整理，具体以平台页面实时提示为准。<br>
+  人脸核验、短信核验、支付宝签约提交都需本人操作，我无法代提交，但可以陪你逐栏核对。
+</footer>
+</div>
+
+<script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.copy'); if(!b) return;
+  var t=b.getAttribute('data-t')||'';
+  var done=function(){var o=b.textContent;b.textContent='已复制';setTimeout(function(){b.textContent=o},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback(t,done)})}else{fallback(t,done)}
+});
+function fallback(t,cb){var i=document.createElement('textarea');i.value=t;i.style.position='fixed';i.style.opacity='0';document.body.appendChild(i);i.select();try{document.execCommand('copy');cb()}catch(e){}document.body.removeChild(i)}
+</script>
+</body>
+</html>

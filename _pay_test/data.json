@@ -1,0 +1,56 @@
+{
+  "posts": [],
+  "users": [],
+  "messages": [],
+  "friendRequests": [],
+  "friends": [],
+  "orders": [
+    {
+      "outTradeNo": "SFMXAHGUILBD972B",
+      "account": "testuser@qq.com",
+      "sku": "aurora",
+      "subject": "同频 · 极光流光 头像框",
+      "amount": "1.00",
+      "status": "PAID",
+      "time": 1796479428477,
+      "paidAt": 1796479428507,
+      "tradeNo": "MOCK_TRADE_2026"
+    },
+    {
+      "outTradeNo": "SFMXAHGUKC881D03",
+      "account": "notify@qq.com",
+      "sku": "gold",
+      "subject": "同频 · 鎏金细边 头像框",
+      "amount": "3.00",
+      "status": "PAID",
+      "time": 1796479428540,
+      "paidAt": 1796479428561,
+      "tradeNo": "TRADE_NOTIFY_1"
+    },
+    {
+      "outTradeNo": "SFMXAHGUMA6BF75E",
+      "account": "refundonly@qq.com",
+      "sku": "bloom",
+      "subject": "同频 · 花信风 头像框",
+      "amount": "1.00",
+      "status": "PENDING",
+      "time": 1796479428611
+    }
+  ],
+  "entitlements": [
+    {
+      "account": "testuser@qq.com",
+      "sku": "aurora",
+      "outTradeNo": "SFMXAHGUILBD972B",
+      "tradeNo": "MOCK_TRADE_2026",
+      "time": 1796479428507
+    },
+    {
+      "account": "notify@qq.com",
+      "sku": "gold",
+      "outTradeNo": "SFMXAHGUKC881D03",
+      "tradeNo": "TRADE_NOTIFY_1",
+      "time": 1796479428561
+    }
+  ]
+}
