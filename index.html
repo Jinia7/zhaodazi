@@ -4104,27 +4104,28 @@ const AVF_FREE=[
  {id:'peach',  name:'蜜桃奶盖', css:'0 0 0 3px #FFE7D8,0 0 0 5px #FFB894', sw:'linear-gradient(135deg,#FFE7D8,#FFB894)'}
 ];
 const AVF_PAID=[
- {id:'aurora',name:'极光流光',price:'1.00',css:'0 0 0 3px #6B4FD8,0 0 0 5px #B39BFF,0 0 18px 4px rgba(107,79,216,.42)',sw:'linear-gradient(135deg,#6B4FD8,#B39BFF)',anim:1},
- {id:'galaxy',name:'星河碎钻',price:'2.00',css:'0 0 0 3px #1E1B3A,0 0 0 5px #8E7BFF,0 0 20px 5px rgba(142,123,255,.5)',sw:'linear-gradient(135deg,#1E1B3A,#8E7BFF)',anim:1},
- {id:'gold',  name:'鎏金细边',price:'3.00',css:'0 0 0 3px #E9C46A,0 0 0 5px #B8862F,0 0 18px 4px rgba(233,196,106,.55)',sw:'linear-gradient(135deg,#E9C46A,#B8862F)',anim:1},
- {id:'neon',  name:'霓虹脉冲',price:'2.00',css:'0 0 0 3px #FF6FA5,0 0 0 5px #5BD6FF,0 0 20px 5px rgba(255,111,165,.42)',sw:'linear-gradient(135deg,#FF6FA5,#5BD6FF)',anim:1},
- {id:'bloom', name:'花信风',  price:'1.00',css:'0 0 0 3px #FFD9E8,0 0 0 5px #F5A9C6,0 0 16px 3px rgba(245,169,198,.55)',sw:'linear-gradient(135deg,#FFD9E8,#F5A9C6)',anim:1}
+ {id:'aurora',name:'极光流光',price:'6.00',css:'0 0 0 3px #6B4FD8,0 0 0 5px #B39BFF,0 0 18px 4px rgba(107,79,216,.42)',sw:'linear-gradient(135deg,#6B4FD8,#B39BFF)',anim:1},
+ {id:'galaxy',name:'星河碎钻',price:'6.00',css:'0 0 0 3px #1E1B3A,0 0 0 5px #8E7BFF,0 0 20px 5px rgba(142,123,255,.5)',sw:'linear-gradient(135deg,#1E1B3A,#8E7BFF)',anim:1},
+ {id:'gold',  name:'鎏金细边',price:'6.00',css:'0 0 0 3px #E9C46A,0 0 0 5px #B8862F,0 0 18px 4px rgba(233,196,106,.55)',sw:'linear-gradient(135deg,#E9C46A,#B8862F)',anim:1},
+ {id:'neon',  name:'霓虹脉冲',price:'6.00',css:'0 0 0 3px #FF6FA5,0 0 0 5px #5BD6FF,0 0 20px 5px rgba(255,111,165,.42)',sw:'linear-gradient(135deg,#FF6FA5,#5BD6FF)',anim:1},
+ {id:'bloom', name:'花信风',  price:'6.00',css:'0 0 0 3px #FFD9E8,0 0 0 5px #F5A9C6,0 0 16px 3px rgba(245,169,198,.55)',sw:'linear-gradient(135deg,#FFD9E8,#F5A9C6)',anim:1}
 ];
 const AVF_ALL=AVF_FREE.concat(AVF_PAID);
 let avsPayCfg=null, avsPendingFrame='';
+let avsVerifiedAccount='',avsVerifiedFrames=[];
 let avsCollectCfg=null, avsCollectSkus=null;
 
 function avsAcc(){const s=accountState();return s?s.account:'';}
 function avsFrameKey(){return 'tongpin_frame:'+(avsAcc()||'guest');}
 function avsUnlockKey(){return 'tongpin_frames:'+(avsAcc()||'guest');}
 function avsCurrent(){return readLocal(avsFrameKey(),'plain');}
-function avsUnlocked(){const v=readLocal(avsUnlockKey(),[]);return Array.isArray(v)?v:[];}
-function avsAddUnlock(id){const a=avsUnlocked();if(a.indexOf(id)<0){a.push(id);writeLocal(avsUnlockKey(),a);}}
+function avsUnlocked(){return avsVerifiedAccount===avsAcc()?avsVerifiedFrames:[];}
+function avsAddUnlock(id){if(avsVerifiedAccount!==avsAcc()){avsVerifiedAccount=avsAcc();avsVerifiedFrames=[];}if(avsVerifiedFrames.indexOf(id)<0)avsVerifiedFrames.push(id);}
 function avsFrame(id){return AVF_ALL.filter(function(f){return f.id===id;})[0]||AVF_FREE[0];}
 function avsIsPaid(id){return AVF_PAID.some(function(f){return f.id===id;});}
 function avsCanUse(id){return !avsIsPaid(id)||avsUnlocked().indexOf(id)>=0;}
 function avsApplyFrame(){
-  const f=avsFrame(avsCurrent());
+  const f=avsFrame(avsCanUse(avsCurrent())?avsCurrent():'plain');
   ['topAvatarBtn','pfAvatarBox','avsPreview'].forEach(function(id){
     const el=document.getElementById(id);if(!el)return;
     el.style.boxShadow=f.css||'';
@@ -4159,10 +4160,8 @@ function avsRenderGrid(){
   document.getElementById('avsPaidGrid').innerHTML=AVF_PAID.map(card).join('');
   const foot=document.getElementById('avsFoot');
   if(foot)foot.textContent=avsPayCfg&&avsPayCfg.configured
-    ? '限定款由支付宝安全收款，付款成功后自动解锁，权益绑定你的账号。'
-    : (avsCollectCfg&&avsCollectCfg.enabled
-       ? '限定款可扫码付款后确认解锁，权益绑定你的账号；如需支付宝自动核验，可在管理页配置收款密钥。'
-       : '当前为体验模式：站点还没设置收款码，限定款可手动解锁预览，不代表已完成付款。');
+    ? (avsPayCfg.sandbox?'沙箱测试权益仅用于本地测试。':'每款 6 元，支付宝确认到账后解锁，绑定当前账号。')
+    : '收款暂未开放，可以先使用免费头像框。';
 }
 function avsChoose(id){
   if(!avsCanUse(id)){avsOpenPay(id);return;}
@@ -4194,77 +4193,34 @@ function resetAvatarPhoto(){
   renderProfile();syncAccountEntry();avsSyncPreview();toast('已恢复默认头像');
 }
 function avsLoadConfig(){
-  fetch('/api/collect/config').then(function(r){return r.json();}).then(function(d){
-    if(d&&d.ok){avsCollectCfg=d.cfg;avsCollectSkus=d.skus;}
+  fetch('/api/pay/config',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    avsPayCfg=d;
+    (d.skus||[]).forEach(function(s){const f=AVF_PAID.find(function(x){return x.id===s.id;});if(f)f.price=s.price;});
+    avsRenderGrid();
     if(!document.getElementById('avsPayBox').hidden&&avsPendingFrame)avsOpenPay(avsPendingFrame);
-  }).catch(function(){});
-  fetch('/api/pay/config').then(function(r){return r.json();}).then(function(d){
-    avsPayCfg=d;avsRenderGrid();
-    if(!document.getElementById('avsPayBox').hidden&&avsPendingFrame)avsOpenPay(avsPendingFrame);
-  }).catch(function(){});
-  fetch('/api/pay/entitlements?me='+encodeURIComponent(avsAcc())).then(function(r){return r.json();}).then(function(d){
-    if(!d||!d.ok||!Array.isArray(d.frames))return;
-    const a=avsUnlocked();let changed=false;
-    d.frames.forEach(function(x){if(a.indexOf(x)<0){a.push(x);changed=true;}});
-    if(changed){writeLocal(avsUnlockKey(),a);avsApplyFrame();avsRenderGrid();}
-  }).catch(function(){});
+  }).catch(function(){avsPayCfg=null;avsRenderGrid();});
+  const owner=avsAcc();
+  fetch('/api/pay/entitlements',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    if(owner!==avsAcc())return;
+    avsVerifiedAccount=owner;avsVerifiedFrames=d&&d.ok&&Array.isArray(d.frames)?d.frames:[];
+    avsApplyFrame();avsRenderGrid();
+  }).catch(function(){if(owner===avsAcc()){avsVerifiedAccount=owner;avsVerifiedFrames=[];avsApplyFrame();avsRenderGrid();}});
 }
 function avsOpenPay(id){
   avsPendingFrame=id;
   const f=avsFrame(id),box=document.getElementById('avsPayBox');
   box.hidden=false;
   const ready=avsPayCfg&&avsPayCfg.configured;
-  let html='<h4>✦ '+f.name+'</h4><p>'+(ready?(avsPayCfg.sandbox?'沙箱付款测试，不发生真实扣款。请使用沙箱买家账号。':'一次性解锁，永久绑定当前账号。付款由支付宝收银台完成。'):((avsCollectCfg&&avsCollectCfg.enabled)?'扫码付款后请联系管理员核对到账。':'站点收款尚未开通，这里提供体验入口。'))+'</p>';
+  let html='<h4>✦ '+f.name+'</h4><p>'+(ready?(avsPayCfg.sandbox?'沙箱付款测试，不发生真实扣款。请使用沙箱买家账号。':'一次性解锁，永久绑定当前账号。付款由支付宝收银台完成。'):'收款暂未开放，请先使用免费头像框。')+'</p>';
   if(ready){
     html+='<div class="avs-price">¥'+f.price+'</div>'
       +'<button class="avs-pay-btn" type="button" onclick="avsStartPay()">用支付宝付款 ↗</button>'
       +'<button class="avs-pay-btn ghost" type="button" onclick="document.getElementById(\'avsPayBox\').hidden=true">暂不解锁</button>';
   }else{
-    var c=avsCollectCfg||{}, hasQr=!!(c.enabled&&c.qr);
-    html+='<div class="avs-price">¥'+f.price+'</div>';
-    if(hasQr){
-      html+='<div class="avs-qrbox"><img src="'+c.qr+'" alt="支付宝收款码"><p>打开支付宝 → 扫一扫 → 付款 ¥'+f.price+'</p></div>';
-      if(c.code||c.link) html+='<div class="avs-code">'+(c.code?('吱口令：'+esc(c.code)+'<br>'):'')+(c.link?('收款链接：'+esc(c.link)):'')+'</div>';
-      if(c.note) html+='<p style="margin:8px 0;font-size:11px;color:#8C7AA8">'+esc(c.note)+'</p>';
-      if(c.code||c.link) html+='<button class="avs-pay-btn ghost" type="button" onclick="avsCopyCode()">复制收款信息</button>';
-      html+='<button class="avs-pay-btn" type="button" onclick="avsCollectConfirm()">我已付款 · 确认解锁</button>'
-        +'<p style="margin:10px 0 0;font-size:10.5px;color:#9A88B8">付款完成后点上面的按钮，头像框会解锁并绑定你的账号（换设备登录也还在）。请确认真的付款后再点，系统不会自动核对到账。</p>';
-    }else{
-      html+='<div class="avs-code">还没设置收款码。请让站点管理员在管理页「收款码」里上传支付宝收款码。</div>'
-        +'<button class="avs-pay-btn" type="button" onclick="avsDemoUnlock()">仅体验解锁（不付款）</button>'
-        +'<p style="margin:10px 0 0;font-size:10.5px;color:#9A88B8">当前是体验模式，不代表已完成付款。</p>';
-    }
+    html+='<button class="avs-pay-btn ghost" type="button" onclick="document.getElementById(\'avsPayBox\').hidden=true">返回</button>';
   }
   box.innerHTML=html;
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function avsCopyCode(){
-  const c=avsCollectCfg||{};
-  const t=[c.link,c.code].filter(Boolean).join(' 或复制此消息打开支付宝 ');
-  if(!t){toast('没有可复制的收款信息');return;}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('已复制，打开支付宝即可');});}
-  else{toast('请长按上方文字复制');}
-}
-function avsCollectConfirm(){
-  const s=accountState();if(!s){toast('先登录再解锁哦');openAccount(true);return;}
-  const id=avsPendingFrame;
-  fetch('/api/collect/confirm',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({account:s.account,sku:id})})
-  .then(function(r){return r.json();}).then(function(d){
-    if(!d.ok){toast(d.error||'确认失败，稍后再试');return;}
-    if(Array.isArray(d.frames)){writeLocal(avsUnlockKey(),d.frames);}
-    else avsAddUnlock(id);
-    writeLocal(avsFrameKey(),id);
-    avsApplyFrame();avsRenderGrid();
-    document.getElementById('avsPayBox').hidden=true;
-    toast('✦ 已解锁「'+avsFrame(id).name+'」');
-  }).catch(function(){toast('连接失败，稍后再试');});
-}
-function avsDemoUnlock(){
-  const id=avsPendingFrame;avsAddUnlock(id);writeLocal(avsFrameKey(),id);
-  avsApplyFrame();avsRenderGrid();
-  document.getElementById('avsPayBox').hidden=true;
-  toast('✦ 已解锁「'+avsFrame(id).name+'」（体验模式）');
 }
 function avsStartPay(){
   const s=accountState();if(!s){toast('先登录再付款哦');openAccount(true);return;}

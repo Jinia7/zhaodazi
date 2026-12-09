@@ -17,7 +17,7 @@ fs.mkdirSync(DATA_ROOT, {recursive:true});
 const DATA_FILE = path.join(DATA_ROOT, 'data.json');
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json');
 const AUTH_FILE = path.join(DATA_ROOT, 'auth.json');   // 验证码摘要 + 配额，独立持久化
-const SANDBOX_FILE = path.join(PROJECT_ROOT, '.alipay-sandbox.json');
+const SANDBOX_FILE = process.env.ALIPAY_SANDBOX_CONFIG || path.join(PROJECT_ROOT, '.alipay-sandbox.json');
 
 const SEED = {
   posts: [
@@ -399,11 +399,11 @@ const PAY_GW_SANDBOX = 'https://openapi-sandbox.dl.alipaydev.com/gateway.do';
 
 // 商品与价格由服务端定义，前端传入的金额一律不采信
 const FRAME_SKUS = {
-  aurora: {name:'极光流光', price:'1.00', desc:'双色光环缓缓流动'},
-  galaxy: {name:'星河碎钻', price:'2.00', desc:'细闪星点环绕'},
-  gold:   {name:'鎏金细边', price:'3.00', desc:'暖金描边与柔光'},
-  neon:   {name:'霓虹脉冲', price:'2.00', desc:'冷暖渐变呼吸光'},
-  bloom:  {name:'花信风',   price:'1.00', desc:'柔粉花瓣轻环'}
+  aurora: {name:'极光流光', price:'6.00', desc:'双色光环缓缓流动'},
+  galaxy: {name:'星河碎钻', price:'6.00', desc:'细闪星点环绕'},
+  gold:   {name:'鎏金细边', price:'6.00', desc:'暖金描边与柔光'},
+  neon:   {name:'霓虹脉冲', price:'6.00', desc:'冷暖渐变呼吸光'},
+  bloom:  {name:'花信风',   price:'6.00', desc:'柔粉花瓣轻环'}
 };
 
 function payCfg(){
