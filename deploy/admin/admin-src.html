@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>同频 · 管理后台</title>
+<style>
+:root{--bg:#FBFAF8;--card:#fff;--ink:#24211F;--sub:#8C7A67;--line:#EAE2D8;--pur:#6B4FD8;--coral:#FC635A;--ok:#1E6B3A;--shadow:0 8px 30px rgba(60,40,20,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit}
+.hide{display:none!important}
+/* 登录 */
+#login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:min(100%,400px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px 28px;box-shadow:var(--shadow)}
+.login-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--pur);background:#EFEAFF;border-radius:999px;padding:6px 13px;letter-spacing:.5px}
+.login-card h1{font-size:27px;letter-spacing:-.8px;margin:18px 0 4px}
+.login-card p.sub{color:var(--sub);font-size:13px;margin:0 0 26px}
+.login-card label{display:block;font-size:12px;font-weight:700;margin:0 0 8px}
+.login-card input[type=password]{width:100%;border:1px solid var(--line);border-radius:12px;background:#FFFCF7;padding:13px 14px;outline:0;color:var(--ink)}
+.login-card input[type=password]:focus{border-color:var(--pur)}
+.login-card button{width:100%;margin-top:18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;padding:14px;cursor:pointer}
+.login-msg{color:var(--coral);font-size:12px;min-height:18px;margin-top:10px}
+.login-foot{font-size:11px;color:var(--sub);margin-top:22px;line-height:1.8}
+/* 面板 */
+#panel{max-width:940px;margin:0 auto;padding:26px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .orb{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#6B4FD8,#9B7BFF);display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(107,79,216,.28)}
+.brand h1{font-size:20px;margin:0;letter-spacing:-.4px}
+.brand small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.top-actions{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn.danger{color:var(--coral);border-color:#F5D2CE}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat small{display:block;color:var(--sub);font-size:11px;font-weight:700;margin-bottom:6px}
+.stat b{font-size:30px;letter-spacing:-1px;line-height:1}
+.stat.pur b{color:var(--pur)}.stat.coral b{color:var(--coral)}
+.tabs{display:flex;gap:6px;background:#F1EBE3;border-radius:14px;padding:5px;margin-bottom:16px;overflow-x:auto}
+.tabs button{flex:1;min-width:76px;border:0;background:transparent;border-radius:10px;padding:10px 8px;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(60,40,20,.07)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 17px;box-shadow:var(--shadow)}
+.item h3{margin:0 0 5px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.item .meta{font-size:11.5px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap}
+.item .content{font-size:12.5px;color:#5A5149;margin-top:9px;padding:10px 12px;background:#FAF7F2;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:#EFEAFF;color:var(--pur)}
+.tag.coral{background:#FFEDEB;color:var(--coral)}
+.tag.ok{background:#E4F4E9;color:var(--ok)}
+.empty{text-align:center;color:var(--sub);padding:50px 20px;font-size:13px}
+.empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
+.err{background:#FFEDEB;color:#A33B31;border:1px solid #F5D2CE;border-radius:12px;padding:12px 14px;font-size:12.5px;margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-size:13px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media(max-width:600px){.stats{gap:8px}.stat{padding:14px}.stat b{font-size:24px}.top{padding:0 2px}}
+/* 收款设置 */
+.payform{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);max-width:720px}
+.payform h3{margin:0 0 6px;font-size:16px}
+.payform p.tip{color:var(--sub);font-size:12px;margin:0 0 14px;line-height:1.75}
+.payform label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}
+.payform input[type=text],.payform textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#FFFDF9;padding:11px 13px;outline:0;color:var(--ink);font-size:12.5px}
+.payform textarea{min-height:72px;resize:vertical;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.payform input[type=text]:focus,.payform textarea:focus{border-color:var(--pur)}
+.payform .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.payform .row label{margin:0;display:flex;align-items:center;gap:6px;font-weight:600}
+.payform button{border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;padding:11px 20px;cursor:pointer;font-size:13px}
+.payform button.ghost{background:#EFEAF6;color:var(--ink)}
+.paystate{margin:4px 0 14px;padding:11px 14px;border-radius:12px;font-size:12.5px;line-height:1.6}
+.paystate.on{background:#E4F4E9;color:#1E6B3A}.paystate.off{background:#FFEDEB;color:#A33B31}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <span class="login-badge">● 管理后台 · 仅限管理员</span>
+    <h1>同频找搭子</h1>
+    <p class="sub">数据管理入口 · 与用户网站分离</p>
+    <form id="loginForm">
+      <label for="pw">管理密码</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="输入管理员密码">
+      <div class="login-msg" id="loginMsg"></div>
+      <button type="submit">进入后台 →</button>
+    </form>
+    <p class="login-foot">此端口仅供管理员查看站点数据。<br>连续输错会暂时锁定，请勿在公共设备登录。</p>
+  </div>
+</div>
+
+<div id="panel" class="hide">
+  <div class="top">
+    <div class="brand">
+      <div class="orb">✦</div>
+      <div><h1>数据概览</h1><small id="siteInfo">同频找搭子 · 管理后台</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" onclick="loadData()">刷新数据</button>
+      <button class="btn danger" onclick="logout()">退出登录</button>
+    </div>
+  </div>
+  <div id="errBox"></div>
+  <div class="stats">
+    <div class="stat pur"><small>帖子总数</small><b id="stPosts">—</b></div>
+    <div class="stat"><small>注册用户</small><b id="stUsers">—</b></div>
+    <div class="stat coral"><small>私信消息</small><b id="stMsgs">—</b></div>
+  </div>
+  <div class="tabs">
+    <button class="on" data-t="posts" onclick="switchTab('posts')">帖子</button>
+    <button data-t="users" onclick="switchTab('users')">用户</button>
+    <button data-t="msgs" onclick="switchTab('msgs')">消息</button>
+    <button data-t="pay" onclick="switchTab('pay')">收款设置</button>
+    <button data-t="collect" onclick="switchTab('collect')">收款码</button>
+  </div>
+  <div class="list" id="list"></div>
+  <div id="payPanel" class="payform hide">
+    <h3>✦ 收款设置</h3>
+    <p class="tip">填好下面三项，网站上的「用支付宝付款」就会真正跳到支付宝收银台；没填之前是体验模式，不会扣钱。<br>想先跑通流程，可勾选「沙箱」，用支付宝开放平台提供的沙箱应用和密钥测试，不涉及真钱。</p>
+    <div id="payState" class="paystate off">正在读取当前状态…</div>
+    <label>应用 ID（appId）</label>
+    <input type="text" id="payAppId" placeholder="例如 2021000000000000" autocomplete="off">
+    <label>应用私钥（RSA2）</label>
+    <textarea id="payPriv" placeholder="粘贴应用私钥，可带 -----BEGIN PRIVATE KEY----- 头尾；留空表示沿用已保存的"></textarea>
+    <label>支付宝公钥（用于校验付款结果）</label>
+    <textarea id="payPub" placeholder="粘贴支付宝公钥；留空表示沿用已保存的"></textarea>
+    <label>收款账号 ID（sellerId，可留空）</label>
+    <input type="text" id="paySeller" placeholder="可留空">
+    <div class="row">
+      <label><input type="checkbox" id="paySandbox"> 使用沙箱环境</label>
+      <button type="button" onclick="savePayCfg()">保存并启用</button>
+      <button type="button" class="ghost" onclick="clearPayCfg()">关闭真实收款</button>
+    </div>
+    <p class="tip" style="margin:16px 0 0">正式收款需要你的支付宝账号在开放平台创建应用并完成「手机网站支付」签约。保存后立即生效，不用重启，也不会改动邮箱配置和管理密码。</p>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+    <h3 style="margin-top:0">✦ Vibe Pay 即刻收（卖数字权益，无需网站备案）</h3>
+    <p class="tip">在支付宝 App 搜索「<b>即刻收</b>」小程序，完成认证签约、创建商品后，从商品详情复制商品 ID 和档位 ID 填在下面。启用后用户付款会跳支付宝托管购买页，付款回来自动查权益解锁。<br><b>这一步必须本人操作</b>，商品 ID 由你的支付宝账号生成，别人拿不到。</p>
+    <div class="row"><label><input type="checkbox" id="nowpayEnabled"> 启用即刻收（优先于普通支付）</label></div>
+    <label>商品 ID（out_product_id）</label>
+    <input type="text" id="nowpayProduct" placeholder="例如 np_d_f83a7c91" autocomplete="off">
+    <p class="tip" style="margin:10px 0 14px">五个头像框的档位 ID（sku_id），从即刻收商品详情里复制；留空的档位会让用户在购买页自己选。</p>
+    <label>极光流光 档位 ID</label><input type="text" id="npAurora" placeholder="可留空">
+    <label>星河碎钻 档位 ID</label><input type="text" id="npGalaxy" placeholder="可留空">
+    <label>鎏金细边 档位 ID</label><input type="text" id="npGold" placeholder="可留空">
+    <label>霓虹脉冲 档位 ID</label><input type="text" id="npNeon" placeholder="可留空">
+    <label>花信风 档位 ID</label><input type="text" id="npBloom" placeholder="可留空">
+    <button type="button" onclick="saveNowpayCfg()">保存即刻收设置</button>
+  </div>
+  <div id="collectPanel" class="payform hide">
+    <h3>✦ 我的收款码</h3>
+    <p class="tip">把你的支付宝收款码图片传上来，用户点限定头像框时会看到它，扫码付款后点「我已付款」即可解锁。<br>这个方式<strong>不需要签约、不需要域名备案、今天就能用</strong>；但系统无法自动确认钱是否到账，需要你自己留意收款记录。</p>
+    <div id="collectState" class="paystate off">正在读取…</div>
+    <label>启用收款码（关掉则回到体验模式）</label>
+    <div class="row"><label><input type="checkbox" id="colEnabled"> 启用</label></div>
+    <label>收款码图片（支付宝 App → 收付款 → 收款码，截图后上传）</label>
+    <input type="file" id="colQrFile" accept="image/*" onchange="colPickQr(this)" style="font-size:12px;margin-bottom:8px">
+    <div id="colQrPreview" style="margin:6px 0 12px"></div>
+    <label>吱口令或收款链接（可选，用户可复制去支付宝）</label>
+    <input type="text" id="colCode" placeholder="例如 x:/M MF7716 $134" autocomplete="off">
+    <input type="text" id="colLink" placeholder="可选：收款链接 https://..." autocomplete="off" style="margin-top:8px">
+    <label>给付款用户的提示（可选）</label>
+    <input type="text" id="colNote" placeholder="例如：付款后截图发我，或直接在页面点我已付款" autocomplete="off">
+    <div class="row" style="margin-top:16px">
+      <button type="button" onclick="saveCollectCfg()">保存收款码</button>
+      <button type="button" class="ghost" onclick="clearCollectCfg()">清除收款码</button>
+    </div>
+    <p class="tip" style="margin:16px 0 0">保存后立即生效，不用重启。这里只存收款码图片和文字，不碰支付宝密钥、邮箱和管理密码。</p>
+  </div>
+</div>
+<div id="toast" class="toast hide"></div>
+
+<script>
+var curTab='posts',cache={posts:[],users:[],messages:[]};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.remove('hide');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.add('hide');},1800);}
+
+$('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();var msg=$('loginMsg');msg.textContent='正在验证…';
+  fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})})
+    .then(function(r){return r.json().then(function(d){return {code:r.status,d:d};});})
+    .then(function(o){
+      if(o.d.ok){showPanel();loadData();}
+      else{msg.textContent=o.d.error||'密码错误，请重试';$('pw').value='';$('pw').focus();}
+    }).catch(function(){msg.textContent='连接失败，请刷新重试';});
+});
+
+function showPanel(){$('login').classList.add('hide');$('panel').classList.remove('hide');}
+function logout(){
+  fetch('/api/admin/logout',{method:'POST'}).then(function(){location.reload();});
+}
+function checkSession(){
+  fetch('/api/admin/session').then(function(r){return r.json();}).then(function(d){
+    if(d.ok){showPanel();loadData();}
+  }).catch(function(){});
+}
+function switchTab(t){
+  curTab=t;
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
+  $('payPanel').classList.toggle('hide',t!=='pay');
+  $('collectPanel').classList.toggle('hide',t!=='collect');
+  $('list').classList.toggle('hide',(t==='pay'||t==='collect'));
+  if(t==='pay'){loadPayCfg();return;}
+  if(t==='collect'){loadCollectCfg();return;}
+  renderList();
+}
+function payState(on,msg){var e=$('payState');e.className='paystate '+(on?'on':'off');e.textContent=msg;}
+function loadPayCfg(){
+  fetch('/api/admin/pay-config').then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){payState(false,'读取失败，请重新登录');return;}
+    $('payAppId').value=d.appId||'';
+    $('paySeller').value=d.sellerId||'';
+    $('paySandbox').checked=!!d.sandbox;
+    var np=d.nowpay||{};
+    $('nowpayEnabled').checked=!!np.enabled;
+    $('nowpayProduct').value=np.productId||'';
+    var sm=np.skuMap||{};
+    $('npAurora').value=sm.aurora||'';$('npGalaxy').value=sm.galaxy||'';
+    $('npGold').value=sm.gold||'';$('npNeon').value=sm.neon||'';$('npBloom').value=sm.bloom||'';
+    if(d.envLocked)payState(d.configured,'当前密钥由服务器环境变量提供，网页修改不会覆盖它。');
+    else if(d.configured)payState(true,'✓ 真实收款已开启（'+(d.sandbox?'沙箱':'正式')+'环境）。用户点付款会跳转支付宝收银台。');
+    else payState(false,'○ 当前是体验模式：付款按钮只做预览，不会真的扣钱。补齐 appId、应用私钥、支付宝公钥即可开启。');
+  }).catch(function(){payState(false,'读取失败，请刷新重试');});
+}
+function savePayCfg(){
+  var body={appId:$('payAppId').value.trim(),privateKey:$('payPriv').value.trim(),
+    alipayPublicKey:$('payPub').value.trim(),sellerId:$('paySeller').value.trim(),
+    sandbox:$('paySandbox').checked};
+  payState(false,'正在保存…');
+  fetch('/api/admin/pay-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){payState(false,d.error||'保存失败');return;}
+      $('payPriv').value='';$('payPub').value='';
+      payState(d.configured,d.configured?'✓ 已保存，真实收款已开启。回到网站刷新即可看到付款按钮。':'✓ 已保存，但还缺密钥，目前仍是体验模式。');
+      toast('收款设置已保存');
+    }).catch(function(){payState(false,'保存失败，请重试');});
+}
+function saveNowpayCfg(){
+  var body={nowpay:{enabled:$('nowpayEnabled').checked,
+    productId:$('nowpayProduct').value.trim(),
+    skuMap:{aurora:$('npAurora').value.trim(),galaxy:$('npGalaxy').value.trim(),
+      gold:$('npGold').value.trim(),neon:$('npNeon').value.trim(),bloom:$('npBloom').value.trim()}}};
+  payState(false,'正在保存即刻收设置…');
+  fetch('/api/admin/pay-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){payState(false,d.error||'保存失败');return;}
+      var on=body.nowpay.enabled&&body.nowpay.productId;
+      payState(true,on?'✓ 即刻收已启用。用户付款会跳支付宝托管购买页，回来自动查权益解锁。':'✓ 已保存。勾选启用并填商品 ID 后生效。');
+      toast('即刻收设置已保存');
+    }).catch(function(){payState(false,'保存失败，请重试');});
+}
+function clearPayCfg(){
+  if(!confirm('确定关闭真实收款、回到体验模式吗？'))return;
+  fetch('/api/admin/pay-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clear:true})})
+    .then(function(r){return r.json();}).then(function(d){
+      payState(false,d.ok?'已关闭真实收款，现在是体验模式。':(d.error||'操作失败'));
+    });
+}
+function loadData(){
+  $('errBox').innerHTML='';
+  fetch('/api/admin/data').then(function(r){
+    if(r.status===401){location.reload();throw new Error('unauthorized');}
+    return r.json();
+  }).then(function(d){
+    if(!d||!d.ok)throw new Error((d&&d.error)||'读取失败');
+    cache=d.data||{};
+    $('stPosts').textContent=(cache.posts||[]).length;
+    $('stUsers').textContent=(cache.users||[]).length;
+    $('stMsgs').textContent=(cache.messages||[]).length;
+    $('siteInfo').textContent='同频找搭子 · 数据读取时间 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    renderList();
+  }).catch(function(e){if(e.message!=='unauthorized')$('errBox').innerHTML='<div class="err">读取失败：'+esc(e.message)+'</div>';});
+}
+function renderList(){
+  var box=$('list'),html='',arr=cache[curTab]||[];
+  if(curTab==='posts'){
+    if(!arr.length)html=emptyBox('还没有帖子');
+    arr.slice().reverse().forEach(function(p,i){
+      var tag=p.cat?('<span class="tag">'+esc(p.cat)+'</span>'):'';
+      html+='<div class="item"><h3>'+esc(p.title||'（无标题）')+' '+tag+'</h3>'
+        +'<div class="meta"><span>作者：'+esc(p.user||'匿名')+'</span><span>'+esc(p.meta||'')+'</span></div>'
+        +(p.tp&&p.tp.content?'<div class="content">'+esc(p.tp.content)+'</div>':'')+'</div>';
+    });
+  }else if(curTab==='users'){
+    if(!arr.length)html=emptyBox('还没有注册用户');
+    arr.forEach(function(u){
+      html+='<div class="item"><h3>'+esc(u.name||'未命名用户')+' <span class="tag ok">'+(u.type==='email'?'邮箱':'手机')+'</span></h3>'
+        +'<div class="meta"><span>账号：'+esc(u.account||u.phone||'—')+'</span><span>活跃：'+esc(u.lastSeen?new Date(u.lastSeen).toLocaleString('zh-CN'):'—')+'</span></div></div>';
+    });
+  }else{
+    if(!arr.length)html=emptyBox('还没有私信');
+    arr.slice().reverse().forEach(function(m){
+      html+='<div class="item"><h3>'+esc(m.from||'?')+' → '+esc(m.to||'?')+'</h3>'
+        +'<div class="meta"><span>'+esc(m.time?new Date(m.time).toLocaleString('zh-CN'):'—')+'</span></div>'
+        +'<div class="content">'+esc(m.text||'')+'</div></div>';
+    });
+  }
+  box.innerHTML=html;
+}
+function emptyBox(t){return '<div class="empty"><b>'+esc(t)+'</b>暂无数据</div>';}
+
+/* ===== SF_COLLECT_QR_2026 · 收款码设置 ===== */
+var colQrData='';
+function colPickQr(input){
+  var f=input&&input.files&&input.files[0]; if(!f)return;
+  if(!/^image\//.test(f.type)){toast('请选择图片');return;}
+  var r=new FileReader();
+  r.onload=function(e){
+    var im=new Image();
+    im.onload=function(){
+      var max=520, s=Math.min(1,max/Math.max(im.width,im.height));
+      var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      colQrData=c.toDataURL('image/jpeg',0.82);
+      $('colQrPreview').innerHTML='<img src="'+colQrData+'" style="max-width:180px;max-height:180px;border:1px solid var(--line);border-radius:10px">';
+      toast('收款码已选好，记得点保存');
+    };
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(f); input.value='';
+}
+function colState(on,msg){var e=$('collectState');e.className='paystate '+(on?'on':'off');e.textContent=msg;}
+function loadCollectCfg(){
+  fetch('/api/admin/collect-config').then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){colState(false,'读取失败，请重试');return;}
+    var c=d.cfg||{};
+    $('colEnabled').checked=!!c.enabled;
+    $('colCode').value=c.code||''; $('colLink').value=c.link||''; $('colNote').value=c.note||'';
+    colQrData=c.qr||'';
+    $('colQrPreview').innerHTML=c.qr?'<img src="'+c.qr+'" style="max-width:180px;max-height:180px;border:1px solid var(--line);border-radius:10px">':'<span style="font-size:12px;color:var(--sub)">还没上传收款码</span>';
+    colState(!!c.enabled, c.enabled ? '✅ 收款码已启用' : '⬜ 收款码未启用（当前是体验模式）');
+  }).catch(function(){colState(false,'连接失败');});
+}
+function saveCollectCfg(){
+  var body={enabled:$('colEnabled').checked, code:$('colCode').value.trim(),
+    link:$('colLink').value.trim(), note:$('colNote').value.trim(), qr:colQrData};
+  colState(false,'保存中…');
+  fetch('/api/admin/collect-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){colState(false,d.error||'保存失败');return;}
+      colState(!!d.cfg.enabled, d.cfg.enabled?'✅ 已保存并启用，用户付款弹窗会显示收款码':'已保存，但未启用');
+      toast('收款码已保存');
+    }).catch(function(){colState(false,'连接失败');});
+}
+function clearCollectCfg(){
+  if(!confirm('确定清除收款码吗？'))return;
+  fetch('/api/admin/collect-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clear:true})})
+    .then(function(r){return r.json();}).then(function(d){ loadCollectCfg(); toast('已清除'); });
+}
+
+checkSession();
+</script>
+</body>
+</html>
