@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 [Net.WebRequest]::DefaultWebProxy = $null   # never send localhost requests through a proxy
 
-$marker = 'siteStateBox'
+$marker = 'tongpin_site_cfg:me'
 
 # 1. Locate the live site folder
 $cands = New-Object System.Collections.ArrayList
@@ -107,7 +107,7 @@ if (-not $ok) {
 Copy-Item $tmp $target -Force
 Write-Host "DEPLOYED=$target"
 
-# 5. Make sure the Node service on port 3000 is running
+# 5. Make sure port 3000 is REALLY answering HTTP, not just "open" (fixes stale listener / Empty reply)
 function Test-Port3000 {
   try {
     $c = New-Object Net.Sockets.TcpClient
@@ -117,7 +117,26 @@ function Test-Port3000 {
     return $open
   } catch { return $false }
 }
-if (-not (Test-Port3000)) {
+function Test-ServiceAlive {
+  try {
+    $r = Invoke-WebRequest 'http://localhost:3000/api/data' -UseBasicParsing -TimeoutSec 5
+    return ($r.StatusCode -eq 200)
+  } catch { return $false }
+}
+if (-not (Test-ServiceAlive)) {
+  if (Test-Port3000) {
+    Write-Host 'PORT3000_STUCK (port listening but no HTTP reply) - removing stale listener'
+    try {
+      $staleIds = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique
+      foreach ($staleId in $staleIds) {
+        if ($staleId -and $staleId -ne $PID) {
+          try { Stop-Process -Id $staleId -Force -ErrorAction Stop; Write-Host "KILLED_STALE_PID=$staleId" }
+          catch { Write-Host "KILL_FAILED_PID=$staleId" }
+        }
+      }
+      Start-Sleep -Milliseconds 800
+    } catch { Write-Host 'STALE_PROCESS_SCAN_FAILED' }
+  }
   if ($env:TP_SKIP_START -eq '1') {
     Write-Host 'SERVICE_START_SKIPPED (TP_SKIP_START=1)'
   } else {
@@ -133,13 +152,14 @@ if (-not (Test-Port3000)) {
     if ($node -and (Test-Path $srv)) {
       Start-Process -FilePath $node -ArgumentList 'server.js' -WorkingDirectory $dir -WindowStyle Hidden | Out-Null
       Write-Host "SERVICE_STARTED=$node server.js"
-      for ($i=0; $i -lt 10; $i++) { Start-Sleep -Milliseconds 800; if (Test-Port3000) { break } }
+      for ($i=0; $i -lt 10; $i++) { Start-Sleep -Milliseconds 800; if (Test-ServiceAlive) { break } }
     } else {
       Write-Host 'SERVICE_START_FAILED (node.exe or server.js not found - start it manually)'
     }
   }
 }
 Write-Host ("PORT3000_OPEN=" + (Test-Port3000))
+Write-Host ("SERVICE_ALIVE=" + (Test-ServiceAlive))
 
 # 6. Verify: real backend data must still be intact, homepage must be the new page
 try {
