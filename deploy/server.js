@@ -4,14 +4,20 @@ const fs = require('fs');
 const path = require('path');
 const tls = require('tls');
 const crypto = require('crypto');
-const https = require('https');
+const { AlipaySdk } = require('alipay-sdk');
 
-const PORT = Number(process.env.PORT || 3000);
-const ADMIN_PORT = Number(process.env.ADMIN_PORT || 3001);
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+const SANDBOX_MODE = process.argv.includes('--sandbox') || /^(1|true)$/i.test(process.env.ALIPAY_SANDBOX || '');
+const PORT = Number(process.env.PORT || (SANDBOX_MODE ? 3003 : 3000));
+const ADMIN_PORT = Number(process.env.ADMIN_PORT || (SANDBOX_MODE ? 3004 : 3001));
+const HOST = process.env.HOST || (SANDBOX_MODE ? '127.0.0.1' : undefined);
 const ROOT = __dirname;
-const DATA_FILE = path.join(ROOT, 'data.json');
-const CONFIG_FILE = path.join(ROOT, 'config.json');
-const AUTH_FILE = path.join(ROOT, 'auth.json');   // 验证码摘要 + 配额，独立持久化
+const DATA_ROOT = process.env.SF_DATA_DIR || (SANDBOX_MODE ? path.join(PROJECT_ROOT, '.sandbox-data') : ROOT);
+fs.mkdirSync(DATA_ROOT, {recursive:true});
+const DATA_FILE = path.join(DATA_ROOT, 'data.json');
+const CONFIG_FILE = path.join(DATA_ROOT, 'config.json');
+const AUTH_FILE = path.join(DATA_ROOT, 'auth.json');   // 验证码摘要 + 配额，独立持久化
+const SANDBOX_FILE = path.join(PROJECT_ROOT, '.alipay-sandbox.json');
 
 const SEED = {
   posts: [
@@ -383,16 +389,10 @@ function friendName(data,account){
 }
 
 
-/* ========== 支付宝手机网站支付（H5 收款） ========== SF_WAP_PAY_2026
-   官方契约：
-     · 下单 alipay.trade.wap.pay —— 页面表单跳转，product_code=QUICK_WAP_WAY
-       （签约产品是「手机网站支付」，不能用 page.pay / FAST_INSTANT_TRADE_PAY）
-     · wap.pay 建议同时传 quit_url（用户中途退出返回的页面地址）
-     · 支付结果依据：验签通过的异步通知 或 alipay.trade.query 主动查单
-     · 查单状态：TRADE_SUCCESS / TRADE_FINISHED 才算已支付
-   若以后改签「电脑网站支付」，把配置里的 payMethod 设为
-   alipay.trade.page.pay 即可自动切回 FAST_INSTANT_TRADE_PAY。
-   本实现零第三方依赖，仅用 Node 内置 crypto / https。
+/* ========== 支付宝网页应用收款 ========== SF_WAP_PAY_2026
+   AI 网页应用收款默认使用 page.pay / FAST_INSTANT_TRADE_PAY（PC 与 H5）。
+   显式配置的原有 wap.pay、即刻收仍予以保留，不混用对应商品码。
+   只有验签和业务校验通过的通知或服务端查单才能更新已支付状态。
 */
 const PAY_GW_PROD = 'https://openapi.alipay.com/gateway.do';
 const PAY_GW_SANDBOX = 'https://openapi-sandbox.dl.alipaydev.com/gateway.do';
@@ -407,6 +407,18 @@ const FRAME_SKUS = {
 };
 
 function payCfg(){
+  if (SANDBOX_MODE) {
+    const sandbox = JSON.parse(fs.readFileSync(SANDBOX_FILE, 'utf8'));
+    const app = sandbox.appIds && sandbox.appIds[0];
+    if (!app || !app.appId || !app.appPrivatePkcsKey || !app.alipayPublicKey || !app.pid)
+      throw new Error('支付宝沙箱配置不完整，请重新校验配置');
+    return {
+      appId:app.appId, privateKey:app.appPrivatePkcsKey, alipayPublicKey:app.alipayPublicKey,
+      sellerId:app.pid, sandbox:true, gateway:PAY_GW_SANDBOX,
+      method:'alipay.trade.page.pay', notifyUrl:'', returnUrl:'',
+      nowpay:{enabled:false, productId:'', skuMap:{}}, ready:true
+    };
+  }
   let c = {};
   try { c = (loadConfig().alipay) || {}; } catch(e){}
   const env = process.env;
@@ -417,9 +429,9 @@ function payCfg(){
     return '';
   };
   const sandboxRaw = pick('ALIPAY_SANDBOX', c.sandbox);
-  const sandbox = sandboxRaw ? /^(1|true|yes)$/i.test(sandboxRaw) : true;
-  // 默认走手机网站支付；如需电脑网站支付可在配置里设 payMethod
-  const method = pick('ALIPAY_METHOD', c.payMethod) || 'alipay.trade.wap.pay';
+  const sandbox = sandboxRaw ? /^(1|true|yes)$/i.test(sandboxRaw) : false;
+  // AI 网页应用收款统一走 page.pay；原有签约产品可显式指定 payMethod。
+  const method = pick('ALIPAY_METHOD', c.payMethod) || 'alipay.trade.page.pay';
   const appId = pick('AIPAY_APP_ID', c.appId);
   const privateKey = pick('AIPAY_PRIVATE_KEY', c.privateKey);
   const alipayPublicKey = pick('AIPAY_ALIPAY_PUBLIC_KEY', c.alipayPublicKey);
@@ -439,8 +451,14 @@ function payCfg(){
     notifyUrl: pick('ALIPAY_NOTIFY_URL', c.notifyUrl),
     returnUrl: pick('ALIPAY_RETURN_URL', c.returnUrl),
     nowpay,
-    ready: !!(appId && privateKey && alipayPublicKey)
+    ready: !!(appId && privateKey && alipayPublicKey && pick('ALIPAY_SELLER_ID', c.sellerId))
   };
+}
+function paySdk(cfg) {
+  return new AlipaySdk({
+    appId:cfg.appId, privateKey:cfg.privateKey, alipayPublicKey:cfg.alipayPublicKey,
+    gateway:cfg.gateway, signType:'RSA2', keyType:'PKCS1', camelcase:false, timeout:12000
+  });
 }
 function payKeyPem(raw, kind){
   const s = String(raw||'').trim();
@@ -464,39 +482,14 @@ function payPublicPem(raw){
   if (s.indexOf('-----BEGIN ') === 0) return s.replace(/\r/g,'');
   return payKeyPem(s, 'public');
 }
-function paySignString(params){
-  return Object.keys(params)
-    .filter(k => k !== 'sign' && k !== 'sign_type' && params[k] !== '' && params[k] !== undefined && params[k] !== null)
-    .sort().map(k => k + '=' + params[k]).join('&');
-}
-function paySign(params, cfg){
-  return crypto.createSign('RSA-SHA256').update(paySignString(params),'utf8')
-    .sign(payPrivatePem(cfg.privateKey),'base64');
-}
 function payVerifySign(params, cfg){
-  try {
-    return crypto.createVerify('RSA-SHA256').update(paySignString(params),'utf8')
-      .verify(payPublicPem(cfg.alipayPublicKey), String(params.sign||''), 'base64');
-  } catch(e){ return false; }
-}
-function payTimestamp(){
-  return new Date(Date.now() + 8*3600*1000).toISOString().replace('T',' ').slice(0,19);
-}
-function payCommon(cfg, method, biz, extra){
-  const p = {
-    app_id: cfg.appId, method: method, format: 'JSON', charset: 'utf-8',
-    sign_type: 'RSA2', timestamp: payTimestamp(), version: '1.0',
-    biz_content: JSON.stringify(biz)
-  };
-  Object.assign(p, extra || {});
-  p.sign = paySign(p, cfg);
-  return p;
+  try { return paySdk(cfg).checkNotifySignV2(params); } catch(e){ return false; }
 }
 const payEsc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function payPageForm(cfg, order, returnUrl, notifyUrl){
   const extra = {};
-  if (returnUrl) extra.return_url = returnUrl;
-  if (notifyUrl) extra.notify_url = notifyUrl;   // 无公网通知地址时省略，靠主动查单兜底
+  if (returnUrl) extra.returnUrl = returnUrl;
+  if (notifyUrl) extra.notifyUrl = notifyUrl;
   const isWap = cfg.method === 'alipay.trade.wap.pay';
   const biz = {
     out_trade_no: order.outTradeNo,
@@ -505,62 +498,13 @@ function payPageForm(cfg, order, returnUrl, notifyUrl){
     product_code: isWap ? 'QUICK_WAP_WAY' : 'FAST_INSTANT_TRADE_PAY'
   };
   if (isWap && returnUrl) biz.quit_url = returnUrl;   // 手机网站支付：中途退出返回地址
-  const p = payCommon(cfg, cfg.method, biz, extra);
-  const q = Object.keys(p).filter(k => k !== 'biz_content')
-    .map(k => encodeURIComponent(k)+'='+encodeURIComponent(p[k])).join('&');
-  return '<form id="alipaySubmitForm" name="punchout_form" method="post" action="'+payEsc(cfg.gateway+'?'+q)+'">'
-       + '<input type="hidden" name="biz_content" value="'+payEsc(p.biz_content)+'">'
-       + '<input type="submit" value="立即支付" style="display:none"></form>';
+  return paySdk(cfg).pageExec(cfg.method, 'POST', {...extra, bizContent:biz});
 }
-// 主动查单：响应节点原文验签，避免 JSON 重新序列化破坏签名内容
-function payGatewayRequest(cfg, method, biz){
-  return new Promise((resolve, reject) => {
-    let body;
-    try { const p = payCommon(cfg, method, biz);
-      body = Object.keys(p).map(k => encodeURIComponent(k)+'='+encodeURIComponent(p[k])).join('&'); }
-    catch(e){ return reject(e); }
-    const g = new URL(cfg.gateway);
-    const transport = g.protocol === 'http:' ? http : https;
-    const req = transport.request({
-      hostname: g.hostname, port: Number(g.port) || (g.protocol === 'http:' ? 80 : 443), path: g.pathname + g.search, method: 'POST',
-      headers: {'Content-Type':'application/x-www-form-urlencoded;charset=utf-8','Content-Length':Buffer.byteLength(body)}
-    }, res => {
-      let raw = ''; res.setEncoding('utf8');
-      res.on('data', c => raw += c);
-      res.on('end', () => {
-        try {
-          const outer = JSON.parse(raw);
-          const key = method.replace(/\./g,'_') + '_response';
-          const marker = '"'+key+'"';
-          const idx = raw.indexOf(marker);
-          let node = null;
-          if (idx >= 0) {
-            let st = raw.indexOf('{', idx + marker.length);
-            if (st >= 0) {
-              let depth=0, inStr=false, esc=false, end=-1;
-              for (let i=st; i<raw.length; i++){
-                const ch = raw[i];
-                if (inStr) { if (esc) esc=false; else if (ch==='\\') esc=true; else if (ch==='"') inStr=false; continue; }
-                if (ch === '"') { inStr = true; continue; }
-                if (ch === '{') depth++;
-                else if (ch === '}') { depth--; if (depth === 0) { end = i+1; break; } }
-              }
-              if (end > 0) node = raw.slice(st, end);
-            }
-          }
-          let verified = false;
-          if (node && outer.sign) {
-            try { verified = crypto.createVerify('RSA-SHA256').update(node,'utf8')
-              .verify(payPublicPem(cfg.alipayPublicKey), String(outer.sign), 'base64'); } catch(e){}
-          }
-          resolve({ response: outer[key] || {}, verified: verified, sign: outer.sign || '' });
-        } catch(e){ reject(e); }
-      });
-    });
-    req.on('error', reject);
-    req.setTimeout(12000, () => req.destroy(new Error('gateway timeout')));
-    req.write(body); req.end();
-  });
+// 所有网关响应由官方 SDK 校验原始签名，失败不会进入订单状态更新。
+async function payGatewayRequest(cfg, method, biz){
+  if (!cfg.ready || !cfg.alipayPublicKey) throw new Error('支付配置未就绪');
+  const response = await paySdk(cfg).exec(method, {bizContent:biz}, {validateSign:true});
+  return {response, verified:true};
 }
 function payOrderNo(){
   return 'SF' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString('hex').toUpperCase();
@@ -611,6 +555,7 @@ function nowpayConsult(cfg, account){
   });
 }
 function payGrant(data, order, tradeNo){
+  if (order.status === 'REFUNDED') return;
   const acc = normAccount(order.account);
   if (!(data.entitlements||[]).some(e => e && normAccount(e.account) === acc && e.sku === order.sku)) {
     data.entitlements.push({account:acc, sku:order.sku, outTradeNo:order.outTradeNo, tradeNo:tradeNo||'', time:Date.now()});
@@ -619,6 +564,105 @@ function payGrant(data, order, tradeNo){
 }
 function paidStatus(tradeStatus){
   return tradeStatus === 'TRADE_SUCCESS' || tradeStatus === 'TRADE_FINISHED';
+}
+function payAmount(value){
+  const m = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(String(value ?? ''));
+  return m ? BigInt(m[1])*100n + BigInt((m[2]||'').padEnd(2,'0')) : null;
+}
+function payMac(value){
+  return crypto.createHmac('sha256', secret()).update('payment\0'+value).digest('base64url');
+}
+function payEqual(a, b){
+  const x=Buffer.from(String(a||'')), y=Buffer.from(String(b||''));
+  return x.length===y.length && crypto.timingSafeEqual(x,y);
+}
+function paySetSession(res, account){
+  const payload=Buffer.from(JSON.stringify({account,expires:Date.now()+7*86400000})).toString('base64url');
+  res.setHeader('Set-Cookie','sf_pay='+payload+'.'+payMac(payload)+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800');
+}
+function payAccount(req){
+  try {
+    const cookie=/(?:^|;\s*)sf_pay=([^;]+)/.exec(req.headers.cookie||'');
+    if(!cookie) return '';
+    const [payload,sign]=cookie[1].split('.');
+    if(!payEqual(sign,payMac(payload))) return '';
+    const session=JSON.parse(Buffer.from(payload,'base64url'));
+    return session.expires>Date.now() ? normAccount(session.account) : '';
+  } catch(e){ return ''; }
+}
+function payAccess(order){ return payMac(order.outTradeNo+'\0'+order.account); }
+function payCanRead(req, order, access){
+  return payAccount(req)===normAccount(order.account) || payEqual(access,payAccess(order));
+}
+function payMatches(order, response, cfg){
+  return order.appId===cfg.appId && order.sandbox===cfg.sandbox
+    && response.out_trade_no===order.outTradeNo
+    && payAmount(response.total_amount)!==null
+    && payAmount(response.total_amount)===payAmount(order.amount)
+    && !!cfg.sellerId && response.seller_id===cfg.sellerId
+    && (!response.app_id || response.app_id===cfg.appId);
+}
+async function payRefresh(no){
+  const cfg=payCfg(), snapshot=load();
+  const order=snapshot.orders.find(o=>o.outTradeNo===no);
+  if(!order) return {ok:false,status:'UNKNOWN',error:'订单不存在'};
+  if(order.status==='PAID'||order.status==='REFUNDED'||order.status==='CLOSED')
+    return {ok:true,status:order.status,sku:order.sku};
+  if(!cfg.ready || order.appId!==cfg.appId || order.sandbox!==cfg.sandbox)
+    return {ok:false,status:'UNKNOWN',error:'订单与当前支付环境不匹配'};
+  if(cfg.nowpay.enabled && cfg.nowpay.productId){
+    const result=await nowpayConsult(cfg,order.account);
+    if(!result.allowed) return {ok:true,status:result.decision==='DENY'?'CLOSED':'PENDING'};
+    const data=load(), current=data.orders.find(o=>o.outTradeNo===no);
+    payGrant(data,current,'NOWPAY'); save(data);
+    return {ok:true,status:'PAID',sku:order.sku};
+  }
+  const {response:rp}=await payGatewayRequest(cfg,'alipay.trade.query',{out_trade_no:no});
+  if(rp.code==='40004' && rp.sub_code==='ACQ.TRADE_NOT_EXIST') return {ok:true,status:'PENDING'};
+  if(rp.code!=='10000'||!payMatches(order,rp,cfg)) return {ok:false,status:'UNKNOWN',error:'交易结果尚未核验'};
+  const data=load(), current=data.orders.find(o=>o.outTradeNo===no);
+  if(paidStatus(rp.trade_status)){ payGrant(data,current,String(rp.trade_no||'')); save(data); }
+  else if(rp.trade_status==='TRADE_CLOSED' && current.status==='PENDING'){ current.status='CLOSED';save(data); }
+  return {ok:true,status:paidStatus(rp.trade_status)?current.status:rp.trade_status==='TRADE_CLOSED'?'CLOSED':rp.trade_status==='WAIT_BUYER_PAY'?'PENDING':'UNKNOWN',sku:order.sku};
+}
+async function payReconcile(){
+  const cfg=payCfg();
+  if(!cfg.ready) return;
+  const due=load().orders.filter(o=>o.status==='PENDING'&&o.appId===cfg.appId&&o.sandbox===cfg.sandbox&&(!o.nextCheckAt||o.nextCheckAt<=Date.now())).slice(0,5);
+  for(const order of due){
+    const data=load(), current=data.orders.find(o=>o.outTradeNo===order.outTradeNo);
+    current.checkAttempts=(current.checkAttempts||0)+1;
+    current.nextCheckAt=Date.now()+Math.min(3600000,30000*2**Math.min(current.checkAttempts,7));
+    save(data);
+    try{await payRefresh(order.outTradeNo);}catch(e){console.warn('[pay] 查单暂不可用，保留待确认订单');}
+  }
+}
+function payRefundSuccess(data, order, refund){
+  refund.status='REFUND_SUCCESS';
+  refund.completedAt=refund.completedAt||Date.now();
+  const total=(order.refunds||[]).filter(r=>r.status==='REFUND_SUCCESS').reduce((n,r)=>n+payAmount(r.amount),0n);
+  if(total===payAmount(order.amount)){
+    order.status='REFUNDED';
+    data.entitlements=data.entitlements.filter(e=>e.outTradeNo!==order.outTradeNo);
+  }
+}
+async function payRefundQuery(no, requestId){
+  const data=load(), order=data.orders.find(o=>o.outTradeNo===no);
+  const refund=order && (order.refunds||[]).find(r=>r.id===requestId);
+  if(!refund) return {ok:false,error:'退款记录不存在'};
+  if(refund.status==='REFUND_SUCCESS') return {ok:true,status:refund.status};
+  if(Date.now()-refund.time<10000) return {ok:true,status:'PENDING'};
+  const cfg=payCfg();
+  if(order.appId!==cfg.appId||order.sandbox!==cfg.sandbox) return {ok:false,error:'退款环境不匹配'};
+  const {response:rp}=await payGatewayRequest(cfg,'alipay.trade.fastpay.refund.query',{out_trade_no:no,out_request_no:requestId});
+  if(rp.code!=='10000'||rp.out_trade_no!==no||rp.out_request_no!==requestId||payAmount(rp.refund_amount)!==payAmount(refund.amount))
+    return {ok:false,status:'UNKNOWN',error:'退款结果尚未核验'};
+  if(rp.refund_status==='REFUND_SUCCESS'){
+    const latest=load(), current=latest.orders.find(o=>o.outTradeNo===no), record=current.refunds.find(r=>r.id===requestId);
+    payRefundSuccess(latest,current,record);save(latest);
+    return {ok:true,status:'REFUND_SUCCESS'};
+  }
+  return {ok:true,status:'PENDING'};
 }
 function readFormBody(req, cb){
   let body = '';
@@ -647,7 +691,7 @@ function payReturnPage(){
     + '<div class="s" id="st">查询中…</div><a href="/">返回同频 ↗</a></div>'
     + '<script>(function(){var q=new URLSearchParams(location.search);var no=q.get("no");'
     + 'if(!no){document.getElementById("st").textContent="未找到订单，可返回同频重新选择";return;}'
-    + 'var n=0;function tick(){fetch("/api/pay/status?no="+encodeURIComponent(no)).then(function(r){return r.json();})'
+    + 'var n=0;function tick(){fetch("/api/pay/status?no="+encodeURIComponent(no)+"&access="+encodeURIComponent(q.get("access")||"")).then(function(r){return r.json();})'
     + '.then(function(d){if(d.status==="PAID"){document.getElementById("st").textContent="✓ 已解锁，回到同频就能用啦";return;}'
     + 'if(++n<40){setTimeout(tick,2000);}else{document.getElementById("st").textContent="还没查到付款记录，稍后回同频再看看";}})'
     + '.catch(function(){if(++n<40)setTimeout(tick,2000);});}tick();})();<\/script></body></html>';
@@ -666,7 +710,22 @@ const server = http.createServer((req, res) => {
     return json(res, 200, {enabled: emailEnabled(), resendAfterSeconds: 60});
   }
 
-  if(urlPath === '/api/data' && req.method === 'GET') return json(res, 200, load());
+  if(urlPath === '/api/data' && req.method === 'GET'){
+    const {orders, entitlements, ...publicData}=load();
+    return json(res,200,publicData);
+  }
+  if(urlPath === '/pay/sandbox' && req.method === 'GET'){
+    if(!SANDBOX_MODE || !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)){
+      res.writeHead(404);return res.end('Not found');
+    }
+    paySetSession(res,'sandbox@samefreq.local');
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    return res.end('<!doctype html><meta charset="utf-8"><title>同频 · 支付宝沙箱</title><p>正在进入本地沙箱，使用沙箱资金，不发生真实收款。</p><a href="/">进入网站</a><script>localStorage.setItem("tongpin_account:me",JSON.stringify({account:"sandbox@samefreq.local",at:Date.now(),mode:"server"}));location.replace("/");</script>');
+  }
+  if(urlPath === '/api/pay/logout' && req.method === 'POST'){
+    res.setHeader('Set-Cookie','sf_pay=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    return json(res,200,{ok:true});
+  }
 
 
   // ===== SF_COLLECT_QR_2026 · 收款码方案（个人收款码 / 吱口令，无需签约） =====
@@ -684,23 +743,7 @@ const server = http.createServer((req, res) => {
       skus:Object.keys(FRAME_SKUS).map(k=>Object.assign({id:k}, FRAME_SKUS[k]))});
   }
   if (urlPath === '/api/collect/confirm' && req.method === 'POST') {
-    return readBody(req, obj => {
-      const me = normAccount(obj && (obj.account||obj.me));
-      const sku = String(obj && obj.sku || '');
-      if (!me || !FRAME_SKUS[sku]) return json(res,400,{ok:false,error:'参数有误'});
-      const data = load();
-      let ent = data.entitlements.filter(e=>e && normAccount(e.account)===me && e.sku===sku);
-      if (!ent.length) {
-        const no='COLLECT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
-        data.entitlements.push({account:me, sku:sku, outTradeNo:no, tradeNo:'', method:'collect', time:Date.now()});
-        data.orders.push({outTradeNo:no, account:me, sku:sku,
-          subject:'同频 · '+FRAME_SKUS[sku].name+' 头像框', amount:FRAME_SKUS[sku].price,
-          status:'COLLECT_CONFIRMED', method:'collect', time:Date.now()});
-        save(data);
-      }
-      return json(res,200,{ok:true, frames:data.entitlements
-        .filter(e=>e && normAccount(e.account)===me).map(e=>e.sku)});
-    });
+    return json(res,409,{ok:false,error:'需要支付宝核验到账后才能解锁，请使用网站支付'});
   }
   // ===== 支付宝 AI 付 · 收款 =====
   if (urlPath === '/api/pay/config' && req.method === 'GET') {
@@ -711,7 +754,8 @@ const server = http.createServer((req, res) => {
     });
   }
   if (urlPath === '/api/pay/entitlements' && req.method === 'GET') {
-    const me = normAccount(u.searchParams.get('me') || '');
+    const me = payAccount(req);
+    if(!me) return json(res,401,{ok:false,reauth:true,error:'请先通过邮箱验证码重新登录'});
     const data = load();
     return json(res, 200, {ok:true, frames: (data.entitlements||[])
       .filter(e => e && normAccount(e.account) === me).map(e => e.sku)});
@@ -721,6 +765,7 @@ const server = http.createServer((req, res) => {
       const cfg = payCfg();
       const me = normAccount(obj && (obj.account || obj.me));
       const sku = String(obj && obj.sku || '');
+      if(!payAccount(req)||payAccount(req)!==me) return json(res,401,{ok:false,reauth:true,error:'请先通过邮箱验证码重新登录'});
       if (!me || !FRAME_SKUS[sku]) return json(res,400,{ok:false,error:'参数有误'});
       if (!cfg.ready) return json(res,200,{ok:false,configured:false,error:'收款能力尚未开通'});
       const data = load();
@@ -728,18 +773,22 @@ const server = http.createServer((req, res) => {
       if ((data.entitlements||[]).some(e => e && normAccount(e.account)===me && e.sku===sku))
         return json(res,200,{ok:false,already:true,error:'这款已经解锁了'});
       // 同款存在待支付订单时复用，避免重复下单
-      let order = (data.orders||[]).find(o => o && normAccount(o.account)===me && o.sku===sku && o.status==='PENDING');
+      let order = (data.orders||[]).find(o => o && normAccount(o.account)===me && o.sku===sku && o.status==='PENDING'&&o.appId===cfg.appId&&o.sandbox===cfg.sandbox);
       if (!order) {
         order = {
           outTradeNo: payOrderNo(), account: me, sku: sku,
           subject: '同频 · '+FRAME_SKUS[sku].name+' 头像框',
-          amount: FRAME_SKUS[sku].price, status: 'PENDING', time: Date.now()
+          amount: FRAME_SKUS[sku].price, status: 'PENDING', time: Date.now(),
+          appId:cfg.appId, sandbox:cfg.sandbox
         };
         data.orders.push(order); save(data);
       }
       const host = String(req.headers.host || '');
-      const base = (cfg.returnUrl ? cfg.returnUrl.replace(/\?.*$/,'') : (host ? 'http://'+host+'/pay/return' : ''));
-      const returnUrl = base ? base + (base.indexOf('?')>=0 ? '&' : '?') + 'no=' + encodeURIComponent(order.outTradeNo) : '';
+      const base = cfg.returnUrl || new URL('/pay/return',process.env.SITE_ORIGIN || 'http://'+host).href;
+      const returnTarget=new URL(base);
+      returnTarget.searchParams.set('no',order.outTradeNo);
+      returnTarget.searchParams.set('access',payAccess(order));
+      const returnUrl=returnTarget.href;
       // 即刻收模式：返回购买链接/二维码，由前端跳转支付宝托管购买页
       if (cfg.nowpay && cfg.nowpay.enabled && cfg.nowpay.productId) {
         if (!cfg.ready) return json(res,200,{ok:false,configured:false,error:'即刻收还缺应用密钥，请先在收款设置里填好'});
@@ -753,10 +802,11 @@ const server = http.createServer((req, res) => {
       }
       try {
         const html = payPageForm(cfg, order, returnUrl, cfg.notifyUrl);
-        return json(res,200,{ok:true, mode:'wap', outTradeNo:order.outTradeNo, amount:order.amount,
-          sandbox:cfg.sandbox, paymentHtml:html});
+        return json(res,200,{ok:true, mode:cfg.method==='alipay.trade.page.pay'?'web':'wap', outTradeNo:order.outTradeNo, amount:order.amount,
+          sandbox:cfg.sandbox, accessToken:payAccess(order), paymentHtml:html});
       } catch(e) {
-        return json(res,200,{ok:false,error:'下单失败：'+e.message});
+        console.warn('[pay] 支付表单生成失败，请检查支付配置');
+        return json(res,503,{ok:false,error:'支付服务暂不可用，请联系管理员'});
       }
     });
   }
@@ -765,36 +815,71 @@ const server = http.createServer((req, res) => {
     const data = load();
     const order = (data.orders||[]).find(o => o && o.outTradeNo === no);
     if (!order) return json(res,200,{ok:false,status:'UNKNOWN',error:'订单不存在'});
-    if (order.status === 'PAID') return json(res,200,{ok:true,status:'PAID',sku:order.sku});
-    const cfg = payCfg();
-    if (!cfg.ready) return json(res,200,{ok:true,status:'PENDING'});
-    // 即刻收：查的是用户权益，decision=ALLOW 才算付款成功
-    if (cfg.nowpay && cfg.nowpay.enabled && cfg.nowpay.productId) {
-      return nowpayConsult(cfg, order.account).then(r => {
-        if (r.allowed) {
-          const d2 = load();
-          const o2 = (d2.orders||[]).find(o => o && o.outTradeNo === no);
-          if (o2) { payGrant(d2, o2, 'NOWPAY'); save(d2); }
-          return json(res,200,{ok:true,status:'PAID',sku:order.sku});
-        }
-        return json(res,200,{ok:true,status: r.decision==='DENY' ? 'CLOSED':'PENDING', decision:r.decision||''});
-      }).catch(e => json(res,200,{ok:true,status:'PENDING',error:String(e.message||e)}));
-    }
-    payGatewayRequest(cfg, 'alipay.trade.query', {out_trade_no:no}).then(r => {
-      const rp = r.response || {};
-      const ok = r.verified && rp.code === '10000' && paidStatus(rp.trade_status)
-        && String(rp.total_amount) === String(order.amount)
-        && (!rp.seller_id || !cfg.sellerId || String(rp.seller_id) === String(cfg.sellerId));
-      if (ok) {
-        const d2 = load();
-        const o2 = (d2.orders||[]).find(o => o && o.outTradeNo === no);
-        if (o2) { payGrant(d2, o2, String(rp.trade_no||'')); save(d2); }
-        return json(res,200,{ok:true,status:'PAID',sku:order.sku});
-      }
-      return json(res,200,{ok:true,status:rp.trade_status==='TRADE_CLOSED'?'CLOSED':'PENDING',
-        verified:r.verified, tradeStatus:rp.trade_status||''});
-    }).catch(e => json(res,200,{ok:true,status:'UNKNOWN',error:String(e.message||e)}));
+    if(!payCanRead(req,order,u.searchParams.get('access'))) return json(res,403,{ok:false,status:'UNKNOWN',error:'无权查看该订单'});
+    payRefresh(no).then(result=>json(res,200,result))
+      .catch(()=>json(res,200,{ok:true,status:'UNKNOWN',error:'支付宝暂未返回可核验结果，请稍后重试'}));
     return;
+  }
+  if (urlPath === '/api/admin/pay/refund' && req.method === 'POST') {
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
+    return readBody(req,async obj=>{
+      const cfg=payCfg(), data=load(), no=String(obj&&obj.outTradeNo||''), id=String(obj&&obj.requestId||'');
+      const order=data.orders.find(o=>o.outTradeNo===no);
+      if(!order||!['PAID','REFUNDED'].includes(order.status)||order.appId!==cfg.appId||order.sandbox!==cfg.sandbox)
+        return json(res,400,{ok:false,error:'只能退款当前支付环境内已付款的订单'});
+      const amount=payAmount(obj.amount);
+      if(!/^[A-Za-z0-9_-]{1,64}$/.test(id)||amount===null||amount<=0n)
+        return json(res,400,{ok:false,error:'请填写有效的退款金额与唯一 requestId，重试须复用该编号'});
+      order.refunds=order.refunds||[];
+      const existing=order.refunds.find(r=>r.id===id), reason=String(obj.reason||'用户申请退款').slice(0,80);
+      if(existing){
+        if(payAmount(existing.amount)!==amount||existing.reason!==reason) return json(res,409,{ok:false,error:'退款编号已使用，不能修改原退款参数'});
+        try{return json(res,200,await payRefundQuery(no,id));}
+        catch(e){return json(res,202,{ok:true,status:'UNKNOWN',requestId:id,error:'退款结果待确认，请使用原编号查询'});}
+      }
+      if(data.orders.some(o=>(o.refunds||[]).some(r=>r.id===id))) return json(res,409,{ok:false,error:'退款编号已用于其他订单'});
+      const reserved=order.refunds.reduce((n,r)=>n+payAmount(r.amount),0n);
+      if(reserved+amount>payAmount(order.amount)) return json(res,400,{ok:false,error:'累计退款不能超过实付金额'});
+      const amountText=String(amount/100n)+'.'+String(amount%100n).padStart(2,'0');
+      order.refunds.push({id,amount:amountText,reason,status:'UNKNOWN',time:Date.now()});
+      save(data);
+      try{
+        const {response:rp}=await payGatewayRequest(cfg,'alipay.trade.refund',{out_trade_no:no,refund_amount:amountText,refund_reason:reason,out_request_no:id});
+        const latest=load(), current=latest.orders.find(o=>o.outTradeNo===no), refund=current.refunds.find(r=>r.id===id);
+        if(rp.code==='10000'&&rp.out_trade_no===no&&rp.trade_no===current.tradeNo&&rp.fund_change==='Y'&&payAmount(rp.refund_fee)===amount){
+          payRefundSuccess(latest,current,refund);save(latest);
+          return json(res,200,{ok:true,status:'REFUND_SUCCESS',requestId:id});
+        }
+        return json(res,202,{ok:true,status:'PENDING',requestId:id,error:'退款资金结果待确认，请稍后使用原编号查询'});
+      }catch(e){return json(res,202,{ok:true,status:'UNKNOWN',requestId:id,error:'退款结果未知，请勿更换编号再次退款'});}
+    });
+  }
+  if(urlPath==='/api/admin/pay/refund-query'&&req.method==='GET'){
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
+    payRefundQuery(u.searchParams.get('no'),u.searchParams.get('requestId')).then(r=>json(res,200,r))
+      .catch(()=>json(res,200,{ok:true,status:'UNKNOWN',error:'退款结果待确认'}));
+    return;
+  }
+  if(urlPath==='/api/admin/pay/close'&&req.method==='POST'){
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
+    return readBody(req,async obj=>{
+      const no=String(obj&&obj.outTradeNo||''), cfg=payCfg();
+      const order=load().orders.find(o=>o.outTradeNo===no);
+      if(!order||order.appId!==cfg.appId||order.sandbox!==cfg.sandbox) return json(res,400,{ok:false,error:'订单环境不匹配'});
+      if(order.status==='CLOSED') return json(res,200,{ok:true,status:'CLOSED'});
+      try{
+        const state=await payRefresh(no);
+        if(state.status==='PAID'||state.status==='REFUNDED') return json(res,409,{ok:false,error:'已付款订单不能关闭'});
+        if(state.status==='CLOSED') return json(res,200,state);
+        if(state.status!=='PENDING') return json(res,409,{ok:false,error:'交易状态未知，请先查单'});
+        const {response:rp}=await payGatewayRequest(cfg,'alipay.trade.close',{out_trade_no:no});
+        if(rp.code!=='10000'||rp.out_trade_no!==no) return json(res,409,{ok:false,error:'关单结果尚未确认'});
+        const data=load(), current=data.orders.find(o=>o.outTradeNo===no);
+        if(current.status!=='PENDING') return json(res,409,{ok:false,error:'订单状态已变化，请重新查询'});
+        current.status='CLOSED';save(data);
+        return json(res,200,{ok:true,status:'CLOSED'});
+      }catch(e){return json(res,503,{ok:false,error:'关单结果未知，请通过原订单号重新查询'});}
+    });
   }
   if (urlPath === '/api/pay/notify' && req.method === 'POST') {
     return readFormBody(req, params => {
@@ -802,20 +887,26 @@ const server = http.createServer((req, res) => {
       const plain = text => { res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'}); res.end(text); };
       if (!cfg.ready || !payVerifySign(params, cfg)) { console.warn('[pay] 通知验签失败'); return plain('fail'); }
       if (String(params.app_id||'') !== cfg.appId) return plain('fail');
-      if (cfg.sellerId && params.seller_id && String(params.seller_id) !== String(cfg.sellerId)) return plain('fail');
       // 退款 / 关单 / 分账通知不得判定为付款成功
       if (!paidStatus(params.trade_status) || params.out_biz_no || params.gmt_refund || params.refund_fee) return plain('success');
       const no = String(params.out_trade_no||'');
       const data = load();
       const order = (data.orders||[]).find(o => o && o.outTradeNo === no);
-      if (!order) return plain('success');
-      if (String(params.total_amount) !== String(order.amount)) return plain('fail');
+      if (!order || !payMatches(order,params,cfg) || !params.trade_no || !params.notify_id) return plain('fail');
+      if(order.notifyIds && order.notifyIds.includes(params.notify_id)) return plain('success');
+      order.notifyIds=[...(order.notifyIds||[]),params.notify_id].slice(-100);
       payGrant(data, order, String(params.trade_no||''));   // 幂等
       save(data);
       return plain('success');
     });
   }
   if (urlPath === '/pay/return' && req.method === 'GET') {
+    if(u.searchParams.has('no')){
+      const order=load().orders.find(o=>o.outTradeNo===u.searchParams.get('no'));
+      if(!order||!payCanRead(req,order,u.searchParams.get('access'))){
+        res.writeHead(403,{'Content-Type':'text/plain; charset=utf-8'});return res.end('订单信息无法核验，请返回网站查看自己的订单');
+      }
+    }
     res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
     return res.end(payReturnPage());
   }
@@ -823,6 +914,7 @@ const server = http.createServer((req, res) => {
 
   // 网页保存发信配置（setup.html 用），立即生效，无需重启
   if(urlPath === '/api/set-smtp' && req.method === 'POST'){
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
     return readBody(req, obj => {
       const user = normalizeEmail(obj && obj.user);
       const pass = obj && String(obj.pass || '').trim();
@@ -855,6 +947,7 @@ const server = http.createServer((req, res) => {
 
   // 真实发信自测：只回通用结果，SMTP 原始响应写入服务器日志
   if(urlPath === '/api/mail-test' && req.method === 'GET'){
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
     const to = normalizeEmail(u.searchParams.get('to') || '') || smtpCfg().user;
     return sendMail(to, '000000').then(()=>{
       json(res,200,{ok:true, message:'测试邮件已被邮件服务器接受，请查收（含垃圾箱）'});
@@ -866,6 +959,7 @@ const server = http.createServer((req, res) => {
 
   // 诊断：只回状态位与分类结论，不返回绝对路径、授权码或服务商原始报文
   if(urlPath === '/api/mail-diagnose' && req.method === 'GET'){
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
     const cfg = smtpCfg();
     const info = {
       emailEnabled: emailEnabled(),
@@ -910,6 +1004,7 @@ const server = http.createServer((req, res) => {
       const email = normalizeEmail(obj && obj.account);
       if(!email) return json(res,200,{ok:false,error:'请先填写有效邮箱'});
       const r = consumeCode(email, obj && obj.code, 'login');
+      if(r.ok) paySetSession(res,email);
       return json(res,200,r);
     });
   }
@@ -1123,11 +1218,13 @@ const server = http.createServer((req, res) => {
   }
 
   if(urlPath === '/api/reset' && req.method === 'POST'){
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
     fs.writeFileSync(DATA_FILE, JSON.stringify(SEED,null,2),'utf8');
     return json(res,200,{ok:true,posts:SEED.posts.length});
   }
 
   if(urlPath === '/api/delete' && req.method === 'POST'){
+    if(!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理后台'});
     return readBody(req, obj => {
       const data=load(); const before=data.posts.length;
       data.posts=data.posts.filter(p=>p.title!==obj.title); save(data);
@@ -1263,8 +1360,11 @@ const server = http.createServer((req, res) => {
   }
 
   let file = urlPath==='/' ? 'index.html' : decodeURIComponent(urlPath).replace(/^\//,'');
-  const fp=path.resolve(ROOT,file);
-  if(!fp.startsWith(ROOT)||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){
+  const fp=file==='index.html'&&fs.existsSync(path.join(PROJECT_ROOT,'package.json')) ? path.join(PROJECT_ROOT,'index.html') : path.resolve(ROOT,file);
+  const relative=path.relative(ROOT,fp);
+  const homepage=fp===path.join(PROJECT_ROOT,'index.html')&&file==='index.html';
+  const sensitive=/^(?:config|auth|data|server)(?:[._-]|$)/i.test(path.basename(file))||/\.(?:pem|key|b64|log|bak|tmp)(?:[._-]|$)/i.test(file);
+  if((!homepage&&(relative.startsWith('..')||path.isAbsolute(relative)))||sensitive||/(^|\/)\./.test(file)||/\.(?:json)$/i.test(file)&&file!=='manifest.json'||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){
     res.writeHead(404); res.end('Not found'); return;
   }
   res.writeHead(200,{'Content-Type':MIME[path.extname(fp)]||'application/octet-stream'});
@@ -1338,12 +1438,19 @@ const adminServer = http.createServer((req, res) => {
   return res.end('Not found');
 });
 
-adminServer.listen(ADMIN_PORT, ()=>{
+if (require.main===module) {
+adminServer.listen(ADMIN_PORT, HOST, ()=>{
   console.log('管理后台已启动: http://localhost:'+ADMIN_PORT+'  (密码在 config.json 的 adminPass 里设置；未设置则随机生成，见启动日志)');
 });
-server.listen(PORT, ()=>{
+server.listen(PORT, HOST, ()=>{
   console.log('用户网站已启动: http://localhost:'+PORT);
   logConfig();   // 重启后立即确认环境变量 / config.json 是否正确加载
   const _pc = payCfg();
   console.log('支付宝 AI 付: ' + (_pc.ready ? ('已配置 · '+(_pc.sandbox?'沙箱':'正式')+'环境') : '未配置密钥 · 头像装扮走体验模式'));
+  if(SANDBOX_MODE) console.log('本地沙箱入口：http://127.0.0.1:'+PORT+'/pay/sandbox');
 });
+const paymentTimer=setInterval(()=>payReconcile().catch(()=>console.warn('[pay] 补偿查单暂不可用')),30000);
+paymentTimer.unref();
+payReconcile().catch(()=>console.warn('[pay] 等待补偿查单'));
+}
+module.exports={server,adminServer,payCfg,paySdk,payRefresh,payReconcile,payAmount,payMatches,paySetSession,payAccount,load,save,FRAME_SKUS};

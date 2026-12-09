@@ -4,3 +4,9 @@
 node_modules/
 __pycache__/
 *.pyc
+/.alipay-sandbox.json
+/.alipay-sandbox.*
+/.sandbox-data/
+/deploy/config.json
+/deploy/auth.json
+/deploy/*.tmp

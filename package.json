@@ -1,0 +1,16 @@
+{
+  "name": "samefreq-zhaodazi",
+  "private": true,
+  "scripts": {
+    "start": "node deploy/server.js",
+    "demo": "node scripts/demo-server.js",
+    "sandbox": "node deploy/server.js --sandbox",
+    "test:payments": "node --test tests/payments.test.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "alipay-sdk": "4.14.0"
+  }
+}

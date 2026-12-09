@@ -23,15 +23,35 @@
 
 首页和广场里的头像、封面图引用 Unsplash，字体引用 Google Fonts，离线时图片会隐藏或回退。
 
-运行后端（需要 Node.js，后端只用内置模块，无需 `npm install`）：
+运行后端（Node.js 18.17 以上；支付使用官方 `alipay-sdk`）：
 
 ```
-cd deploy
-node server.js
+npm ci
+npm start
 # 访问 http://localhost:3000
 ```
 
-端口固定为 3000，写在 `deploy/server.js` 顶部。
+业务端口默认 3000，管理端口默认 3001，可通过 `PORT` / `ADMIN_PORT` 调整。
+
+### 支付宝网页收款与沙箱
+
+头像装扮付款入口已接入官方 SDK 的 `alipay.trade.page.pay`。沙箱配置由支付宝 AI 付技能保存在项目根 `.alipay-sandbox.json`，服务端直接读取；该文件不得提交或公开托管。
+
+执行 `npm run sandbox`，打开 `http://127.0.0.1:3003/pay/sandbox`，进入“我的 → 点击头像 → 选择限定头像框 → 用支付宝付款”。这是仅限本机的沙箱入口，会建立测试会话，不发生真实扣款。沙箱数据独立于 `deploy/data.json`；可用 `SF_DATA_DIR` 指定独立运行数据目录。支付结果页为 `/pay/return`，以服务端查单结果为准。
+
+生产付款会话在邮箱验证码校验通过后签发；已有本机演示登录需重新用邮箱登录。订单、金额、应用及卖家归属在服务端校验，未付款不会授予服务端权益。未决订单由后台持续查单并在进程重启后恢复；不配置公网通知时也会继续查询。
+
+管理端登录后可调用：
+
+| 接口 | 用途 |
+|---|---|
+| `POST /api/admin/pay/refund` | `{outTradeNo, requestId, amount, reason}`；同一退款重试必须复用编号和原参数 |
+| `GET /api/admin/pay/refund-query?no=…&requestId=…` | 退款查询；申请后至少间隔 10 秒 |
+| `POST /api/admin/pay/close` | `{outTradeNo}`；先查单，再关闭未支付订单 |
+
+接口验证：`npm run test:payments`。测试需要已准备好的沙箱配置，网关响应在测试内替换，不发起真实退款或关单；测试结果不能代替买家在沙箱收银台完成付款。
+
+正式收款仍需商户签约及同一生产应用的 APPID、PKCS#1 应用私钥、支付宝公钥和卖家 ID，由商家在服务器安全配置；不要将生产私钥发给 Agent。部署新后端时同时部署 `package.json` / 锁文件并执行 `npm ci --omit=dev`。沿用现有 `config.json.alipay` 或环境变量配置；`SITE_ORIGIN` 可指定实际站点来源，用于同步回跳。
 
 ## 网页版与手机端适配
 

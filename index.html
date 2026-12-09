@@ -2347,6 +2347,7 @@ async function submitAccount(e){
 }
 function accountForget(){
   const s=accountState(),cfg=accountCfg();
+  fetch('/api/pay/logout',{method:'POST'}).catch(function(){});
   if(s){cfg.lastEmail=s.account;writeLocal(ACCOUNT_CFG_KEY,cfg);}
   try{localStorage.removeItem(ACCOUNT_KEY);}catch(e){}
   accountStopCountdown();
@@ -4213,7 +4214,7 @@ function avsOpenPay(id){
   const f=avsFrame(id),box=document.getElementById('avsPayBox');
   box.hidden=false;
   const ready=avsPayCfg&&avsPayCfg.configured;
-  let html='<h4>✦ '+f.name+'</h4><p>'+(ready?'一次性解锁，永久绑定当前账号。付款由支付宝收银台完成。':((avsCollectCfg&&avsCollectCfg.enabled)?'扫码付款后即可永久解锁，权益绑定你的账号。':'站点收款尚未开通，这里提供体验入口。'))+'</p>';
+  let html='<h4>✦ '+f.name+'</h4><p>'+(ready?(avsPayCfg.sandbox?'沙箱付款测试，不发生真实扣款。请使用沙箱买家账号。':'一次性解锁，永久绑定当前账号。付款由支付宝收银台完成。'):((avsCollectCfg&&avsCollectCfg.enabled)?'扫码付款后请联系管理员核对到账。':'站点收款尚未开通，这里提供体验入口。'))+'</p>';
   if(ready){
     html+='<div class="avs-price">¥'+f.price+'</div>'
       +'<button class="avs-pay-btn" type="button" onclick="avsStartPay()">用支付宝付款 ↗</button>'
@@ -4271,8 +4272,8 @@ function avsStartPay(){
   fetch('/api/pay/create',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({account:s.account,sku:id})})
   .then(function(r){return r.json();}).then(function(d){
-    if(!d.ok){toast(d.error||'下单没成功，稍后再试');return;}
-    writeLocal('tongpin_pay_pending',{no:d.outTradeNo,sku:id,at:Date.now(),mode:d.mode||'wap'});
+    if(!d.ok){toast(d.error||'下单没成功，稍后再试');if(d.reauth)openAccount(true);return;}
+    writeLocal('tongpin_pay_pending',{no:d.outTradeNo,access:d.accessToken||'',sku:id,at:Date.now(),mode:d.mode||'web'});
     // 即刻收：跳支付宝托管购买页；手机上用 alipays:// 链接，桌面显示二维码
     if(d.mode==='nowpay'){
       if(d.purchaseUrl){
@@ -4312,7 +4313,7 @@ function avsShowNowpayQr(url){
 function avsCheckPending(){
   const p=readLocal('tongpin_pay_pending',null);
   if(!p||!p.no||Date.now()-p.at>24*3600*1000)return;
-  fetch('/api/pay/status?no='+encodeURIComponent(p.no)).then(function(r){return r.json();}).then(function(d){
+  fetch('/api/pay/status?no='+encodeURIComponent(p.no)+'&access='+encodeURIComponent(p.access||'')).then(function(r){return r.json();}).then(function(d){
     if(d.status==='PAID'){
       avsAddUnlock(p.sku);writeLocal(avsFrameKey(),p.sku);writeLocal('tongpin_pay_pending',null);
       avsApplyFrame();avsRenderGrid();
