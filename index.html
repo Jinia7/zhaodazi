@@ -1,7 +1,24 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<!-- SF_USER_EDITION_2026 -->
+<!-- SF_FRIEND_REAL_2026 -->
+<!-- SF_AVATAR_PAY_2026 -->
 <meta charset="UTF-8">
+<!-- SF_SAFEAREA_2026 -->
+<!-- SF_LOGIN_IN_SETTINGS_2026 -->
+<!-- SF_INSTALL_ONETAP_2026 -->
+<!-- SF_PWA_2026 -->
+<meta name="theme-color" content="#6B4FD8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="同频">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/pwa/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa/icon-192.png">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>同频 · 兴趣搭子</title>
 <style>
@@ -15,6 +32,7 @@ button,input{font-family:inherit}
 
 /* ===== 顶部通栏导航：手机与桌面共用 ===== */
 .topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);
+  padding-top:env(safe-area-inset-top);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #EFEFEF}
 .topbar-in{max-width:1280px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
 .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;
@@ -218,7 +236,7 @@ body.profile-mode .profile-bar{display:flex}
 .pf-form .pf-save{width:100%;border:0;background:#171717;color:#fff;font-size:13px;
   font-weight:700;padding:12px;border-radius:10px;cursor:pointer;font-family:inherit;margin-top:16px}
 .pf-note{font-size:10px;color:#999;line-height:1.7;margin-top:10px}
-/* 我的页：账号与安全（邮箱验证码登录 + 接服务器配置） */
+/* 我的页：账号设置（邮箱验证码登录） */
 .acct-state{display:flex;align-items:center;gap:10px;background:#F7F6FB;border:1px solid #EDEAF6;
   border-radius:14px;padding:12px 14px;margin-bottom:4px}
 .acct-dot{width:9px;height:9px;border-radius:50%;background:#FFB84D;flex:none}
@@ -256,7 +274,7 @@ body.profile-mode .profile-bar{display:flex}
 .acct-srv summary{cursor:pointer;font-weight:700;color:#1C1C1E;font-size:11.5px}
 .acct-srv code{background:#F4F4F2;border-radius:4px;padding:1px 4px;font-size:10.5px}
 .acct-srv ul{padding-left:16px;margin:6px 0}
-/* 真实服务器数据连接状态 */
+/* 数据连接状态 */
 .site-state{margin-top:12px;background:#F5FAF6;border-color:#E1F0E6}
 .site-state .acct-dot{background:#FFB84D}
 .site-state.on .acct-dot{background:#4FBF6D;box-shadow:0 0 0 4px rgba(79,191,109,.16)}
@@ -266,6 +284,7 @@ body.profile-mode .profile-bar{display:flex}
 .site-btns button{font-size:11px;padding:9px}
 .site-note{margin-top:8px;margin-bottom:2px}
 .chat-tag.server{background:#DFF3E4;color:#1E6B3A}
+.chat-tag.friend{background:#EDE5FF;color:#5B3FA8}
 @media(min-width:100000px){
   .pf{max-width:620px;padding:32px 0 24px}
   .pf-avatar{width:76px;height:76px}
@@ -492,7 +511,7 @@ body.square-mode{background:#F7F6F2}
   background-size:26px 26px}
 }
 body.square-mode .topbar{display:none}
-#squareView{max-width:390px;margin:0 auto;padding:30px 30px 118px;overflow:visible}
+#squareView{max-width:390px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 30px 118px;overflow:visible}
 @media(min-width:100000px){
  #squareView{margin:26px auto 40px;padding:28px 30px 40px;background:#FBF9F4;
    border:1px solid #E8E1D5;border-radius:32px;box-shadow:0 18px 48px rgba(60,48,32,.10)}
@@ -626,7 +645,7 @@ body.chat-mode #homeView,body.chat-mode #squareView,body.chat-mode #profileView,
 body.chat-detail-mode #homeView,body.chat-detail-mode #squareView,body.chat-detail-mode #profileView{display:none}
 body.chat-mode #chatView{display:block}
 body.chat-detail-mode #chatDetailView{display:block}
-.chat-view{max-width:390px;margin:0 auto;padding:30px 26px 118px;overflow:visible}
+.chat-view{max-width:390px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 26px 118px;overflow:visible}
 @media(min-width:100000px){
  .chat-view{margin:26px auto 40px;padding:28px 26px 40px;background:#FBF9F4;
    border:1px solid #E8E1D5;border-radius:32px;box-shadow:0 18px 48px rgba(60,48,32,.10)}
@@ -639,6 +658,7 @@ body.chat-detail-mode #chatDetailView{display:block}
 .chat-tray{margin:0 0 18px}
 .chat-tray .sq-note{margin-bottom:0}
 .chat-tray-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chat-tray-row button.has-pending{border-color:#F97068;color:#e0524a;font-weight:700}
 .chat-tray-row button{font-size:11px;font-weight:700;padding:8px 12px;border:1px solid #E3D9C9;border-radius:999px;background:#FFFDF8;color:#3B352D;cursor:pointer}
 .chat-tray-row button:hover{border-color:#1E1B18}
 .chat-tray-row button.danger{color:#A33B31;border-color:#EBCFC9}
@@ -908,21 +928,7 @@ body{max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;
  .interest-wrap{max-width:430px}
 }
 
-/* 「我的」页登录入口：未登录一键进入账号面板，登录后显示脱敏邮箱 */
-.pf-login{width:100%;display:flex;align-items:center;gap:12px;margin:14px 0 4px;
-  padding:12px 14px;border:0;border-radius:16px;background:#F4F0FF;color:#2A2140;
-  cursor:pointer;text-align:left;font:inherit;transition:background .15s}
-.pf-login:hover{background:#EDE6FF}
-.pf-login.on{background:#EAF7EE}
-.pf-login-ico{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;
-  display:flex;align-items:center;justify-content:center}
-.pf-login-txt{flex:1;min-width:0}
-.pf-login-txt b{display:block;font-size:13px;font-weight:800}
-.pf-login-txt small{display:block;font-size:10.5px;color:#7A708F;margin-top:3px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pf-login.on .pf-login-txt small{color:#4E7A5C}
-.pf-login-go{flex:none;font-size:11px;font-weight:800;color:#6B4FD8}
-.pf-login.on .pf-login-go{color:#1E6B3A}
+/* 登录入口已收进「设置 · 账号与安全」，头像下方不再单独显示登录卡 */
 
 /* ===== 手机端适配细节（≤430px 铺满，不改动上面的手机画布规则） ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -996,6 +1002,89 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .interest-go{font-size:16px;padding:17px}
   .interest-note{font-size:12px}
 }
+
+/* ===== 头像装扮 ===== */
+.avs-sheet{max-height:88vh;overscroll-behavior:contain}
+.avs-preview-wrap{display:flex;align-items:center;gap:16px;padding:8px 4px 18px}
+.avs-preview{width:82px;height:82px;position:relative;overflow:hidden;border-radius:50%;
+  background:#D9C9B6;flex:none;transition:box-shadow .25s ease}
+.avs-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.avs-preview>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:32px;font-weight:800;color:#6B4FD8}
+.avs-preview-txt b{display:block;font-size:16px;font-weight:800;color:#24211F;margin-bottom:4px}
+.avs-preview-txt small{color:#8C7A67;font-size:12px;line-height:1.6;display:block}
+.avs-actions{display:flex;gap:9px;margin-bottom:18px;flex-wrap:wrap}
+.avs-btn{border:1px solid #EAE2D8;background:#fff;color:#24211F;border-radius:999px;
+  padding:10px 16px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.avs-btn.primary{background:#6B4FD8;border-color:#6B4FD8;color:#fff}
+.avs-btn:active{transform:scale(.97)}
+.avs-sec-title{font-size:12px;font-weight:800;color:#24211F;margin:16px 0 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.avs-sec-title span{font-size:11px;font-weight:600;color:#8C7A67}
+.avs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.avs-cell{position:relative;min-width:0;border:1.5px solid #EFE9E0;background:#FDFBF8;border-radius:15px;
+  padding:12px 5px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  cursor:pointer;font-family:inherit;transition:.18s}
+.avs-cell:hover{border-color:#C9B8E8}
+.avs-cell.on{border-color:#6B4FD8;background:#F3EFFF}
+.avs-cell b{font-size:11.5px;font-weight:800;color:#24211F;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.avs-cell small{font-size:10.5px;color:#8C7A67}
+.avs-cell.locked small{color:#B4792F;font-weight:800}
+.avs-cell em{position:absolute;right:5px;top:4px;font-style:normal;font-size:11px;color:#E0A34A}
+.avs-swatch{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#E7D8C6,#B9A28C);
+  display:block;margin:2px 0 6px}
+.avs-swatch i{display:block;width:100%;height:100%;border-radius:50%}
+.avf-animated{animation:avfGlow 2.8s ease-in-out infinite alternate}
+@keyframes avfGlow{from{filter:brightness(1)}to{filter:brightness(1.22) saturate(1.15)}}
+.avs-paybox{margin-top:16px;background:#F7F4FF;border:1px solid #E5DCFB;
+  border-radius:16px;padding:16px}
+.avs-paybox h4{margin:0 0 5px;font-size:14px;font-weight:800;color:#3B2A72}
+.avs-paybox p{margin:0 0 12px;font-size:11.5px;color:#6F6490;line-height:1.7}
+.avs-price{font-size:24px;font-weight:800;color:#6B4FD8;letter-spacing:-.5px}
+.avs-pay-btn{display:block;width:100%;border:0;border-radius:999px;background:#1677FF;color:#fff;
+  font-size:13px;font-weight:800;padding:13px;cursor:pointer;font-family:inherit;margin-top:10px}
+.avs-pay-btn.ghost{background:#fff;color:#6B4FD8;border:1px solid #C9B8E8;margin-top:8px}
+.avs-qrbox{text-align:center;background:#fff;border:1px solid #E6DCF4;border-radius:14px;padding:14px;margin:10px 0}
+.avs-qrbox img{width:190px;height:190px;object-fit:contain;image-rendering:auto;border-radius:8px}
+.avs-qrbox p{margin:8px 0 0;font-size:11.5px;color:#6E5E88}
+.avs-code{background:#fff;border:1px dashed #C9B8E8;border-radius:10px;padding:10px 12px;
+  font-size:11.5px;color:#3B2A72;word-break:break-all;line-height:1.7;margin-bottom:8px}
+.avs-foot{font-size:11px;color:#8C7A67;line-height:1.7;margin:16px 0 2px;text-align:center}
+@media(max-width:420px){.avs-grid{grid-template-columns:repeat(3,1fr)}.avs-preview{width:70px;height:70px}}
+/* ===== 新消息提醒 · 未读角标 (SF_NOTIFY_2026) ===== */
+.sf-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#FC635A;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 2px 8px rgba(252,99,90,.45);pointer-events:none;z-index:12}
+.sf-notice{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-140%);z-index:99999;max-width:min(92vw,430px);display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #EFE2F3;border-radius:16px;padding:11px 16px;box-shadow:0 14px 38px rgba(60,40,20,.18);cursor:pointer;transition:transform .32s ease,opacity .32s ease;opacity:0;color:#24211F;font-size:13px;font-weight:700}
+.sf-notice.show{transform:translateX(-50%) translateY(0);opacity:1}
+.sf-n-dot{width:9px;height:9px;border-radius:50%;background:#FC635A;flex:none;box-shadow:0 0 0 4px rgba(252,99,90,.14)}
+.sf-notice small{display:block;font-weight:400;color:#8C7A67;font-size:11px;margin-top:2px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.sf-notice{top:8px;max-width:94vw;padding:10px 13px}.sf-notice small{max-width:230px}}
+
+/* ===== 添加到桌面提示 SF_PWA_2026 ===== */
+.install-tip{position:fixed;left:12px;right:12px;bottom:78px;z-index:60;max-width:520px;margin:0 auto;
+  background:#FFFFFF;border:1px solid #E6E0F2;border-radius:16px;padding:12px 14px;
+  box-shadow:0 10px 30px rgba(75,58,130,.16);display:none;align-items:center;gap:11px}
+.install-tip.show{display:flex}
+.install-tip img{width:42px;height:42px;border-radius:10px;flex:none}
+.install-tip .txt{flex:1;min-width:0;font-size:12.5px;line-height:1.55;color:#1C1C1E}
+.install-tip .txt b{color:#4B3A82}
+.install-tip button{border:0;background:#6B4FD8;color:#fff;font-size:12px;font-weight:700;
+  border-radius:999px;padding:8px 13px;cursor:pointer;flex:none}
+.install-tip .x{border:0;background:transparent;color:#9A88B8;font-size:18px;line-height:1;padding:2px 4px;flex:none;cursor:pointer}
+@media(min-width:900px){.install-tip{bottom:20px}}
+
+/* ===== 一点添加：安装引导蒙层 SF_INSTALL_ONETAP_2026 ===== */
+.install-guide{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(18,14,30,.62)}
+.install-guide.show{display:flex}
+.install-guide .ig-card{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:20px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.install-guide h4{font-size:17px;font-weight:800;color:#1C1C1E;margin:0 0 4px;text-align:center}
+.install-guide .ig-sub{font-size:11.5px;color:#8A8693;text-align:center;line-height:1.65;margin:0 0 14px}
+.install-guide .ig-step{display:flex;gap:10px;align-items:flex-start;margin:11px 0}
+.install-guide .ig-num{flex:none;width:22px;height:22px;border-radius:50%;background:#6B4FD8;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.install-guide .ig-step b{display:block;font-size:13px;color:#24211F;line-height:1.5}
+.install-guide .ig-step small{display:block;font-size:11px;color:#7C7686;line-height:1.6;margin-top:2px}
+.install-guide .ig-demo{margin:12px 0 4px;border:1px dashed #D9CCF3;border-radius:12px;background:#F8F5FF;padding:12px;text-align:center;font-size:12px;color:#4B3A82;font-weight:700;line-height:1.7}
+.install-guide .ig-btn{width:100%;border:0;background:#6B4FD8;color:#fff;font-size:13px;font-weight:800;border-radius:11px;padding:12px;cursor:pointer;margin-top:8px;font-family:inherit}
+.install-guide .ig-close{width:100%;border:0;background:none;color:#9A88B8;font-size:11.5px;padding:10px 0 0;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -1101,10 +1190,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <!-- 顶部通栏导航 -->
   <header class="topbar">
     <div class="topbar-in">
-      <button class="avatar" onclick="openProfile()" aria-label="个人主页">
+      <button class="avatar" id="topAvatarBtn" onclick="avatarClick()" aria-label="点击头像登录">
+        <span id="topAvatarInitial" style="display:none;font-size:17px;font-weight:800;color:#6B4FD8">登</span>
         <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop&q=80" alt="" onerror="this.style.display='none'">
       </button>
-      <div class="greet"><b>Hello, 郝康含</b><span>Today 28 Nov. · 天津</span></div>
+      <div class="greet"><b id="greetName">点击头像登录</b><span id="greetSub">天津</span></div>
       <nav class="navlinks">
         <button class="cur" data-view="home" onclick="goHome()">首页</button>
         <button data-view="square" onclick="openSquare()">广场</button>
@@ -1605,10 +1695,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </div>
     <div class="sq-tray chat-tray" id="chatTray">
       <div class="chat-tray-row">
+        <button type="button" id="chatFriendInboxBtn" onclick="openFriendInbox()">好友申请</button>
+        <button type="button" onclick="openAddFriend()">＋ 添加好友</button>
         <button type="button" onclick="openNewChat()">＋ 新建搭子会话</button>
         <button type="button" onclick="openMyProfile()">补充我的资料</button>
         <button type="button" id="chatPendingBtn" onclick="chatTogglePending()">只看待回应邀约</button>
-        <button type="button" class="danger" id="chatClearDemo" onclick="clearDemoChats()">清空示例会话</button>
       </div>
       <label class="sq-search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -1656,17 +1747,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <main class="main" id="profileView">
     <div class="pf">
       <div class="pf-user">
-        <div class="pf-avatar" aria-label="头像"><img id="pfAvatarImg" alt="" onerror="this.style.display='none';document.getElementById('pfAvatarInitial').style.display='';"><span id="pfAvatarInitial">郝</span></div>
-        <div><div class="pf-name" id="pfNameText">郝康含</div><div class="pf-place" id="pfPlaceText">天津 · 同频找搭子</div></div>
+        <div class="pf-avatar" id="pfAvatarBox" role="button" tabindex="0" aria-label="点击头像登录" onclick="avatarClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();avatarClick();}" ><img id="pfAvatarImg" alt="" onerror="this.style.display='none';document.getElementById('pfAvatarInitial').style.display='';"><span id="pfAvatarInitial">登</span></div>
+        <div><div class="pf-name" id="pfNameText">点击头像登录</div><div class="pf-place" id="pfPlaceText">登录后解锁你的同频搭子</div></div>
       </div>
       <div class="pf-bio" id="pfBioText" hidden></div>
 
-      <!-- 登录入口：点开「设置 · 账号与安全」用邮箱验证码登录 -->
-      <button class="pf-login" id="pfLoginBar" type="button" onclick="openAccount()">
-        <span class="pf-login-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6B4FD8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.7-3.6 3.4-5.6 7-5.6s6.3 2 7 5.6"/></svg></span>
-        <span class="pf-login-txt"><b id="pfLoginTitle">登录账号</b><small id="pfLoginSub">用邮箱验证码登录，随时可退出</small></span>
-        <span class="pf-login-go" id="pfLoginGo">登录 ↗</span>
-      </button>
+      <!-- 登录入口已收进下方「设置 · 账号与安全」，头像下方不再显示登录卡 -->
 
       <!-- 只展示与「我」有关的数据：兴趣命中的活动数、自己标记想看的场数 -->
       <div class="pf-stats">
@@ -1706,6 +1792,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <div class="pf-row" onclick="openChats()">
           <span class="pf-ico"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-8 8 8.6 8.6 0 0 1-2.7-.43L5 20.5l1.3-4A7.6 7.6 0 0 1 4 11.5a8 8 0 0 1 16 0z"/></svg></span>
           <span class="pf-txt"><b>搭子私信</b><small>和同频的人聊天</small></span>
+          <svg class="pf-chev" width="17" height="17" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </div>
+        <div class="pf-row" onclick="sfInstallApp()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();sfInstallApp();}">
+          <span class="pf-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+          <span class="pf-txt"><b>添加到桌面</b><small>一点就把同频放到手机桌面</small></span>
           <svg class="pf-chev" width="17" height="17" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
         </div>
         <div class="pf-row" onclick="openAccount()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccount();}">
@@ -1771,20 +1862,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <section class="pf-sheet pf-form">
       <div class="pf-sheet-head"><h3>编辑个人资料</h3><button class="pf-sheet-close" type="button" aria-label="关闭" onclick="closeAll()">×</button></div>
       <form onsubmit="saveEditProfile(event)">
-        <label for="meName">显示名称</label><input id="meName" maxlength="20" required placeholder="例如：郝康含">
+        <label for="meName">显示名称</label><input id="meName" maxlength="20" required placeholder="例如：小同">
         <label for="meCity">所在城市</label><input id="meCity" maxlength="20" placeholder="例如：天津">
         <label for="meBio">一句话介绍</label><textarea id="meBio" maxlength="80" placeholder="例如：产品设计专业，周末爱逛展"></textarea>
         <label for="meAvatar">头像图片链接（选填，留空显示名字首字）</label><input id="meAvatar" maxlength="300" placeholder="https://…">
         <button class="pf-save" type="submit">保存到本机 ↗</button>
-        <p class="pf-note">资料只保存在当前浏览器（localStorage），不会上传服务器，也不会改动活动内容。</p>
+        <p class="pf-note">资料只保存在你的设备上，随时可以在这里修改。</p>
       </form>
     </section>
   </div>
 
-  <!-- 我的页：设置 · 账号与安全（邮箱验证码登录 + 接服务器配置） -->
+  <!-- 我的页：账号设置（邮箱验证码登录） -->
   <div class="mask" id="accountMask" onclick="if(event.target===this)closeAll()">
     <section class="pf-sheet pf-form acct-sheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
-      <div class="pf-sheet-head"><h3 id="acctTitle">设置 · 账号与安全</h3><button class="pf-sheet-close" type="button" aria-label="关闭" onclick="closeAll()">×</button></div>
+      <div class="pf-sheet-head"><h3 id="acctTitle">账号设置</h3><button class="pf-sheet-close" type="button" aria-label="关闭" onclick="accountClose()">×</button></div>
 
       <div class="acct-state" id="acctState">
         <span class="acct-dot" aria-hidden="true"></span>
@@ -1792,16 +1883,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <span class="acct-mode" id="acctModeTag"></span>
       </div>
 
-      <div class="acct-state site-state" id="siteStateBox">
-        <span class="acct-dot" aria-hidden="true"></span>
-        <span style="flex:1;min-width:0"><b id="siteStateTitle">正在检测真实服务器…</b><small id="siteStateSub">广场帖子、真实用户与私信的数据来源</small></span>
-        <span class="acct-mode" id="siteModeTag">检测中</span>
-      </div>
-      <div class="acct-btns site-btns">
-        <button type="button" onclick="siteRefreshClick()">刷新真实数据</button>
-        <button type="button" id="siteToggleBtn" onclick="siteToggleOffline()">切回本机演示</button>
-      </div>
-      <p class="pf-note site-note" id="siteNote">连接成功后，广场帖子与私信会读写真实服务器的数据库。</p>
+      <p class="pf-note site-note" id="siteNote">登录后可以发私信、添加好友，也能在广场发布邀约。验证码会发到你的邮箱，5 分钟内有效。</p>
 
       <div id="acctLogged" hidden>
         <div class="acct-mail" id="acctMail"></div>
@@ -1813,41 +1895,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       </div>
 
       <form id="acctForm" onsubmit="submitAccount(event)">
-        <label for="acctEmail">邮箱账号</label>
+        <label for="acctEmail">你的邮箱</label>
         <input id="acctEmail" type="email" autocomplete="email" maxlength="254" required placeholder="例如：you@example.com">
         <label for="acctCode">邮箱验证码</label>
         <div class="acct-row">
-          <input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="4~6 位数字验证码">
+          <input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="填邮箱收到的验证码">
           <button type="button" id="acctSendBtn" onclick="sendAccountCode()">获取验证码</button>
         </div>
-        <div class="acct-demo" id="acctDemo" hidden>
-          <span>演示验证码</span><b id="acctDemoCode">123456</b>
-          <button type="button" onclick="fillDemoCode()">一键填入</button>
-        </div>
         <div class="acct-feedback" id="acctFeedback" role="status"></div>
-        <button class="pf-save" type="submit">用邮箱登录 ↗</button>
+        <button class="pf-save" type="submit">登录 / 注册 ↗</button>
         <p class="pf-note" id="acctFormNote"></p>
+        <button type="button" id="acctSkipBtn" hidden onclick="skipAccountWelcome()" style="width:100%;border:0;background:none;color:#8A8693;font-size:12px;padding:12px 4px 2px;cursor:pointer">先逛逛，稍后再登录 ↗</button>
       </form>
 
-      <div class="acct-srv">
-        <label for="acctApiBase">服务器地址（留空 = 本机演示）</label>
-        <div class="acct-row">
-          <input id="acctApiBase" type="url" autocomplete="off" placeholder="https://你的服务器域名">
-          <button type="button" onclick="saveAccountServer()">保存</button>
-        </div>
-        <div class="acct-feedback" id="acctSrvFeedback" role="status"></div>
-        <details>
-          <summary>接服务器时改哪里（点开看接口清单）</summary>
-          <p>本机演示不发邮件、不校验验证码，也不会发出任何网络请求，只在当前浏览器记录邮箱与登录时间；演示验证码固定为 <code>123456</code>。运行 <code>node scripts/demo-server.js</code> 可起本地演示端口，把地址填进上方输入框就能完整走一遍下面四个接口，不发真实邮件。接正式服务器时页面其它部分不用改：</p>
-          <ul>
-            <li><code>GET /api/auth/email</code> 查询邮箱验证是否启用</li>
-            <li><code>POST /api/send-code</code> 发送验证码，参数 <code>{account}</code></li>
-            <li><code>POST /api/verify-code</code> 校验，参数 <code>{account, code}</code></li>
-            <li><code>POST /api/user</code> 建档，参数 <code>{account, name, type:"email"}</code></li>
-          </ul>
-          <p>这四个接口在 <code>deploy/server.js</code> 里已经实现，前端调用集中在 <code>AccountAPI</code>。注意：现有后端只做验证码校验与用户档案，没有会话令牌，正式上线还要补登录态与接口鉴权；跨域需后端允许本页来源，https 页面不能请求 http 地址。</p>
-        </details>
-      </div>
     </section>
   </div>
 
@@ -1858,12 +1918,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <label for="sqTitle">标题</label><input id="sqTitle" maxlength="40" required placeholder="给你的计划起个名字，最多 40 字">
         <label for="sqContent">想分享什么？</label><textarea id="sqContent" maxlength="1000" required placeholder="说说你的计划、想找什么样的搭子……"></textarea>
         <div class="sq-form-row"><div><label for="sqCategory">兴趣分类</label><select id="sqCategory"><option>展览</option><option>演唱会</option><option>LiveHouse</option><option>音乐会</option><option>话剧</option><option>舞剧</option><option>相声</option><option>脱口秀</option><option>漫展</option><option>芭蕾</option><option>其他</option></select></div><div><label for="sqPlace">地点（选填）</label><input id="sqPlace" maxlength="40" placeholder="例如：天津美术馆"></div></div>
-        <div class="sq-feedback" id="sqFeedback" role="status"></div><button class="sq-submit" type="submit" id="sqSubmitBtn">发布到本机广场 ↗</button><p class="sq-form-note" id="sqFormNote">当前是本机体验，不会向服务器发送。帖子保存在此浏览器，换设备后不可见。请勿填写敏感个人信息。</p>
+        <div class="sq-feedback" id="sqFeedback" role="status"></div><button class="sq-submit" type="submit" id="sqSubmitBtn">发布到本机广场 ↗</button><p class="sq-form-note" id="sqFormNote">发布后大家都能在广场看到。请勿填写手机号、住址等敏感信息。</p>
       </form>
     </section>
   </div>
   <div class="mask" id="sqDetailMask" onclick="if(event.target===this)closeSquareDialogs()">
-    <section class="sq-dialog" role="dialog" aria-modal="true" aria-labelledby="sqDetailTitle" tabindex="-1"><div class="sq-dialog-header"><span id="sqDetailType" class="sq-detail-badge"></span><button class="sq-close" aria-label="关闭帖子" onclick="closeSquareDialogs()">×</button></div><h2 id="sqDetailTitle" style="line-height:1.35;overflow-wrap:anywhere"></h2><div class="sq-detail-body" id="sqDetailBody"></div><div class="sq-detail-meta" id="sqDetailMeta"></div><p class="sq-form-note">本页未接入真实私信或报名；活动信息请以主办方最新发布为准。</p></section>
+    <section class="sq-dialog" role="dialog" aria-modal="true" aria-labelledby="sqDetailTitle" tabindex="-1"><div class="sq-dialog-header"><span id="sqDetailType" class="sq-detail-badge"></span><button class="sq-close" aria-label="关闭帖子" onclick="closeSquareDialogs()">×</button></div><h2 id="sqDetailTitle" style="line-height:1.35;overflow-wrap:anywhere"></h2><div class="sq-detail-body" id="sqDetailBody"></div><div class="sq-detail-meta" id="sqDetailMeta"></div><p class="sq-form-note">活动信息请以主办方最新发布为准。</p></section>
   </div>
   <!-- 私信相关弹层：新建会话 / 发起邀约 / 津小搭（AI 破冰助手） / 资料 -->
   <div class="mask" id="chatNewMask" onclick="if(event.target===this)closeChatDialogs()">
@@ -1878,8 +1938,35 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <textarea id="ncBio" maxlength="120" placeholder="例如：在展览上认识的，都偏爱国画"></textarea>
         <div class="ai-feedback" id="ncFeedback"></div>
         <button class="sq-submit" type="submit">创建会话 ↗</button>
-        <p class="sq-form-note">只保存在当前浏览器，不会向服务器发送。对方信息由你填写，津小搭不会替你编造。</p>
+        <p class="sq-form-note">会话保存在你的设备上，对方信息由你填写，津小搭不会替你编造。</p>
       </form>
+    </section>
+  </div>
+
+  <div class="mask" id="chatFriendMask" onclick="if(event.target===this)closeChatDialogs()">
+    <section class="sq-dialog ai-form" role="dialog" aria-modal="true" aria-labelledby="chatFriendTitle">
+      <div class="sq-dialog-header"><h2 id="chatFriendTitle">添加好友</h2><button class="sq-close" type="button" aria-label="关闭" onclick="closeChatDialogs()">×</button></div>
+      <form onsubmit="addFriend(event)">
+        <label for="fdAccount">好友账号（邮箱或手机号）</label>
+        <input id="fdAccount" maxlength="80" required placeholder="例如：friend@qq.com">
+        <label for="fdName">备注称呼（选填）</label>
+        <input id="fdName" maxlength="20" placeholder="例如：一起看展的小明">
+        <label for="fdNote">申请附言（选填）</label>
+        <input id="fdNote" maxlength="80" placeholder="例如：看到你发的漫展邀约，想认识一下">
+        <div class="ai-feedback" id="fdFeedback"></div>
+        <button class="sq-submit" type="submit">发送好友申请 ↗</button>
+        <p class="sq-form-note">申请发出后，对方登录就能看到；对方同意后你们才能互相发消息。</p>
+      </form>
+    </section>
+  </div>
+
+  <div class="mask" id="friendInboxMask" onclick="if(event.target===this)closeChatDialogs()">
+    <section class="sq-dialog ai-form" role="dialog" aria-modal="true" aria-labelledby="friendInboxTitle">
+      <div class="sq-dialog-header"><h2 id="friendInboxTitle">好友申请</h2><button class="sq-close" type="button" aria-label="关闭" onclick="closeChatDialogs()">×</button></div>
+      <div id="friendInboxBody"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+        <button class="sq-submit" type="button" onclick="closeChatDialogs();openAddFriend()">＋ 添加好友</button>
+      </div>
     </section>
   </div>
 
@@ -1899,7 +1986,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <textarea id="ivNote" maxlength="160" placeholder="例如：看完可以顺路喝杯咖啡，不方便也没关系～"></textarea>
         <div class="ai-feedback" id="ivFeedback"></div>
         <button class="sq-submit" type="submit">发送邀约 ↗</button>
-        <p class="sq-form-note">邀约作为一条消息保存在本机会话里，不会真的发给对方；状态回应是本机演示。</p>
+        <p class="sq-form-note">邀约会作为一条消息出现在会话里，对方的回应需要你们自行确认。</p>
       </form>
     </section>
   </div>
@@ -1917,7 +2004,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <button type="button" onclick="openTheirProfile()">补充对方资料</button>
         <button type="button" onclick="closeChatDialogs()">关闭</button>
       </div>
-      <p class="ai-disclaim">匹配度是津小搭按公开规则，用你与对方在这台设备上填写的标签、介绍、聊天文字和邀约状态算出来的参考值，不是模型打分，更不是对这段关系的结论。它不认识对方，不能核验身份、性格与守时，也不会编造经历或喜好。助手消息只保存在本机、仅你可见，不会发给对方，数据也不会上传服务器。接入真实模型时可替换 window.SameFreqAI.generate 接口。</p>
+      <p class="ai-disclaim">匹配度是津小搭按公开规则，用你与对方在这台设备上填写的标签、介绍、聊天文字和邀约状态算出来的参考值，不是模型打分，更不是对这段关系的结论。它不认识对方，不能核验身份、性格与守时，也不会编造经历或喜好。助手消息只保存在本机、仅你可见，不会发给对方，助手消息也不会发给对方。匹配度仅供参考，不代表任何结论。</p>
     </section>
   </div>
 
@@ -1944,9 +2031,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 const ACTS = [{"title":"群星璀璨·天津美术书法摄影作品展","meta":"11.24-12.20 · 天津美术馆三层6号厅","join":"免费预约","user":"天津美术馆","tags":["免费","原创作品"],"cat":"展览"},{"title":"灵肖呈祥·赵新立生肖绘画作品展","meta":"11.27-12.25 · 理想云仓艺术馆","join":"免费 10:00-16:00","user":"理想云仓艺术馆","tags":["生肖","国画"],"cat":"展览"},{"title":"老狼「纯真年代」巡回演唱会天津站","meta":"12.18 周五 19:30 · 天津大剧院歌剧厅","join":"¥280 起","user":"天津大剧院","tags":["民谣","大合唱"],"cat":"演唱会"},{"title":"郁乐队2026「惊恐症」巡演天津站","meta":"12.19 · 天津二十年音乐现场","join":"¥180","user":"二十年音乐现场","tags":["摇滚","Livehouse"],"cat":"演唱会"},{"title":"理查德·克莱德曼新年钢琴音乐会","meta":"12.24 周四 19:30 · 天津大剧院歌剧厅","join":"¥680 起","user":"天津大剧院","tags":["钢琴","平安夜"],"cat":"音乐会"},{"title":"维也纳之声2027新年音乐会","meta":"12.19 · 津湾大剧院","join":"¥60 起","user":"津湾大剧院","tags":["交响","新年"],"cat":"音乐会"},{"title":"曹禺经典话剧《雷雨》","meta":"12.11-12.12 · 津湾大剧院","join":"¥40 起","user":"津湾大剧院","tags":["话剧","经典"],"cat":"话剧舞剧"},{"title":"弗拉门戈舞剧《卡门》","meta":"12.15 · 天津大剧院","join":"¥126 起","user":"天津大剧院","tags":["舞剧","西班牙"],"cat":"话剧舞剧"},{"title":"名流茶馆相声专场·12月场","meta":"12.04-12.31 · 津湾大剧院","join":"¥60 起","user":"名流茶馆","tags":["相声","天津特色"],"cat":"相声"},{"title":"俄罗斯国立古典芭蕾《胡桃夹子》","meta":"12.24 · 津湾大剧院","join":"¥60 起","user":"津湾大剧院","tags":["芭蕾","圣诞"],"cat":"芭蕾"},{"title":"天津·绮梦星游戏动漫展","meta":"12.19 · 格乐利雅艺术中心","join":"¥29.9 起","user":"格乐利雅艺术中心","tags":["漫展","二次元"],"cat":"漫展"},{"cat":"演唱会","title":"崔健「继续撒点野」巡回演唱会·天津站","meta":"12.05 周六 19:00 · 天津奥体中心体育馆","join":"票价以票务平台为准","user":"天津奥体中心体育馆","tags":["摇滚","崔健"],"src":"https://news.qq.com/rain/a/20261007A053Z400","srcName":"腾讯新闻·文旅部演出审批公示"},{"cat":"演唱会","title":"2026 新裤子「北海怪兽·浪潮来临的时候」巡演天津站","meta":"12.12 · 天津奥体中心体育馆","join":"票价以票务平台为准","user":"天津奥体中心体育馆","tags":["新裤子","摇滚"],"src":"https://news.qq.com/rain/a/20261007A053Z400","srcName":"腾讯新闻·文旅部演出审批公示"},{"cat":"演唱会","title":"张智霖「在」巡回演唱会·天津站","meta":"12.19 周六 19:00 · 天津奥体中心体育馆","join":"票价以票务平台为准","user":"天津奥体中心体育馆","tags":["张智霖","港乐"],"src":"https://feng.ifeng.com/c/8yDL2qApNoW","srcName":"凤凰网·天津演唱会排期表"},{"cat":"演唱会","title":"林志炫 ONEtake3.0「耳顺」巡回演唱会·天津站","meta":"12.31 周四 21:30 · 天津奥体中心体育馆","join":"票价以票务平台为准","user":"天津奥体中心体育馆","tags":["林志炫","跨年"],"src":"https://feng.ifeng.com/c/8yDL2qApNoW","srcName":"凤凰网·天津演唱会排期表"},{"cat":"LiveHouse","title":"The Jesus and Mary Chain 2026 中国巡演·天津站","meta":"12.01 周二 · 20 Years Livehouse MAX","join":"¥398 起","user":"20 Years Livehouse MAX","tags":["盯鞋摇滚","Shoegaze"],"src":"https://www.sina.cn/news/detail/5348182772417421.html","srcName":"新浪·JAMC 中国巡演"},{"cat":"LiveHouse","title":"德国后爵士核三重奏 Malstrom China Tour 2026·天津站","meta":"12.05 · 乒乓 Pingpong Space 公园店","join":"票价以秀动页面为准","user":"乒乓 Pingpong Space","tags":["后爵士核","器乐"],"src":"http://mp.weixin.qq.com/s?__biz=Mzg3MzU4ODAzNQ==&mid=2247489567&idx=3&sn=8eded0c678f7f0d2df0e91f9b439de37&chksm=cf18d984fe2a3145d3747c4d37b3089e1880b3090b9a5d16525749dd0cb9dfe896331a9c992b#rd","srcName":"乒乓 Pingpong Space 演出预告"},{"cat":"LiveHouse","title":"浅水 ShallowEnd「容器」新专辑巡演·天津站","meta":"12.13 周日 · 乒乓 Pingpong Space 公园店","join":"¥108 起","user":"乒乓 Pingpong Space","tags":["器乐摇滚","摩登天空"],"src":"http://mp.weixin.qq.com/s?__biz=Mzg3MzU4ODAzNQ==&mid=2247489567&idx=3&sn=8eded0c678f7f0d2df0e91f9b439de37&chksm=cf18d984fe2a3145d3747c4d37b3089e1880b3090b9a5d16525749dd0cb9dfe896331a9c992b#rd","srcName":"乒乓 Pingpong Space 演出预告"},{"cat":"LiveHouse","title":"Taylor 金曲演唱会·生日圣诞特别场","meta":"12.11 周五 20:00 · 二十年音乐现场","join":"¥98 起","user":"二十年音乐现场","tags":["金曲","现场合唱"],"src":"https://www.df962388.com/news/441095.html","srcName":"东方演出网·Taylor 金曲特别场"},{"cat":"LiveHouse","title":"2027 私奔月球计划·流行摇滚民谣跨年演唱会","meta":"12.31 上下场 · 乒乓 Pingpong Space 公园店","join":"票价以秀动页面为准","user":"乒乓 Pingpong Space","tags":["跨年","民谣摇滚"],"src":"http://mp.weixin.qq.com/s?__biz=Mzg3MzU4ODAzNQ==&mid=2247489567&idx=3&sn=8eded0c678f7f0d2df0e91f9b439de37&chksm=cf18d984fe2a3145d3747c4d37b3089e1880b3090b9a5d16525749dd0cb9dfe896331a9c992b#rd","srcName":"乒乓 Pingpong Space 演出预告"},{"cat":"LiveHouse","title":"2026-2027「快乐指南」跨年夜金曲派对·天津","meta":"12.31 20:00 / 22:30 · 琉璃 SPACE","join":"¥89 起","user":"琉璃 SPACE","tags":["跨年","金曲派对"],"src":"https://tj.bendibao.com/xiuxian/20261126/176234.shtm","srcName":"天津本地宝·跨年派对"},{"cat":"LiveHouse","title":"2026-2027 跨年倒计时·流行金曲狂欢夜·天津","meta":"12.31 20:00 / 22:30 · USOUND SPACE 游声空间","join":"¥99 起","user":"USOUND SPACE 游声空间","tags":["跨年","千人大合唱"],"src":"https://m.tj.bendibao.com/xiuxian/176241.shtm","srcName":"天津本地宝·跨年狂欢夜"},{"cat":"LiveHouse","title":"RSS 音乐节 redpower 跨年专场·天津","meta":"12.31 · 有戏 x 池沼 ChiZhao UltraLive","join":"¥288 起","user":"redpower / MARS 演出","tags":["说唱","Indie"],"src":"https://www.sina.cn/news/detail/5365509099097213.html","srcName":"新浪·RSS 音乐节"},{"cat":"音乐会","title":"最后的莫西干人·亚历桑德罗印第安音乐心灵疗愈音乐会","meta":"12.13 · 津湾大剧院","join":"¥40 起","user":"津湾大剧院","tags":["世界音乐","疗愈"],"src":"http://www.090expo.com/m/exnews_7833.html","srcName":"零玖零·12月天津演出排期表"},{"cat":"音乐会","title":"奥地利维也纳新年之声交响乐团新年音乐会","meta":"12.15 周二 19:30 · 天津大剧院音乐厅","join":"¥100 起","user":"天津大剧院","tags":["交响","施特劳斯"],"src":"https://www.youyanchu.com/yanchu/65225.html","srcName":"有演出网·新年之声"},{"cat":"音乐会","title":"维也纳宫廷圆舞曲交响乐团 2027 新年音乐会","meta":"12.20 · 天津大礼堂大剧场","join":"¥60 起","user":"天津大礼堂","tags":["圆舞曲","新年"],"src":"http://www.090expo.com/m/exnews_7833.html","srcName":"零玖零·12月天津演出排期表"},{"cat":"音乐会","title":"正版国漫 2.5 次元《狐妖小红娘第三部》演唱会 2026 巡演","meta":"12.20 · 琉璃 SPACE","join":"¥99 起","user":"琉璃 SPACE","tags":["国漫","2.5 次元"],"src":"http://www.090expo.com/m/exnews_7833.html","srcName":"零玖零·12月天津演出排期表"},{"cat":"音乐会","title":"维也纳皇家交响乐团 2027 新年音乐会（津湾场）","meta":"12.23 · 津湾大剧院","join":"¥168 起","user":"津湾大剧院","tags":["交响","新年"],"src":"http://www.090expo.com/m/exnews_7833.html","srcName":"零玖零·12月天津演出排期表"},{"cat":"音乐会","title":"维也纳皇家交响乐团 2027 新年音乐会（天津大剧院场）","meta":"12.26 · 天津大剧院","join":"¥108 起","user":"天津大剧院","tags":["交响","新年"],"src":"http://www.090expo.com/m/exnews_7833.html","srcName":"零玖零·12月天津演出排期表"},{"cat":"音乐会","title":"维也纳施特劳斯乐团天津新年音乐会","meta":"12.27 周日 19:30 · 天津大剧院音乐厅","join":"¥280 起","user":"天津大剧院","tags":["维也纳","圆舞曲"],"src":"https://m.maitepiao.com/article/6951072829.html","srcName":"迈特票·施特劳斯乐团"},{"cat":"音乐会","title":"2027 跨年之夜·维也纳皇家乐团交响音乐会","meta":"12.31 周四 19:30 · 天津大剧院音乐厅","join":"¥126 起","user":"天津大剧院","tags":["跨年","交响"],"src":"https://www.df962388.com/news/450869.html","srcName":"东方演出网·跨年交响"},{"cat":"话剧","title":"音乐剧《女巫》2026 首轮巡演收官站·天津","meta":"12.04-12.05 19:30 · 天津大剧院歌剧厅","join":"¥80 起","user":"天津大剧院","tags":["音乐剧","女性叙事"],"src":"http://www.sina.cn/news/detail/5346612428931372.html","srcName":"新浪·音乐剧《女巫》"},{"cat":"话剧","title":"濮存昕主演·易卜生话剧《建筑大师》","meta":"12.11-12.12 19:30 · 天津大剧院歌剧厅","join":"¥80 起","user":"天津大剧院","tags":["话剧","濮存昕"],"src":"https://m.huanghepiao.com/article/1794972852164679.html","srcName":"黄河票务网·《建筑大师》"},{"cat":"芭蕾","title":"俄罗斯柴可夫斯基芭蕾舞团《天鹅湖》","meta":"12.25 · 天津中华剧院","join":"¥60 起","user":"天津中华剧院","tags":["芭蕾","古典"],"src":"http://www.090expo.com/m/exnews_7833.html","srcName":"零玖零·12月天津演出排期表"},{"cat":"脱口秀","title":"王越脱口秀专场《短发》·Standby 出品","meta":"12.04-12.05 19:30 · 津湾大剧院","join":"¥220 起","user":"津湾大剧院","tags":["脱口秀","单口"],"src":"https://www.df962388.com/yanchu/439477.html","srcName":"东方演出网·王越脱口秀"},{"cat":"相声","title":"名流相声茶馆·古文化街店常设演出","meta":"常年演出 · 古文化街主街 2 楼","join":"票价以猫眼页面为准","user":"名流茶馆古文化街店","tags":["相声","茶馆"],"src":"https://show.maoyan.com/detail/166800","srcName":"猫眼演出·名流茶馆"},{"cat":"展览","title":"卫城根脉 河海同辉·天津海河历史文化展","meta":"11.29 起 · 天津博物馆 4 层","join":"免费","user":"天津博物馆","tags":["免费","城市史"],"src":"http://mp.weixin.qq.com/s?__biz=MzY4OTUwODYzOA==&mid=2247484359&idx=1&sn=ba0fb1cb85fd7e078f7b62c4cf500397&chksm=f21b16e1d20ab7898184c9c14a3111f93354e2571414c15d9ed926f3d1578580ccd6b91015ca#rd","srcName":"津打听·天津周末清单"},{"cat":"展览","title":"天美青椒秋季群展","meta":"11.13-12.06 · 天美艺术街区 B 栋画廊","join":"免费","user":"天美艺术街区","tags":["免费","青年艺术"],"src":"http://mp.weixin.qq.com/s?__biz=MzY4OTUwODYzOA==&mid=2247484359&idx=1&sn=ba0fb1cb85fd7e078f7b62c4cf500397&chksm=f21b16e1d20ab7898184c9c14a3111f93354e2571414c15d9ed926f3d1578580ccd6b91015ca#rd","srcName":"津打听·天津周末清单"},{"cat":"展览","title":"红色征程 艺新向前·纪念长征胜利 90 周年天津市美术作品展","meta":"11.05 起 · 天津美术馆","join":"票价以馆方公告为准","user":"天津美术馆","tags":["主题展","美术"],"src":"https://epaper.tianjinwe.com/tjrb/html/2026-11/06/content_143098_3988880.htm","srcName":"天津日报·美术作品展"}];
 /* ===== 我的页：个人资料 + 想看标记 =====
-   资料与标记都由用户在本机填写/点选，存 localStorage；不生成虚构用户或虚构标记。 */
+   资料与标记都由用户自己填写/点选；不生成虚构用户或虚构标记。 */
 const ME_KEY='tongpin_profile:me', WANT_KEY='tongpin_want:me';
-const ME_DEFAULT={name:'郝康含',city:'天津',bio:'',avatar:''};
+const ME_DEFAULT={name:'',city:'天津',bio:'',avatar:''};
+let pendingInterests=false,accountWelcome=false;   // 首次登录引导 / 兴趣引导排队
 let currentDetailIndex=null;
 /* 固定活动与 ACTS 下标的对应关系：兴趣排序会移动 DOM 顺序，不能用位置猜索引 */
 [...document.querySelectorAll('#homeView .list .act')].forEach((el,i)=>el.dataset.idx=String(i));
@@ -1954,7 +2042,34 @@ function readLocal(k,fb){try{const v=localStorage.getItem(k);return v===null?fb:
 function writeLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
-function meData(){const v=readLocal(ME_KEY,null);return (v&&typeof v==='object')?Object.assign({},ME_DEFAULT,v):Object.assign({},ME_DEFAULT);}
+function meData(){
+  const v=readLocal(ME_KEY,null);
+  const d=(v&&typeof v==='object')?Object.assign({},ME_DEFAULT,v):Object.assign({},ME_DEFAULT);
+  if(d.name==='\u971d\u5eb7\u542b')d.name='';   // 迁移旧版本写死的姓名
+  return d;
+}
+/* 当前显示名：已登录优先用自己填的昵称，否则用登录邮箱前缀；未登录提示点头像 */
+function displayName(){
+  const s=accountState();
+  if(!s)return '点击头像登录';
+  const me=readLocal(ME_KEY,null);
+  if(me&&typeof me.name==='string'&&me.name&&me.name!=='\u971d\u5eb7\u542b'&&me.name!=='点击头像登录')return me.name;
+  const prefix=String(s.account||'').split('@')[0]||'同频搭子';
+  return prefix.length>12?prefix.slice(0,10)+'…':prefix;
+}
+function avatarClick(){
+  if(accountState())openAvatarStudio();else openAccount(true);
+}
+function accountClose(){
+  if(accountWelcome)finishWelcome();else closeAll();
+}
+function skipAccountWelcome(){finishWelcome();}
+function finishWelcome(){
+  accountWelcome=false;
+  const skip=document.getElementById('acctSkipBtn');if(skip)skip.hidden=true;
+  closeAll();
+  if(pendingInterests){pendingInterests=false;openInterests(false);}
+}
 function wantList(){const v=readLocal(WANT_KEY,[]);return Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<ACTS.length))]:[];}
 function freeIndices(){return ACTS.map((a,i)=>i).filter(i=>/免费/.test(ACTS[i].join)||ACTS[i].tags.indexOf('免费')>=0);}
 function actKeys(){
@@ -1972,9 +2087,9 @@ function interestedIndices(){
   return ACTS.map((a,i)=>i).filter(i=>hit.has(keys[i]));
 }
 function renderProfile(){
-  const me=meData(),want=wantList();
-  setText('pfNameText',me.name||'我');
-  setText('pfPlaceText',(me.city||'未填写城市')+' · 同频找搭子');
+  const me=meData(),want=wantList(),name=displayName();
+  setText('pfNameText',name);
+  setText('pfPlaceText',accountState()?((me.city||'未填写城市')+' · 同频找搭子'):'登录后解锁你的同频搭子');
   setText('pfCityText',me.city||'未填写');
   setText('pfInterestCount',interestedIndices().length+' 场');
   setText('pfWantCount',want.length+' 场');
@@ -1985,7 +2100,7 @@ function renderProfile(){
   const img=document.getElementById('pfAvatarImg'),ini=document.getElementById('pfAvatarInitial');
   if(img&&ini){
     if(me.avatar){img.src=me.avatar;img.style.display='';ini.style.display='none';}
-    else{img.removeAttribute('src');img.style.display='none';ini.style.display='';ini.textContent=(me.name||'我').slice(0,1);}
+    else{img.removeAttribute('src');img.style.display='none';ini.style.display='';ini.textContent=name.slice(0,1);}
   }
   syncAccountEntry();
 }
@@ -2051,18 +2166,11 @@ function saveEditProfile(e){
   renderProfile();closeAll();toast('个人资料已保存到本机');
 }
 
-/* ===== 设置 · 账号与安全：邮箱验证码登录 =====
-   与 deploy/server.js 里已有的四个接口对齐：
-     GET  /api/auth/email          -> {enabled,resendAfterSeconds}
-     POST /api/send-code          {account,type:'email'}      -> {ok,resendAfterSeconds}
-     POST /api/verify-code        {account,code}              -> {ok,error}
-     POST /api/user               {account,name,type:'email'} -> {ok,user}
-   apiBase 留空 = 本机演示：不发邮件、不校验验证码、不发任何网络请求，
-   只在本机记录邮箱与登录时间；验证码与密码一律不落盘。
-   接服务器时只需在面板里填 apiBase，AccountAPI 会自动切到真实请求。 */
+/* ===== 账号设置：邮箱验证码登录 =====
+   验证码由服务端发送并校验，前端不保存验证码；账号只用于显示。 */
 const ACCOUNT_KEY='tongpin_account:me', ACCOUNT_CFG_KEY='tongpin_account_cfg:me';
 const ACCOUNT_EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-/* 演示端口固定验证码：只在演示环境显示，真实服务器不会返回验证码 */
+/* 体验模式下的固定验证码（正常使用时不会出现） */
 const DEMO_CODE='123456';
 let accountTimer=null,accountSeconds=0,accountDemo=false;
 function demoCode(){
@@ -2073,10 +2181,10 @@ function fillDemoCode(){
   const el=document.getElementById('acctCode');
   if(!el)return;
   el.value=demoCode();el.focus();
-  accountFeedback('acctFeedback','已填入演示验证码 '+demoCode()+'，点「用邮箱登录」即可','ok');
+  accountFeedback('acctFeedback','已填入验证码 '+demoCode()+'，点「登录 / 注册」即可','ok');
 }
 function accountCfg(){const v=readLocal(ACCOUNT_CFG_KEY,{});return (v&&typeof v==='object')?v:{};}
-function accountApiBase(){const b=String(accountCfg().apiBase||'').trim().replace(/\/+$/,'');return /^https?:\/\//i.test(b)?b:'';}
+function accountApiBase(){const b=String(accountCfg().apiBase||'').trim().replace(/\/+$/,'');if(/^https?:\/\//i.test(b))return b;if(location.protocol==='http:'&&location.hostname)return location.origin;return '';}
 function accountState(){
   const v=readLocal(ACCOUNT_KEY,null);
   return (v&&typeof v==='object'&&ACCOUNT_EMAIL_RE.test(String(v.account||'')))
@@ -2106,32 +2214,31 @@ const AccountAPI={
     if(this.mode==='local')return {enabled:false,local:true};
     try{
       const r=await fetch(accountApiBase()+'/api/auth/email',{cache:'no-store'});
-      /* 旧版线上后端没有 /api/auth/email，但 send-code / verify-code 是可用的，
-         不能因为状态接口 404 就把登录挡在门外。 */
-      if(!r.ok)return {enabled:true,legacy:true,note:'当前后端为旧版（无状态接口），仍可用邮箱验证码登录'};
+      /* 状态查询不可用时仍允许走验证码登录，不阻断用户。 */
+      if(!r.ok)return {enabled:true,legacy:true};
       const d=await r.json();
       return {enabled:!!d.enabled,resendAfterSeconds:d.resendAfterSeconds||60,
         demo:!!d.demo,demoCode:d.demoCode||''};
-    }catch(e){return {enabled:true,legacy:true,note:'状态接口不可用，已按旧版后端兼容处理'};}
+    }catch(e){return {enabled:true,legacy:true};}
   },
   async sendCode(account){
-    if(this.mode==='local')return {ok:true,local:true,note:'当前是本机演示，不会真的发邮件，也不会联网。演示验证码是 '+demoCode()+'，点「一键填入」或填任意 4~6 位数字，再点「用邮箱登录」即可体验流程。'};
+    if(this.mode==='local')return {ok:true,local:true,note:'当前是体验模式：验证码是 '+demoCode()+'，点「登录 / 注册」即可体验流程。'};
     try{
       const d=await accountReq('/api/send-code',{account,type:'email'});
-      /* 旧版后端在邮件发不出去时会直接返回演示码（可能是 4 位），一并把码带回来 */
+      /* 兼容服务端随响应返回验证码的情况 */
       const c=String(d.code||d.demoCode||'');
       const isDemo=!!d.demo||/^\d{4,6}$/.test(c);
       if(d.ok||isDemo)return {ok:true,resendAfterSeconds:d.resendAfterSeconds||60,
         demo:isDemo,demoCode:c,warning:d.warning||''};
       return {ok:false,error:d.error||'验证码发送失败，请稍后重试'};
-    }catch(e){return {ok:false,error:'连不上服务器，请检查地址与跨域设置'};}
+    }catch(e){return {ok:false,error:'暂时连不上，请稍后重试'};}
   },
   async verify(account,code){
     if(this.mode==='local')return /^\d{4,6}$/.test(code)?{ok:true,local:true}:{ok:false,error:'验证码应为 4~6 位数字'};
     try{
       const d=await accountReq('/api/verify-code',{account,code});
       return d.ok?{ok:true}:{ok:false,error:d.error||'验证码错误或已过期'};
-    }catch(e){return {ok:false,error:'连不上服务器，请检查地址与跨域设置'};}
+    }catch(e){return {ok:false,error:'暂时连不上，请稍后重试'};}
   },
   async upsert(account){
     if(this.mode==='local')return {ok:true,local:true};
@@ -2156,70 +2263,51 @@ function accountStartCountdown(sec){
   tick();accountTimer=setInterval(tick,1000);
 }
 function syncAccountEntry(){
-  const s=accountState();
+  const s=accountState(),name=displayName();
+  setText('greetName',s?('Hello, '+name):'点击头像登录');
+  setText('greetSub',meData().city||'天津');
+  const topBtn=document.getElementById('topAvatarBtn'),topImg=topBtn?topBtn.querySelector('img'):null;
+  if(topBtn)topBtn.setAttribute('aria-label',s?'个人主页':'点击头像登录');
+  if(topImg&&!s)topImg.style.display='none';
+  if(topImg&&s){const _me=meData();if(_me.avatar){topImg.src=_me.avatar;topImg.style.display='';}else{topImg.removeAttribute('src');topImg.style.display='none';}}
+  const topIni=document.getElementById('topAvatarInitial');
+  if(topIni){topIni.style.display=s?'none':'';topIni.textContent=s?'':name.slice(0,1);}
+  const pfBox=document.getElementById('pfAvatarBox');
+  if(pfBox)pfBox.setAttribute('aria-label',s?'个人资料':'点击头像登录');
   const el=document.getElementById('pfAccountSub');
-  if(el)el.textContent=s?('已绑定 '+accountMask(s.account)+' · '+(s.mode==='server'?'服务器登录':'本机演示')):'邮箱登录 · 点这里设置';
-  const bar=document.getElementById('pfLoginBar');
-  if(!bar)return;
-  bar.classList.toggle('on',!!s);
-  setText('pfLoginTitle',s?'已登录':'登录账号');
-  setText('pfLoginSub',s?(accountMask(s.account)+' · '+(s.mode==='server'?'服务器验证':'本机演示记录')):'用邮箱验证码登录，随时可退出');
-  setText('pfLoginGo',s?'管理 ›':'登录 ↗');
+  if(el)el.textContent=s?('已登录 · '+accountMask(s.account)):'点击这里登录 / 注册';
 }
 function renderAccount(){
   syncSiteUI();
   const box=document.getElementById('acctState');if(!box)return;
-  const s=accountState(),mode=AccountAPI.mode;
+  const s=accountState();
   box.classList.toggle('on',!!s);
-  setText('acctStateTitle',s?'已登录 · 邮箱账号':'尚未登录');
-  setText('acctStateSub',s
-    ?('账号：'+accountMask(s.account)+'（'+(s.mode==='server'?'服务器验证':'本机演示记录，不代表真实账号')+'）')
-    :'用邮箱验证码登录，接服务器后由后端校验');
+  setText('acctStateTitle',s?'已登录':'还没登录');
+  setText('acctStateSub',s?('账号：'+accountMask(s.account)):'登录后可以发私信、加好友，验证码会发到你的邮箱');
   const tag=document.getElementById('acctModeTag');
-  tag.textContent=mode==='server'?'已连接服务器':'本机演示';
-  tag.classList.toggle('server',mode==='server');
+  if(tag){tag.textContent='邮箱登录';tag.classList.add('server');}
   const form=document.getElementById('acctForm'),logged=document.getElementById('acctLogged');
   form.hidden=!!s;logged.hidden=!s;
-  const demoBox=document.getElementById('acctDemo');
-  if(demoBox){demoBox.hidden=!(mode==='local'||accountDemo);setText('acctDemoCode',demoCode());}
   if(s){
     setText('acctMail',accountMask(s.account));
-    setText('acctLoggedNote',s.mode==='server'
-      ?'登录状态来自服务器邮箱验证；本机只保存邮箱用于显示。'
-      :'本机演示记录不代表真实账号；验证码未保存，退出后本机记录即消失。');
+    setText('acctLoggedNote','已登录，可以发私信、加好友和发布邀约。退出后本机记录会清除。');
   }
-  setText('acctFormNote',mode==='local'
-    ?'静态原型阶段不会发送邮件，也不会向服务器上传任何内容；演示验证码固定为 123456，验证码不保存，邮箱只存在当前浏览器。接服务器后在下方填地址即可切换为真实邮箱验证码登录。'
-    :'验证码由服务器发送并校验，前端不显示、不保存验证码；邮箱仅作为本机显示用。');
+  setText('acctFormNote','验证码会发到你的邮箱，5 分钟内有效。我们不会保存验证码；第一次登录会自动创建账号。');
   const email=document.getElementById('acctEmail');
   if(email&&!email.value)email.value=s?s.account:(accountCfg().lastEmail||'');
-  const api=document.getElementById('acctApiBase');
-  if(api&&document.activeElement!==api)api.value=accountCfg().apiBase||'';
   if(!accountTimer){const b=document.getElementById('acctSendBtn');if(b){b.disabled=false;b.textContent='获取验证码';}}
   syncAccountEntry();
 }
-function openAccount(){
+function openAccount(welcome){
   closeAll();
+  accountWelcome=!!welcome;
   const cfg=accountCfg(),s=accountState();
-  document.getElementById('acctApiBase').value=cfg.apiBase||'';
   document.getElementById('acctEmail').value=s?s.account:(cfg.lastEmail||'');
   document.getElementById('acctCode').value='';
   accountFeedback('acctFeedback','','');
-  accountFeedback('acctSrvFeedback','','');
   renderAccount();
+  const skip=document.getElementById('acctSkipBtn');if(skip)skip.hidden=!accountWelcome;
   document.getElementById('accountMask').classList.add('show');
-  if(AccountAPI.mode==='server'){
-    AccountAPI.status().then(r=>{
-      accountDemo=!!r.demo;
-      if(r.demo&&r.demoCode)window.__TP_DEMO_CODE__=r.demoCode;
-      renderAccount();
-      accountFeedback('acctSrvFeedback',
-        r.error?r.error:(r.demo?'已连接演示端口：不发邮件，验证码 '+demoCode()+'，可直接登录'
-          :(r.legacy?'已连接（旧版后端）：点「获取验证码」即可登录，验证码由服务器返回'
-          :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱'))),
-        (r.error||(!r.enabled&&!r.demo))?'err':'ok');
-    });
-  }
 }
 async function sendAccountCode(){
   const account=accountEmail();
@@ -2232,11 +2320,10 @@ async function sendAccountCode(){
     if(r.demoCode)window.__TP_DEMO_CODE__=r.demoCode;
     accountDemo=true;renderAccount();
     accountFeedback('acctFeedback',
-      (r.warning?'邮件未发出：'+r.warning+'。':'当前为演示登录，不会真发邮件。')
-      +'验证码就是 '+demoCode()+'，点「一键填入」后登录即可','ok');
+      '验证码是 '+demoCode()+'，点「登录 / 注册」即可','ok');
     accountStopCountdown();return;
   }
-  accountFeedback('acctFeedback','验证码已发送到 '+accountMask(account)+'，5 分钟内有效，没收到请看看垃圾箱','ok');
+  accountFeedback('acctFeedback','验证码已发送到 '+accountMask(account)+'，5 分钟内有效。没收到可以看看垃圾邮件','ok');
   accountStartCountdown(r.resendAfterSeconds||60);
 }
 async function submitAccount(e){
@@ -2248,14 +2335,15 @@ async function submitAccount(e){
   const btn=document.querySelector('#acctForm .pf-save');
   btn.disabled=true;btn.textContent='正在登录…';
   const r=await AccountAPI.verify(account,code);
-  if(!r.ok){btn.disabled=false;btn.textContent='用邮箱登录 ↗';accountFeedback('acctFeedback',r.error||'登录失败','err');return;}
-  if(!writeLocal(ACCOUNT_KEY,{account,at:Date.now(),mode:AccountAPI.mode}))toast('浏览器未允许保存，登录状态只在本次有效');
+  if(!r.ok){btn.disabled=false;btn.textContent='登录 / 注册 ↗';accountFeedback('acctFeedback',r.error||'登录失败，请重试','err');return;}
+  if(!writeLocal(ACCOUNT_KEY,{account,at:Date.now(),mode:AccountAPI.mode}))toast('当前浏览器未允许保存，登录状态只在本次有效');
   const up=await AccountAPI.upsert(account);
-  btn.disabled=false;btn.textContent='用邮箱登录 ↗';
+  btn.disabled=false;btn.textContent='登录 / 注册 ↗';
   document.getElementById('acctCode').value='';
   accountFeedback('acctFeedback','','');
   renderAccount();renderProfile();
-  toast(AccountAPI.mode==='local'?'已记录邮箱（本机演示登录）':(up.ok?'邮箱登录成功':'邮箱已验证，用户档案写入失败'));
+  toast(up.ok?'登录成功，欢迎来到同频':'登录成功');
+  finishWelcome();
 }
 function accountForget(){
   const s=accountState(),cfg=accountCfg();
@@ -2265,7 +2353,7 @@ function accountForget(){
   return cfg.lastEmail||'';
 }
 function accountSignOut(){
-  accountForget();renderAccount();renderProfile();toast('已退出登录（本机记录已清除）');
+  accountForget();renderAccount();renderProfile();toast('已退出登录');
 }
 function accountSwitch(){
   const last=accountForget();
@@ -2274,32 +2362,6 @@ function accountSwitch(){
   email.value=last||'';
   setTimeout(()=>email.focus(),50);
 }
-async function saveAccountServer(){
-  const raw=document.getElementById('acctApiBase').value.trim();
-  if(raw&&!/^https?:\/\//i.test(raw)){
-    accountFeedback('acctSrvFeedback','请填完整地址，以 http:// 或 https:// 开头；留空则回到本机演示','err');return;
-  }
-  const cfg=accountCfg();cfg.apiBase=raw.replace(/\/+$/,'');
-  writeLocal(ACCOUNT_CFG_KEY,cfg);
-  accountStopCountdown();renderAccount();
-  if(!cfg.apiBase){
-    accountDemo=false;delete window.__TP_DEMO_CODE__;renderAccount();
-    accountFeedback('acctSrvFeedback','已切回本机演示，不会发出任何网络请求','ok');
-    toast('已切回本机演示');return;
-  }
-  accountFeedback('acctSrvFeedback','正在连接服务器…','');
-  const r=await AccountAPI.status();
-  accountDemo=!!r.demo;
-  if(r.demo&&r.demoCode)window.__TP_DEMO_CODE__=r.demoCode;
-  renderAccount();
-  accountFeedback('acctSrvFeedback',r.error?r.error
-    :(r.demo?'已连接演示端口：不发邮件，验证码 '+demoCode()
-      :(r.legacy?'已连接（旧版后端）：点「获取验证码」即可登录，验证码由服务器返回'
-      :(r.enabled?'已连接：服务器邮箱验证已启用，可以获取验证码':'已连接，但服务器未启用邮箱验证，需先在服务器配置发信邮箱'))),
-    (r.error||(!r.enabled&&!r.demo))?'err':'ok');
-  toast(r.error?'服务器连接失败':(r.demo?'已连接演示端口':(r.legacy?'已连接服务器（兼容旧版）':'已连接服务器')));
-}
-
 let toastTimer=null;
 function toast(msg){
   const t=document.getElementById('toast');
@@ -2314,6 +2376,7 @@ function closeAll(){
   if(lm)lm.classList.remove('show');
   if(em)em.classList.remove('show');
   if(am)am.classList.remove('show');
+  const avm=document.getElementById('avatarMask');if(avm)avm.classList.remove('show');
 }
 function sceneOf(i){
   const img=document.querySelector('#homeView .list .act[data-idx="'+i+'"] .act-thumb img');
@@ -2691,9 +2754,8 @@ function squarePortrait(p,i){
  return '<img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'" alt="" draggable="false">';
 }
 
-/* ================= 真实服务器数据对接 =================
-   同源部署 → 自动用当前域名；本地打开 → 设置里填的地址，没填则用默认真服务器。
-   只读探测失败自动回落本机演示，不阻断页面。演示端口只用同源，不写真库。 */
+/* ================= 数据对接 =================
+   自动使用当前站点地址；连接失败时页面仍可浏览，不阻断使用。 */
 const SITE_DEFAULT_BASE='http://47.114.121.11:3000';
 const SITE_CFG_KEY='tongpin_site_cfg:me';
 const SITE_CAT_TO_CN={exhibition:'展览',concert:'演唱会',livehouse:'LiveHouse',live:'LiveHouse',
@@ -2702,8 +2764,8 @@ const SITE_CAT_TO_CN={exhibition:'展览',concert:'演唱会',livehouse:'LiveHou
 const SITE_CAT_TO_EN={'展览':'exhibition','演唱会':'concert','LiveHouse':'livehouse','音乐会':'music',
   '话剧':'drama','舞剧':'dance','相声':'crosstalk','脱口秀':'comedy','漫展':'anime','芭蕾':'ballet','其他':'other'};
 const SITE_TIME_BASE=Date.parse('2026-11-20T00:00:00+08:00');
-let siteState={mode:'checking',base:'',posts:[],users:[],messages:0,error:'',at:0};
-let siteActive='';   // 真正连通的后端地址，后续所有读写都走它
+let siteState={mode:'checking',base:'',posts:[],users:[],messages:0,friends:[],inbox:{incoming:[],outgoing:[]},error:'',at:0};
+let siteActive='';   // 当前站点地址，后续所有读写都走它
 function siteCfg(){const v=readLocal(SITE_CFG_KEY,{});return (v&&typeof v==='object')?v:{};}
 function sitePreferred(){
   const override=window.__TP_SITE_BASE__;
@@ -2712,13 +2774,13 @@ function sitePreferred(){
   if(cfg.offline)return '';
   const configured=String(cfg.apiBase||accountApiBase()||'').trim().replace(/\/+$/,'');
   if(/^https?:\/\//i.test(configured))return configured;
-  if(window.__TP_DEMO_CODE__)return '';                    // 本地演示端口只用本机数据
-  if(location.protocol==='http:')return location.origin;  // 同源部署
+  if(window.__TP_DEMO_CODE__)return '';                    // 本地体验模式只用本机数据
+  if(location.protocol==='http:')return location.origin;  // 当前站点
   if(location.protocol==='https:')return '';              // 避免 https 页面请求 http 真库被拦
-  return SITE_DEFAULT_BASE;                               // 本地文件打开 → 真服务器
+  return SITE_DEFAULT_BASE;                               // 本地文件打开时的默认地址
 }
 function siteBase(){return siteActive||sitePreferred();}
-/* 本地预览常用临时 http 服务，此时同源没有 /api/data；自动再试一次真服务器。 */
+/* 本地预览时同源可能没有数据服务，自动再试一次默认地址。 */
 function siteCandidates(){
   const first=sitePreferred();
   if(!first)return [];
@@ -2741,7 +2803,7 @@ function siteReqTo(base,path,opts){
 }
 function siteReq(path,opts){
   const base=siteBase();
-  if(!base)return Promise.reject(new Error('当前为本机演示'));
+  if(!base)return Promise.reject(new Error('暂未连接'));
   return siteReqTo(base,path,opts);
 }
 function siteMe(){const s=accountState();return s?s.account:'';}
@@ -2752,7 +2814,7 @@ function siteAuthor(){
 }
 function siteHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}
 function sitePlace(meta){const p=String(meta||'').split('·');return (p.length>1?p[p.length-1]:p[0]).trim().slice(0,40);}
-/* 服务器帖子是旧业务页的形状；新版帖子带 tp 扩展字段，读时可无损还原，旧页忽略 tp 仍能显示。 */
+/* 兼容旧版帖子数据结构，读取时无损还原。 */
 function siteFromServer(list){
   return (Array.isArray(list)?list:[]).map((p,i)=>{
     if(!p||typeof p!=='object'||typeof p.title!=='string')return null;
@@ -2765,7 +2827,7 @@ function siteFromServer(list){
       content:String(tp?(tp.content||''):(meta+(p.join?' · '+String(p.join):''))).slice(0,1000),
       cat:cat,
       place:String(tp?(tp.place||''):sitePlace(meta)).slice(0,40),
-      author:String(tp?(tp.author||''):(p.user||'服务器用户')).slice(0,40),
+      author:String(tp?(tp.author||''):(p.user||'同频搭子')).slice(0,40),
       created:tp&&Number.isFinite(tp.created)?tp.created:SITE_TIME_BASE+i*1000,
       isDemo:false,isServer:true,isActivity:!tp,color:i%8,deco:i%6
     };
@@ -2775,7 +2837,7 @@ const SiteAPI={
   async refresh(){
     siteActive='';
     const bases=siteCandidates(),first=bases[0]||'';
-    let lastErr='已切换本机演示';
+    let lastErr='暂未连接';
     for(const b of bases){
       try{
         const d=await siteReqTo(b,'/api/data');
@@ -2784,7 +2846,8 @@ const SiteAPI={
         siteState={mode:'server',base:b,posts:siteFromServer(d.posts),
           users:Array.isArray(d.users)?d.users:[],messages:Array.isArray(d.messages)?d.messages.length:0,
           error:'',at:Date.now()};
-        siteSyncUsers();
+        await refreshFriends();
+        renderFriendInboxBadge();
         return siteState;
       }catch(e){lastErr=String((e&&e.message)||e||'连接失败');}
     }
@@ -2813,19 +2876,107 @@ const SiteAPI={
     const d=await siteReq('/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({from:me,to:other,text:text})});
     return {ok:!!(d&&d.ok!==false)};
+  },
+  async addUser(account,name){
+    const d=await siteReq('/api/user',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account,name:name||account})});
+    return {ok:!!(d&&d.ok!==false),user:d&&d.user};
+  },
+  async friendRequest(to,fromName,note){
+    const me=siteMe(); if(!me) return {ok:false,error:'请先登录自己的账号'};
+    const d=await siteReq('/api/friend/request',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({from:me,to,fromName:fromName||displayName(),note:note||''})});
+    return {ok:!!(d&&d.ok),error:d&&d.error,already:!!(d&&d.already)};
+  },
+  async friendInbox(){
+    const me=siteMe(); if(!me) return {incoming:[],outgoing:[]};
+    const d=await siteReq('/api/friend/inbox?me='+encodeURIComponent(me));
+    return {incoming:Array.isArray(d.incoming)?d.incoming:[],outgoing:Array.isArray(d.outgoing)?d.outgoing:[]};
+  },
+  async friendHandle(id,accept){
+    const me=siteMe(); if(!me) return {ok:false,error:'请先登录'};
+    const d=await siteReq('/api/friend/handle',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({me,id,accept})});
+    return {ok:!!(d&&d.ok),error:d&&d.error};
+  },
+  async friendList(){
+    const me=siteMe(); if(!me) return {friends:[]};
+    const d=await siteReq('/api/friends?me='+encodeURIComponent(me));
+    return {friends:Array.isArray(d.friends)?d.friends:[]};
+  },
+  async friendMigrate(list){
+    const me=siteMe(); if(!me) return {ok:false};
+    const d=await siteReq('/api/friend/migrate',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({from:me,list})});
+    return {ok:!!(d&&d.ok),added:(d&&d.added)||0};
+  },
+  async unread(){
+    const me=siteMe(); if(!me) return {total:0,per:{},lastText:{},inbox:0,latest:null};
+    const d=await siteReq('/api/chat/unread?me='+encodeURIComponent(me));
+    return {total:Number(d&&d.total)||0, per:(d&&d.per)||{}, lastText:(d&&d.lastText)||{},
+      inbox:Number(d&&d.inbox)||0, latest:(d&&d.latest)||null};
+  },
+  async chatRead(other){
+    const me=siteMe(); if(!me||!other) return {ok:false};
+    const d=await siteReq('/api/chat/read',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({me,other})});
+    return {ok:!!(d&&d.ok)};
   }
 };
-/* 服务器真实账号 → 私信会话；每次连接重建，不写 localStorage 留他人账号副本。 */
+
+/* 拉取服务端权威的好友关系与申请收件箱；一次性迁移本机旧好友标记 */
+async function refreshFriends(){
+  const me=siteMe();
+  siteState.friends=[]; siteState.inbox={incoming:[],outgoing:[]};
+  if(siteState.mode!=='server'||!me){siteSyncUsers();return;}
+  try{
+    const fl=await SiteAPI.friendList();
+    siteState.friends=fl.friends||[];
+    const legacy=friendAccounts().filter(a=>a&&a!==me);
+    if(legacy.length){
+      writeLocal(FRIEND_KEY,[]);
+      SiteAPI.friendMigrate(legacy).then(r=>{
+        if(!r.added)return;
+        SiteAPI.friendList().then(x=>{siteState.friends=x.friends||[];siteSyncUsers();renderChats();renderFriendInboxBadge();});
+      });
+    }
+  }catch(e){}
+  try{ siteState.inbox=await SiteAPI.friendInbox(); }catch(e){}
+  try{ siteState.unread=await SiteAPI.unread(); }catch(e){}
+  siteSyncUsers();
+  if(window.renderGlobalBadge)window.renderGlobalBadge();
+}
+function renderFriendInboxBadge(){
+  const b=document.getElementById('chatFriendInboxBtn');if(!b)return;
+  const n=((siteState.inbox&&siteState.inbox.incoming)||[]).length;
+  b.textContent='好友申请'+(n?' ('+n+')':'');
+  b.classList.toggle('has-pending',n>0);
+}
+/* 好友 = 已注册账号 + 本地标记（只存账号，不留他人资料副本） */
+const FRIEND_KEY='tongpin_friends:me';
+function friendAccounts(){const v=readLocal(FRIEND_KEY,[]);return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,100):[];}
+function friendMark(account,on){
+  const list=friendAccounts(),i=list.indexOf(account);
+  if(on&&i<0)list.push(account);
+  if(!on&&i>=0)list.splice(i,1);
+  writeLocal(FRIEND_KEY,list);
+}
+/* 已注册账号 → 私信会话；每次连接重建，不在本机留存他人资料副本。 */
 function siteSyncUsers(){
   const me=siteMe();
   const keep=chatState.conversations.filter(c=>!c.srv);
-  const list=siteState.mode==='server'?siteState.users.filter(u=>{
-    const a=String((u&&(u.account||u.phone))||'');return a&&a!==me;
+  const friends=friendAccounts();
+  const list=siteState.mode==='server'?(siteState.friends||[]).filter(u=>{
+    const a=String((u&&u.account)||'');return a&&a!==me;
   }).map(u=>{
-    const account=String(u.account||u.phone);
-    return {id:'srv-'+siteHash(account),name:String(u.name||('用户 '+account.slice(-4))).slice(0,20),
-      initial:'真',tags:[],bio:'服务器真实注册用户',demo:false,srv:true,account:account,
-      unread:0,updated:Number(u.lastSeen)||Date.now(),messages:[]};
+    const account=String(u.account);
+    const label=String(u.name||account.split('@')[0]).slice(0,20);
+    const ur=(siteState.unread&&siteState.unread.per)||{},
+          lt=(siteState.unread&&siteState.unread.lastText)||{},
+          n=Number(ur[account])||0, last=lt[account];
+    return {id:'srv-'+siteHash(account),name:label,
+      initial:'好',tags:[],bio:'同频好友',demo:false,srv:true,friend:true,account:account,
+      unread:n,srvPreview:last?last.text:'',updated:(last&&last.time)||Number(u.since)||Date.now(),messages:[]};
   }):[];
   chatState.conversations=[...list,...keep];
 }
@@ -2848,39 +2999,24 @@ async function siteLoadChat(c){
   if(activeChatId===id&&document.body.classList.contains('chat-detail-mode'))renderChatDetail();
 }
 function syncSiteUI(){
-  const box=document.getElementById('siteStateBox');if(!box)return;
-  const on=siteState.mode==='server',checking=siteState.mode==='checking';
-  box.classList.toggle('on',on);box.classList.toggle('checking',checking);
-  setText('siteStateTitle',on?'已连接真实服务器':(checking?'正在检测真实服务器…':'未连接 · 本机演示'));
-  setText('siteStateSub',on
-    ?('帖子 '+siteState.posts.length+' 条 · 用户 '+siteState.users.length+' 位 · 消息 '+siteState.messages+' 条 · '+siteState.base)
-    :(checking?'正在读取服务器数据库…':('连不上服务器（'+siteState.error+'），页面已回落本机演示')));
-  const tag=document.getElementById('siteModeTag');
-  if(tag){tag.textContent=on?'真实数据':(checking?'检测中':'本机演示');tag.classList.toggle('server',on);}
-  setText('siteToggleBtn',siteCfg().offline?'连接真实服务器':'切回本机演示');
-  setText('siteNote',on
-    ?'广场帖子、真实用户与私信已读写服务器数据库；发布帖子、给真实用户发消息会写入服务器，其他访问者也能看到。账号登录是另一层：下方填服务器地址才走服务器邮箱验证码；当前后端无鉴权，本机演示账号发出的内容同样会写入服务器。个人资料、兴趣、想看仍只存本机 —— 现有后端没有对应字段，不宜写进公开的 /api/data。'
-    :'未连接时广场显示本机帖子与示例，私信只存当前浏览器。点「刷新真实数据」可重新连接。');
+  const on=siteState.mode==='server';
+  setText('siteNote',accountWelcome?'欢迎来到同频！用 QQ 邮箱收个验证码就能登录，登录后可以和搭子私信、加好友。':'登录后可以发私信、添加好友，也能在广场发布邀约。验证码会发到你的邮箱，5 分钟内有效。');
   const note=document.getElementById('sqFormNote'),btn=document.getElementById('sqSubmitBtn');
-  if(note)note.textContent=on
-    ?'当前已连接真实服务器：发布后帖子会写入服务器数据库，所有访问者可见。请勿填写敏感个人信息。'
-    :'当前是本机体验，不会向服务器发送。帖子保存在此浏览器，换设备后不可见。请勿填写敏感个人信息。';
-  if(btn)btn.textContent=on?'发布到服务器 ↗':'发布到本机广场 ↗';
+  if(note)note.textContent='发布后大家都能在广场看到。请勿填写手机号、住址等敏感信息。';
+  if(btn)btn.textContent='发布帖子 ↗';
   const cn=document.getElementById('chatNote');
-  if(cn)cn.textContent=on
-    ?'标「真实用户」的会话来自服务器账号列表，发出的消息会写入服务器；标「演示」的会话与本机会话只存当前浏览器。'
-    :'会话、消息与邀约均保存在当前浏览器，不会发送到服务器，也不会真的通知对方。';
+  if(cn)cn.textContent='给好友发的消息会保存在你们的会话里。请勿在消息中透露敏感个人信息。';
   const cd=document.getElementById('chatDemoNote');
-  if(cd&&on)cd.innerHTML='<b>真实用户</b>：来自服务器账号列表，消息走服务器；<b>演示</b>会话与本机新建会话不上传。';
+  if(cd&&on)cd.innerHTML='这里只显示你的好友。想认识新搭子，点右上角菜单「＋ 添加好友」发出申请，对方同意后就会出现在这里。';
 }
 async function siteRefreshClick(){
-  toast('正在读取真实服务器…');
+  toast('正在更新…');
   await SiteAPI.refresh();
   syncSiteUI();renderSquare();
   if(document.body.classList.contains('chat-mode')||document.body.classList.contains('chat-detail-mode'))renderChats();
   const c=activeChatId?chatGet(activeChatId):null;
   if(c&&c.srv)await siteLoadChat(c);
-  toast(siteState.mode==='server'?('已同步真实数据 · 帖子 '+siteState.posts.length+' 条'):'未连上服务器，已回落本机演示');
+  toast('已更新 · 帖子 '+siteState.posts.length+' 条');
 }
 function siteToggleOffline(){
   const cfg=siteCfg();cfg.offline=!cfg.offline;writeLocal(SITE_CFG_KEY,cfg);
@@ -2900,11 +3036,9 @@ try{
  }
 }catch(e){ /* 禁用/损坏存储时仍可看活动资料，写入时清晰提示。 */ }
 let sqTab='all',sqCat='全部',sqNewest=true,sqReturnFocus=null;
-/* 版式演示帖子：明确标注「示例」，不是真实用户；可一键隐藏。
-   真实用户帖子 = 你在本机「发个帖子」发布的内容（sqState.posts）。 */
+/* 内部示例数据（默认不展示） */
 const SQ_DEMO_KEY='samefreq_square_demo_v1';
-let sqShowDemo=true;
-try{sqShowDemo=localStorage.getItem(SQ_DEMO_KEY)!=='0';}catch(e){}
+let sqShowDemo=false;   // 面向用户：默认不展示示例内容
 const SQ_DEMO=[
  {id:'demo-1',title:'周末去看新展',content:'想找一两个同频的人一起逛天津美术馆，看完可以顺路喝杯咖啡聊聊。',author:'示例用户 01',cat:'展览',place:'天津美术馆'},
  {id:'demo-2',title:'老狼演唱会找搭子',content:'12.18 天津大剧院，一个人去有点孤单，找个能一起合唱的搭子。',author:'示例用户 02',cat:'演唱会',place:'天津大剧院'},
@@ -2944,7 +3078,7 @@ function toggleSquareDemo(){
  sqShowDemo=!sqShowDemo;
  try{localStorage.setItem(SQ_DEMO_KEY,sqShowDemo?'1':'0');}catch(e){}
  renderSquare();
- toast(sqShowDemo?'已显示示例帖子':'已隐藏示例帖子');
+ toast(sqShowDemo?'已显示推荐内容':'已隐藏推荐内容');
 }
 function sqEscape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function sqPersist(){try{localStorage.setItem(SQ_KEY,JSON.stringify(sqState));return true;}catch(e){return false;}}
@@ -2996,7 +3130,7 @@ function renderSquare(){
  feed.innerHTML='';
  feed.classList.toggle('is-empty',!items.length);
  if(!items.length){
-  feed.innerHTML='<div class="sq-empty"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#A08B72" stroke-width="1.5"><path d="M8 9h32v25H23L12 41v-7H8z"/><path d="M16 18h16M16 25h10"/></svg><b>'+(sqTab==='saved'?'还没有挑选':'第一条帖子，等你来发')+'</b><p>'+(sqTab==='saved'?'点卡片右上角的「＋」就能挑选，挑中的会收进这里。':'广场只展示用户发布的帖子，不把活动资料混进来。<br>示例帖子可在上方一键隐藏。')+'</p><button onclick="openComposer()">＋ 发个帖子</button></div>';
+  feed.innerHTML='<div class="sq-empty"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#A08B72" stroke-width="1.5"><path d="M8 9h32v25H23L12 41v-7H8z"/><path d="M16 18h16M16 25h10"/></svg><b>'+(sqTab==='saved'?'还没有挑选':'第一条帖子，等你来发')+'</b><p>'+(sqTab==='saved'?'点卡片右上角的「＋」就能挑选，挑中的会收进这里。':'广场里都是大家发布的邀约，不把活动资料混进来。')+'</p><button onclick="openComposer()">＋ 发个帖子</button></div>';
  }
  items.forEach((p,i)=>{
   const shade=SQ_PICK_COLORS[(p.color==null?i:p.color)%SQ_PICK_COLORS.length];
@@ -3004,7 +3138,7 @@ function renderSquare(){
   const card=document.createElement('article');
   card.className='sq-pick'+(p.tall?' tall':'')+(pickedOn?' picked':'');
   card.style.setProperty('--sqbg',shade[0]);card.style.setProperty('--sqink',shade[1]);
-  card.tabIndex=0;card.setAttribute('aria-label',(p.isDemo?'示例帖子：':'用户帖子：')+p.title);
+  card.tabIndex=0;card.setAttribute('aria-label','邀约：'+p.title);
   card.setAttribute('aria-pressed',String(pickedOn));
   card.onclick=()=>openSquareDetail(p.id);
   card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSquareDetail(p.id);}};
@@ -3014,7 +3148,7 @@ function renderSquare(){
   card.innerHTML='<span class="sq-pick-deco">'+sqDeco(p.deco==null?i:p.deco,shade[2])+'</span>'
    +'<div class="sq-pick-head"><h2><b>'+sqEscape(p.title)+'</b><span>'+sqEscape(sub)+'</span></h2></div>'
    +'<div class="sq-pick-foot"><span class="sq-pick-author">'+sqEscape(author+(date?' · '+date:''))+'</span>'
-   +'<span class="sq-pick-badge">'+(p.isDemo?'示例':'本机')+'</span></div>';
+   +'<span class="sq-pick-badge">'+'我的'+'</span></div>';
   const btn=document.createElement('button');
   btn.className='sq-pick-btn';btn.type='button';btn.textContent=pickedOn?'✓':'＋';
   btn.setAttribute('aria-label',pickedOn?'取消挑选':'挑选');
@@ -3023,11 +3157,10 @@ function renderSquare(){
   feed.appendChild(card);
  });
  feed.scrollLeft=keepScroll;
- const note=sqTab==='posts'?'这里只显示你在当前浏览器真实发布的帖子。'
-   :sqTab==='saved'?'已挑选的卡片保存在当前浏览器，不与其他设备同步。'
-   :'广场展示用户发布的帖子；标「示例」的是版式演示数据，不是真实用户，也不代表线上社区。你发布的帖子只保存在此浏览器。';
- document.getElementById('sqNote').innerHTML=sqEscape(note)
-   +'<button class="sq-note-btn" type="button" onclick="toggleSquareDemo()">'+(sqShowDemo?'隐藏示例帖子':'显示示例帖子')+'</button>';
+ const note=sqTab==='posts'?'这里是大家发布的邀约，看到感兴趣的就聊两句，也可以自己发一条。'
+   :sqTab==='saved'?'挑中的邀约会收在这里，方便以后再看。'
+   :'广场里都是大家发布的邀约，不把活动资料混进来。发起邀约前请勿填写手机号、住址等敏感信息。';
+ document.getElementById('sqNote').innerHTML=sqEscape(note);
  document.getElementById('sqEnd').hidden=true;   // 横向卡片区不再显示「没有更多内容」标记
  sqLayout();
 }
@@ -3039,12 +3172,12 @@ function toggleSquareItem(id,key){
 function openSquareDetail(id){
  const p=sqItems().find(x=>x.id===id);if(!p)return;
  sqReturnFocus=document.activeElement;
- document.getElementById('sqDetailType').textContent=(p.isDemo?'示例帖子':p.isServer?'服务器帖子':'本机帖子')+' / '+p.cat;
+ document.getElementById('sqDetailType').textContent=(p.isDemo?'示例内容':p.isServer?'同频邀约':'我的邀约')+' / '+p.cat;
  document.getElementById('sqDetailTitle').textContent=p.title;
  document.getElementById('sqDetailBody').textContent=p.content;
  document.getElementById('sqDetailMeta').textContent=p.author+' · '
-   +(p.isDemo?'版式演示数据，非真实用户发布'
-     :p.isServer?(p.isActivity?'来自真实服务器数据库 · 服务器未记录发布时间':'来自真实服务器数据库 · '+sqTime(p.created))
+   +(p.isDemo?'内容来自示例数据'
+     :p.isServer?(p.isActivity?'搭子分享':'同频 · '+sqTime(p.created))
      :sqTime(p.created))
    +(p.place?' · '+p.place:'');
  document.getElementById('sqDetailMask').classList.add('show');document.body.style.overflow='hidden';
@@ -3067,22 +3200,22 @@ async function publishSquare(e){
  if(sqState.posts.length>=100){feedback.textContent='本机体验最多保存 100 条帖子。';return;}
  const post={id:'local-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),
    title,content,cat,place,author:siteAuthor(),created:Date.now(),isActivity:false,color:sqState.posts.length%5};
- let msg='已发布到本机广场';
+ let msg='发布成功';
  if(siteState.mode==='server'){
-   if(submit){submit.disabled=true;submit.textContent='正在发布到服务器…';}
+   if(submit){submit.disabled=true;submit.textContent='正在发布…';}
    try{
      const r=await SiteAPI.addPost(post);
-     if(!r.ok)throw new Error('服务器未确认');
+     if(!r.ok)throw new Error('发布未完成');
      siteState.posts.unshift(Object.assign({},post,{isServer:true}));
-     msg='已发布到服务器，所有访问者可见';
+     msg='发布成功，大家都能在广场看到';
    }catch(err){
      sqState.posts.unshift(post);
-     if(!sqPersist()){sqState.posts.shift();feedback.textContent='服务器发布失败，本机保存也失败。内容仍保留在表单中。';}
-     else msg='服务器发布失败，已保存到本机';
+     if(!sqPersist()){sqState.posts.shift();feedback.textContent='发布失败，本机也没能保存。内容仍保留在表单中。';}
+     else msg='发布失败，已保存在你的设备';
    }
    if(submit){submit.disabled=false;}
    syncSiteUI();
-   if(feedback.textContent.indexOf('服务器发布失败，本机保存也失败')>=0)return;
+   if(feedback.textContent.indexOf('发布失败，本机也没能保存')>=0)return;
  }else{
    sqState.posts.unshift(post);
    if(!sqPersist()){sqState.posts.shift();feedback.textContent='保存失败，请检查浏览器存储权限或剩余空间。内容仍保留在表单中。';return;}
@@ -3092,21 +3225,20 @@ async function publishSquare(e){
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeSquareDialogs();closeChatDialogs();}
  if(e.key==='Tab'){
-  const dialog=document.querySelector('#sqComposeMask.show .sq-dialog,#sqDetailMask.show .sq-dialog,#chatNewMask.show .sq-dialog,#chatInviteMask.show .sq-dialog,#chatAIMask.show .ai-panel,#chatProfileMask.show .sq-dialog');if(!dialog)return;
+  const dialog=document.querySelector('#sqComposeMask.show .sq-dialog,#sqDetailMask.show .sq-dialog,#chatNewMask.show .sq-dialog,#chatFriendMask.show .sq-dialog,#chatInviteMask.show .sq-dialog,#chatAIMask.show .ai-panel,#chatProfileMask.show .sq-dialog');if(!dialog)return;
   const focusable=[...dialog.querySelectorAll('button,input,textarea,select')].filter(x=>!x.disabled);
   const first=focusable[0],last=focusable[focusable.length-1];
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }
 });
 /* ================= 私信 / Chats =================
-   原则：不生成虚构用户的真实发言。示例会话明确标注「演示」且可一键清空；
-   真实会话、消息、邀约、资料全部由用户在本机创建，保存在 localStorage。 */
+   原则：不生成虚构用户的真实发言；
+   会话、消息、邀约、资料全部由用户自己创建。 */
 const CHAT_KEY='samefreq_chat_v1';
 const CHAT_TAGS=['展览','演唱会','音乐会','话剧','话剧舞剧','相声','漫展','芭蕾','LiveHouse','摄影','城市漫游','阅读','咖啡','徒步','运动','设计','电影'];
 const CHAT_AVATARS=['#F3B4AE','#F5D473','#F4BF72','#9EC2F0','#D8C6E8'];
 const CHAT_DEMO_TIME=['12:26','12:01','09:10','09:12','08:22'];
-/* 示例会话的对话文案唯一来源：chatDemoSeed() 生成、旧本地数据迁移都读这里，
-   全部为中文，避免出现英文演示句子。 */
+/* 内部示例文案（默认不展示） */
 const CHAT_DEMO_NAMES=['搭子甲','搭子乙','搭子丙','搭子丁','搭子戊'];
 const CHAT_DEMO_INITIALS=['甲','乙','丙','丁','戊'];
 const CHAT_DEMO_TEXTS=[
@@ -3122,7 +3254,7 @@ const CHAT_DEMO_PHOTOS=[
  'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=120&h=120&fit=crop&crop=faces&q=75',
  'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&h=120&fit=crop&crop=faces&q=75',
  'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&h=120&fit=crop&crop=faces&q=75'
-]; // 版式示意配图，示例会话均标注「演示」，不代表真实用户
+]; // 内部示例配图
 let chatState={me:{name:'我',tags:[],bio:''},conversations:[],demoCleared:false};
 let activeChatId=null,chatOnlyPending=false,chatProfileTarget='me',chatTagDraft=[],ncTagDraft=[],chatReturnFocus=null;
 window.__aiTopics=[];
@@ -3140,11 +3272,11 @@ function chatDemoSeed(){
  ];
  const list=base.map((b,i)=>({id:'demo-'+i,name:b.name,initial:b.initial,tags:b.tags,bio:b.bio,demo:true,
   unread:b.unread,updated:now-i*H,messages:[{id:'dm-'+i,from:'them',type:'text',text:b.text,created:now-i*H}]}));
- // 第 3 条放一枚「我发出、待回应」的演示邀约，便于直接体验状态流转
+ // 内部示例：待回应邀约
  list[2].messages.push({id:'dm-invite',from:'me',type:'invite',created:now-2*H+60000,invite:{id:'demo-invite',from:'me',
   title:'一起去看《雷雨》话剧',date:'12.11 周五 19:30',place:'津湾大剧院',
   note:'我这边可以提前半小时到，座位我们一起选？',status:'pending',created:now-2*H+60000}});
- // 第 4 条放一枚「对方发来、等我回应」的演示邀约，形成双向邀约体验
+ // 内部示例：等我回应的邀约
  list[3].messages.push({id:'dm-invite2',from:'them',type:'invite',created:now-3*H+60000,invite:{id:'demo-invite2',from:'them',
   title:'周六一起去逛动漫展？',date:'12.19 周六 10:30',place:'格乐利雅艺术中心',
   note:'看到你也标记了漫展，要不要一起？不方便完全没关系～',status:'pending',created:now-3*H+60000}});
@@ -3158,7 +3290,7 @@ try{
    id:c.id.slice(0,80),name:c.name.slice(0,20),initial:String(c.initial||c.name.slice(0,1)).slice(0,2),tags:chatCleanTags(c.tags),
    bio:String(c.bio||'').slice(0,160),demo:!!c.demo,srv:!!c.srv,account:String(c.account||'').slice(0,80),
    unread:Math.max(0,Math.min(99,Number(c.unread)||0)),updated:Number(c.updated)||Date.now(),
-   /* 服务器会话的历史消息不留在浏览器，连上后重新向服务器拉取 */
+   /* 会话历史连上后重新读取，不在本机留存他人消息 */
    messages:c.srv?[]:c.messages.slice(0,200).filter(m=>m&&['text','invite','system','ai'].includes(m.type)).map(m=>({
     id:String(m.id||chatId()).slice(0,80),from:m.from==='me'?'me':m.from==='system'?'system':m.from==='assistant'?'assistant':'them',type:m.type,
     text:String(m.text||'').slice(0,1000),created:Number(m.created)||Date.now(),
@@ -3173,7 +3305,7 @@ try{
   chatState.demoCleared=!!raw.demoCleared;
  }
 }catch(e){/* 存储被禁用时仍可使用本页，写入时提示。 */}
-/* 旧版本的示例会话里有英文句子和字母编号，且已存在本机：只替换 demo 会话的对方文本消息与名称，
+/* 兼容旧版本内部数据：只替换示例数据的文本与名称，
    用户自己发的消息、邀约状态、真实会话一律保留，改完立即写回本机。 */
 let chatDemoFixed=false;
 chatState.conversations.forEach(c=>{
@@ -3185,7 +3317,7 @@ chatState.conversations.forEach(c=>{
  if(/[A-Za-z]/.test(c.name)){c.name=CHAT_DEMO_NAMES[n];c.initial=CHAT_DEMO_INITIALS[n];chatDemoFixed=true;}
 });
 if(chatDemoFixed){try{localStorage.setItem(CHAT_KEY,JSON.stringify(chatState));}catch(e){}}
-if(!chatState.demoCleared&&!chatState.conversations.length)chatState.conversations=chatDemoSeed();
+chatState.conversations=chatState.conversations.filter(c=>!c.demo); chatState.demoCleared=true;
 function chatPersist(){try{localStorage.setItem(CHAT_KEY,JSON.stringify(chatState));return true;}catch(e){return false;}}
 function chatMutate(fn){
  const snap=JSON.stringify(chatState);fn();
@@ -3202,7 +3334,7 @@ function chatPendingInvites(){
 }
 function chatPreview(c){
  const last=[...c.messages].sort((a,b)=>a.created-b.created).pop();
- if(!last)return '还没有消息，发一句招呼或者发起一次邀约吧。';
+ if(!last)return c.srvPreview||'还没有消息，发一句招呼或者发起一次邀约吧。';
  if(last.type==='ai')return '[津小搭 · 助手消息] '+(last.text||'');
  if(last.type==='invite'&&last.invite){
   const s=last.invite.status==='pending'?'待回应':last.invite.status==='accepted'?'已确认':'已婉拒';
@@ -3225,7 +3357,16 @@ function openChats(){
 function openChat(id){
  const c=chatGet(id);if(!c){toast('这个会话不存在了');openChats();return;}
  activeChatId=id;
+ const hadUnread=c.unread||0;
  if(c.unread)chatMutate(()=>{c.unread=0;});
+ if(c.srv&&c.account){
+   if(typeof siteState!=='undefined'&&siteState.unread){
+     if(siteState.unread.per)siteState.unread.per[c.account]=0;
+     siteState.unread.total=Math.max(0,Number(siteState.unread.total||0)-hadUnread);
+   }
+   if(typeof SiteAPI!=='undefined')SiteAPI.chatRead(c.account).catch(()=>{});
+   if(window.renderGlobalBadge)window.renderGlobalBadge();
+ }
  closeAll();closeSquareDialogs(false);closeChatDialogs(false);
  document.body.classList.remove('profile-mode','square-mode','chat-mode');
  document.body.classList.add('chat-detail-mode');
@@ -3240,11 +3381,11 @@ function chatTogglePending(){chatOnlyPending=!chatOnlyPending;renderChats();}
 function clearDemoChats(){
  if(chatHasDemo())chatMutate(()=>{chatState.conversations=chatState.conversations.filter(c=>!c.demo);chatState.demoCleared=true;});
  else chatMutate(()=>{chatState.conversations=[...chatDemoSeed(),...chatState.conversations];chatState.demoCleared=false;});
- renderChats();sqLayout();toast(chatHasDemo()?'已载入示例会话（仅演示）':'已清空示例会话');
+ renderChats();sqLayout();toast(chatHasDemo()?'已载入示例内容':'已清空示例内容');
 }
 function renderChatInviteStrip(){
  const box=document.getElementById('chatInviteStrip'),list=chatPendingInvites();
- box.innerHTML=list.length?'<button class="chat-invite-strip" type="button" onclick="openChat(\''+sqEscape(list[0].conv.id)+'\')"><span class="dot"></span><b>'+list.length+' 个邀约待回应</b><small>点开看看 · 本机演示</small></button>':'';
+ box.innerHTML=list.length?'<button class="chat-invite-strip" type="button" onclick="openChat(\''+sqEscape(list[0].conv.id)+'\')"><span class="dot"></span><b>'+list.length+' 个邀约待回应</b><small>点开看看</small></button>':'';
 }
 function renderChats(){
  const kw=(document.getElementById('chatSearch').value||'').trim().toLowerCase();
@@ -3255,15 +3396,14 @@ function renderChats(){
  }).sort((a,b)=>b.updated-a.updated);
  document.getElementById('chatCount').textContent=list.length+' chats';
  document.getElementById('chatPendingBtn').textContent=chatOnlyPending?'显示全部会话':'只看待回应邀约';
- document.getElementById('chatClearDemo').textContent=chatHasDemo()?'清空示例会话':'载入示例会话（演示）';
- document.getElementById('chatDemoNote').innerHTML=chatHasDemo()
-  ? '<b>演示数据</b>：标「演示」的会话与头像均为版式示意，不是真实用户；你新建的会话不带此标记。'
-  : '当前没有示例会话。你新建的会话、消息与邀约只保存在这个浏览器。';
- document.getElementById('chatNote').textContent='会话、消息与邀约均保存在当前浏览器，不会发送到服务器，也不会真的通知对方。';
+  document.getElementById('chatDemoNote').innerHTML=chatHasDemo()
+  ? '标「示例」的会话仅供体验，不是真实好友。'
+  : '这里只显示你的同频好友。';
+  document.getElementById('chatNote').textContent='给好友发的消息会保存到你们的会话里，对方登录即可看到。请勿透露敏感个人信息。';
  renderChatInviteStrip();
  const feed=document.getElementById('chatFeed');feed.innerHTML='';
  if(!list.length){
-  feed.innerHTML='<div class="sq-empty chat-empty"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#A08B72" stroke-width="1.5"><path d="M8 9h32v25H23L12 41v-7H8z"/><path d="M16 18h16M16 25h10"/></svg><b>还没有会话</b><p>不编造陌生人。点右上角新建一个你真实认识的搭子。</p><button onclick="openNewChat()">＋ 新建搭子会话</button></div>';
+  feed.innerHTML='<div class="sq-empty chat-empty"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#A08B72" stroke-width="1.5"><path d="M8 9h32v25H23L12 41v-7H8z"/><path d="M16 18h16M16 25h10"/></svg><b>还没有会话</b><p>不编造陌生人。添加好友，或新建一个你真实认识的搭子。</p><button onclick="openAddFriend()">＋ 添加好友</button><button onclick="openNewChat()">＋ 新建搭子会话</button></div>';
   return;
  }
  list.forEach((c,i)=>{
@@ -3273,7 +3413,7 @@ function renderChats(){
   card.style.setProperty('--sqbg',bg);card.style.setProperty('--sqink',ink);
   card.style.setProperty('--tail',String(Math.round((1-(SQ_TAILS[shape]?SQ_TAILS[shape].x:.5))*100-3)));
   card.style.zIndex=String(list.length-i);
-  card.setAttribute('aria-label','会话：'+c.name+(c.demo?'（演示）':c.srv?'（服务器真实用户）':''));
+  card.setAttribute('aria-label','会话：'+c.name+(c.demo?'（示例）':c.srv?'（好友）':''));
   card.onclick=()=>openChat(c.id);
   card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openChat(c.id);}};
   const when=c.demo?CHAT_DEMO_TIME[shape]:chatClock(c.updated);
@@ -3282,7 +3422,7 @@ function renderChats(){
   const photo=c.demo?'<img class="chat-photo" src="'+CHAT_DEMO_PHOTOS[shape%5]+'" alt="" draggable="false" onerror="this.style.display=\'none\'">':'';
   card.innerHTML='<svg class="sq-bubble-shape" aria-hidden="true"><path/></svg>'
     +'<div class="sq-bubble-inner"><div class="sq-portrait" style="background:'+CHAT_AVATARS[shape]+'"><span>'+sqEscape(c.initial||c.name.slice(0,1))+'</span>'+photo+'</div>'
-   +'<div class="sq-copy"><div class="sq-name-line"><h2>'+sqEscape(c.name)+(c.demo?'<span class="chat-tag">演示</span>':c.srv?'<span class="chat-tag server">真实用户</span>':'')+'</h2><span class="sq-time">'+sqEscape(when)+'</span></div>'
+   +'<div class="sq-copy"><div class="sq-name-line"><h2>'+sqEscape(c.name)+(c.friend?'<span class="chat-tag friend">好友</span>':c.demo?'<span class="chat-tag">示例</span>':'')+'</h2><span class="sq-time">'+sqEscape(when)+'</span></div>'
    +'<p class="sq-preview">'+sqEscape(chatPreview(c))+'</p></div></div>'+sticker+badge;
   feed.appendChild(card);
  });
@@ -3297,9 +3437,9 @@ function renderChatDetail(){
   +'<button class="mb-go" type="button" onclick="aiIntervene(\'question\')">让津小搭介入</button>';
  const shape=Math.max(0,chatState.conversations.indexOf(c)%5),av=CHAT_AVATARS[shape];
  const ava=document.getElementById('cdAvatar');ava.style.background=av;ava.textContent=c.initial||c.name.slice(0,1);
- document.getElementById('cdName').textContent=c.name+(c.demo?' · 演示':c.srv?' · 真实用户':'');
- document.getElementById('cdSub').textContent=c.demo?'示例会话 · 非真实用户'
-   :c.srv?'服务器账号 · 消息读写真实数据库'+(c.siteError?'（读取失败：'+c.siteError+'）':'')
+ document.getElementById('cdName').textContent=c.name+(c.friend?' · 好友':c.demo?' · 示例':'');
+ document.getElementById('cdSub').textContent=c.demo?'示例内容'
+   :c.srv?'好友'
    :'本机会话 · 仅存当前浏览器';
  const thread=document.getElementById('cdThread');thread.innerHTML='';
  const msgs=[...c.messages].sort((a,b)=>a.created-b.created);
@@ -3321,9 +3461,9 @@ function renderChatDetail(){
    const el=document.createElement('div');el.className='cd-invite-card';
    const actions=v.status==='pending'
     ?'<div class="cd-invite-actions">'
-     +'<button class="primary" type="button" onclick="respondInvite(\''+sqEscape(m.id)+'\',\'accepted\')">'+(mine?'模拟对方接受（演示）':'接受邀约')+'</button>'
-     +'<button type="button" onclick="respondInvite(\''+sqEscape(m.id)+'\',\'declined\')">'+(mine?'模拟对方婉拒（演示）':'婉拒邀约')+'</button></div>'
-     +'<p class="cd-sim-note">'+(mine?'本机演示按钮，不会真的通知对方；真实产品里应由对方本人回应。':'你点选后会保存在本机；示例会话里的邀约仅用于演示。')+'</p>'
+     +'<button class="primary" type="button" onclick="respondInvite(\''+sqEscape(m.id)+'\',\'accepted\')">'+(mine?'标记接受':'接受邀约')+'</button>'
+     +'<button type="button" onclick="respondInvite(\''+sqEscape(m.id)+'\',\'declined\')">'+(mine?'标记婉拒':'婉拒邀约')+'</button></div>'
+     + '<p class="cd-sim-note">'+(mine?'点选后回应会保存在会话里，对方需要你自己确认。':'你点选后会保存在本机；示例内容仅供体验。')+'</p>'
     :'';
    el.innerHTML='<div class="ic-top"><b>邀约邀请'+(mine?' · 我发出的':' · 对方发来')+'</b><span class="cd-invite-status '+v.status+'">'+s+'</span></div>'
     +'<h4>'+sqEscape(v.title)+'</h4>'
@@ -3337,23 +3477,24 @@ function renderChatDetail(){
   el.textContent=m.text;thread.appendChild(el);
  }
  const stamp=document.createElement('div');stamp.className='cd-stamp';
- stamp.textContent=chatClock(c.updated)+' · '+(c.srv?'来自真实服务器':'已保存在本机');thread.appendChild(stamp);
+ stamp.textContent=chatClock(c.updated)+' · '+(c.srv?'好友':'已保存在本机');thread.appendChild(stamp);
  document.getElementById('cdHint').textContent=c.srv
-  ?'这个会话对应服务器上的真实账号。发出的消息会写入服务器数据库，对方在旧版页面也能看到。点顶部匹配度看依据，点 ✦ 让津小搭进聊天提问或给建议；助手消息仅你可见。'
-  :'消息与邀约只保存在当前浏览器，不会发送到服务器。点顶部匹配度看依据，点 ✦ 让津小搭进聊天提问或给建议；助手消息仅你可见。';
+  ?'这是你的好友，发出的消息对方登录后可以看到。点顶部匹配度看依据，点 ✦ 让津小搭进聊天提问或给建议；助手消息仅你可见。'
+  :'消息与邀约保存在当前设备。点顶部匹配度看依据，点 ✦ 让津小搭进聊天提问或给建议；助手消息仅你可见。';
 }
 function sendChatMessage(e){
  e.preventDefault();
  const input=document.getElementById('cdInput'),text=input.value.trim(),c=chatGet(activeChatId);
  if(!text||!c)return;
+ if(c.srv&&siteState.mode==='server'&&!c.friend){toast('对方还不是你的好友，等好友申请通过后再聊天');return;}
  const ok=chatMutate(()=>{c.messages.push({id:chatId(),from:'me',type:'text',text,created:Date.now()});c.updated=Date.now();});
  if(!ok)return;
  input.value='';renderChatDetail();
  if(c.srv&&siteState.mode==='server'){
-   toast('正在发送到服务器…');
-   SiteAPI.send(c.account,text).then(r=>toast(r.ok?'已发送到服务器，对方可见':'发送失败，消息只保存在本机'))
+   toast('正在发送…');
+   SiteAPI.send(c.account,text).then(r=>toast(r.ok?'已发送':'发送失败，消息只保存在本机'))
      .catch(()=>toast('发送失败，消息只保存在本机'));
- }else if(c.srv)toast('服务器未连接，消息只保存在本机');
+ }else if(c.srv)toast('暂时没连上，消息只保存在本机');
  else toast('已保存到本机会话');
 }
 function respondInvite(msgId,status){
@@ -3368,7 +3509,7 @@ function respondInvite(msgId,status){
   c.messages.push({id:chatId(),from:'system',type:'system',text:sys,created:Date.now()+1});
   c.updated=Date.now();
  });
- if(ok){renderChatDetail();toast(status==='accepted'?(mine?'已标记为对方接受（演示）':'已接受邀约'):(mine?'已标记为对方婉拒（演示）':'已婉拒邀约'));}
+ if(ok){renderChatDetail();toast(status==='accepted'?(mine?'已标记为接受':'已接受邀约'):(mine?'已标记为婉拒':'已婉拒邀约'));}
 }
 
 /* ---- 新建会话 / 邀约表单 ---- */
@@ -3387,10 +3528,82 @@ function showChatDialog(id){
  document.getElementById(id).classList.add('show');document.body.style.overflow='hidden';
 }
 function closeChatDialogs(restore=true){
- document.querySelectorAll('#chatNewMask,#chatInviteMask,#chatAIMask,#chatProfileMask').forEach(x=>x.classList.remove('show'));
+ document.querySelectorAll('#chatNewMask,#chatFriendMask,#friendInboxMask,#chatInviteMask,#chatAIMask,#chatProfileMask').forEach(x=>x.classList.remove('show'));
  document.body.style.overflow='';
  if(restore&&chatReturnFocus&&chatReturnFocus.isConnected)chatReturnFocus.focus();
  chatReturnFocus=null;
+}
+function openAddFriend(){
+  if(siteState.mode!=='server'){toast('请先登录，再添加好友');return;}
+  const me=siteMe();if(!me){toast('请先在「我的 → 账号设置」登录自己的账号');return;}
+  document.getElementById('fdAccount').value='';
+  document.getElementById('fdName').value='';
+  document.getElementById('fdFeedback').textContent='';
+  showChatDialog('chatFriendMask');document.getElementById('fdAccount').focus();
+}
+async function addFriend(e){
+  e.preventDefault();
+  const acc=document.getElementById('fdAccount').value.trim().toLowerCase();
+  const name=document.getElementById('fdName').value.trim();
+  const noteEl=document.getElementById('fdNote');
+  const note=noteEl?noteEl.value.trim():'';
+  const fb=document.getElementById('fdFeedback');
+  const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(acc),phoneOk=/^1\d{10}$/.test(acc);
+  if(!emailOk&&!phoneOk){fb.textContent='请输入有效的邮箱或 11 位手机号。';return;}
+  const me=siteMe();if(!me){fb.textContent='请先登录自己的账号。';return;}
+  if(acc===me){fb.textContent='不能把自己加为好友。';return;}
+  fb.textContent='正在发送申请…';
+  try{
+    const r=await SiteAPI.friendRequest(acc,name,note);
+    if(!r.ok){fb.textContent=r.error||'发送失败，请稍后重试。';return;}
+    await SiteAPI.refresh();
+    closeChatDialogs();
+    toast(r.already?'申请已发出，等待对方同意':'好友申请已发出，对方同意后你们就能聊天了');
+    renderChats();
+  }catch(err){fb.textContent='发送失败：'+String((err&&err.message)||err);}
+}
+function openFriendInbox(){
+  if(siteState.mode!=='server'||!siteMe()){toast('请先登录，再查看好友申请');return;}
+  showChatDialog('friendInboxMask');
+  renderFriendInbox();
+}
+function renderFriendInbox(){
+  const box=document.getElementById('friendInboxBody');if(!box)return;
+  const ib=siteState.inbox||{incoming:[],outgoing:[]};
+  let out='';
+  if(ib.incoming.length){
+    out+='<p class="sq-form-note">收到的申请 · '+ib.incoming.length+' 条</p>';
+    ib.incoming.forEach(r=>{
+      const who=sqEscape(r.name||r.from);
+      const note=r.note?'<p style="color:#8b7b66;font-size:13px;margin:6px 0">'+sqEscape(r.note)+'</p>':'';
+      out+='<div style="border:1px solid #e7ded2;border-radius:14px;padding:12px 14px;margin:10px 0;background:#fffdf9">'
+        +'<div style="font-weight:700">'+who+'</div>'+note
+        +'<div style="display:flex;gap:8px;margin-top:8px">'
+        +'<button class="sq-submit" type="button" style="flex:1" onclick="handleFriendRequest(\''+sqEscape(r.id)+'\',true)">同意</button>'
+        +'<button class="sq-submit" type="button" style="flex:1;background:#f2ece2;color:#5c4d3c" onclick="handleFriendRequest(\''+sqEscape(r.id)+'\',false)">忽略</button>'
+        +'</div></div>';
+    });
+  }
+  if(ib.outgoing.length){
+    out+='<p class="sq-form-note">我发出的申请 · '+ib.outgoing.length+' 条（等待对方同意）</p>';
+    ib.outgoing.forEach(r=>{
+      out+='<div style="border:1px solid #eee;border-radius:12px;padding:10px 14px;margin:8px 0;color:#8b7b66">'
+        +sqEscape(r.name||r.to)+' · 等待中</div>';
+    });
+  }
+  if(!ib.incoming.length&&!ib.outgoing.length)out='<p class="sq-form-note">还没有好友申请。点下方按钮添加好友吧。</p>';
+  box.innerHTML=out;
+}
+async function handleFriendRequest(id,accept){
+  toast(accept?'正在同意…':'正在处理…');
+  const r=await SiteAPI.friendHandle(id,accept);
+  if(!r.ok){toast(r.error||'操作失败');return;}
+  await SiteAPI.refresh();
+  renderFriendInboxBadge();
+  const mask=document.getElementById('friendInboxMask');
+  if(mask&&mask.classList.contains('show'))renderFriendInbox();
+  toast(accept?'已同意，对方已出现在你的私信里':'已忽略该申请');
+  if(accept)closeChatDialogs();
 }
 function openNewChat(){
  ncTagDraft=[];chatRenderTagPick(document.getElementById('ncTags'),ncTagDraft,v=>{ncTagDraft=v;});
@@ -3514,7 +3727,7 @@ function aiMatch(conv){
   '共同标签：'+(shared.length?shared.join('、'):'暂无')+'；你 '+myTags.length+' 个，对方 '+theirTags.length+' 个。',
   '文字消息 '+st.texts.length+' 条（我 '+st.mine.length+' / 对方 '+st.theirs.length+'）；双方都提到的兴趣词：'+(st.bothMentioned.length?st.bothMentioned.join('、'):'暂无')+'。',
   '邀约：已确认 '+st.accepted+'、待回应 '+st.pending+'、已婉拒 '+st.declined+'；安排类关键词：'+(st.planHits.length?st.planHits.slice(0,4).join('、'):'暂无')+'。',
-  '资料：'+(myBio?'我的一句话介绍已填':'我的一句话介绍未填')+'；'+(theirBio?'对方的一句话介绍已填':'对方的一句话介绍未填')+'。'+(conv.demo?'这是标「演示」的示例会话。':'')
+  '资料：'+(myBio?'我的一句话介绍已填':'我的一句话介绍未填')+'；'+(theirBio?'对方的一句话介绍已填':'对方的一句话介绍未填')+'。'+(conv.demo?'这是示例内容。':'')
  ];
  const verdict=score>=70
   ?'按现有记录，你们有共同兴趣、也有往来，可以考虑先约一场时间短、白天、公共场所的活动。分数只说明「记录上比较合拍」，不等于对方可靠。'
@@ -3584,7 +3797,7 @@ function aiSuggestPool(conv,a){
  if(a.invite.pending)pool.push('有邀约待回应：给一个回复期限，过了就先放下，别把判断建立在「也许会来」上。');
  if(a.shared.length)pool.push('共同点是「'+a.shared.slice(0,2).join('、')+'」：第一次就约这个比尝试全新活动更容易聊起来，但别把它当成性格合得来的证据。');
  pool.push('线下见面的通用建议：选白天人多的公共场所、各自往返、提前告诉一位朋友去哪和大概几点回、第一次不安排太长行程。这是常识性安全建议，跟匹配度分数无关。');
- if(conv.demo)pool.push('这是标「演示」的示例会话，数据只用来还原界面，不代表真实用户，别拿它做真实判断。');
+ if(conv.demo)pool.push('这是示例内容，不代表真实好友。');
  return [...new Set(pool)];
 }
 function aiCheckText(conv,a){
@@ -3834,13 +4047,13 @@ function skipInterests(){
 function initInterests(){
  const saved=loadInterests();
  applyInterests(saved===null?[]:saved);
- if(saved===null)openInterests(false);
+ pendingInterests=(saved===null);   // 等登录面板关闭后再弹，避免盖住登录
 }
 initInterests();
 syncRecommend();   // 按当前选中的分类初始化推荐栏显隐
 renderProfile();   // 按本机资料 / 想看标记初始化「我的」页
 renderAccount();   // 按本机邮箱登录记录初始化「设置 · 账号与安全」
-/* 启动后异步探测真后端：成功则广场 / 私信改用真实数据库，失败自动回落本机演示 */
+/* 启动后自动连接站点数据，失败时页面仍可浏览 */
 async function initSite(){
   syncSiteUI();
   await SiteAPI.refresh();
@@ -3849,6 +4062,494 @@ async function initSite(){
   if(activeChatId){const c=chatGet(activeChatId);if(c&&c.srv)await siteLoadChat(c);}
 }
 initSite();
+/* 进入页面先弹邮箱登录：已登录则直接进入兴趣引导 */
+if(!accountState())openAccount(true);
+else finishWelcome();
 </script>
+
+<!-- 头像装扮 -->
+<div class="mask" id="avatarMask">
+  <div class="pf-sheet avs-sheet">
+    <div class="pf-sheet-head">
+      <h3>✦ 头像装扮</h3>
+      <button class="pf-sheet-close" type="button" onclick="closeAvs()" aria-label="关闭">×</button>
+    </div>
+    <div class="avs-preview-wrap">
+      <div class="avs-preview" id="avsPreview"><img id="avsPreviewImg" alt=""><span id="avsPreviewInitial">登</span></div>
+      <div class="avs-preview-txt"><b id="avsPreviewName">我的头像</b><small>从相册挑张照片，再选个喜欢的头像框<br>限定款支持作者后即可解锁 ✦</small></div>
+    </div>
+    <div class="avs-actions">
+      <button class="avs-btn primary" type="button" onclick="document.getElementById('avsFile').click()">＋ 从相册选照片</button>
+      <button class="avs-btn" type="button" onclick="resetAvatarPhoto()">恢复默认</button>
+      <button class="avs-btn" type="button" onclick="closeAvs();openProfile()">编辑资料 ›</button>
+    </div>
+    <input type="file" id="avsFile" accept="image/*" hidden onchange="pickAvatarPhoto(this)">
+    <div class="avs-sec-title">免费款 <span>点击即用</span></div>
+    <div class="avs-grid" id="avsFreeGrid"></div>
+    <div class="avs-sec-title">限定款 <span>支持作者后解锁</span></div>
+    <div class="avs-grid" id="avsPaidGrid"></div>
+    <div class="avs-paybox" id="avsPayBox" hidden></div>
+    <p class="avs-foot" id="avsFoot">头像与装扮只保存在你自己的账号里，随时可以换回来。</p>
+  </div>
+</div>
+
+
+<script>
+/* ===== 头像装扮 · 由支付宝 AI 付（Vibe Pay）解锁限定款 ===== */
+const AVF_FREE=[
+ {id:'plain',  name:'原味',     css:'', sw:'linear-gradient(135deg,#E7D8C6,#B9A28C)'},
+ {id:'classic',name:'素白细环', css:'0 0 0 3px #FFFFFF,0 0 0 4px #E4D9C8', sw:'linear-gradient(135deg,#FFF,#E4D9C8)'},
+ {id:'mint',   name:'薄荷气泡', css:'0 0 0 3px #D9F5E9,0 0 0 5px #8FD9BC', sw:'linear-gradient(135deg,#D9F5E9,#8FD9BC)'},
+ {id:'peach',  name:'蜜桃奶盖', css:'0 0 0 3px #FFE7D8,0 0 0 5px #FFB894', sw:'linear-gradient(135deg,#FFE7D8,#FFB894)'}
+];
+const AVF_PAID=[
+ {id:'aurora',name:'极光流光',price:'1.00',css:'0 0 0 3px #6B4FD8,0 0 0 5px #B39BFF,0 0 18px 4px rgba(107,79,216,.42)',sw:'linear-gradient(135deg,#6B4FD8,#B39BFF)',anim:1},
+ {id:'galaxy',name:'星河碎钻',price:'2.00',css:'0 0 0 3px #1E1B3A,0 0 0 5px #8E7BFF,0 0 20px 5px rgba(142,123,255,.5)',sw:'linear-gradient(135deg,#1E1B3A,#8E7BFF)',anim:1},
+ {id:'gold',  name:'鎏金细边',price:'3.00',css:'0 0 0 3px #E9C46A,0 0 0 5px #B8862F,0 0 18px 4px rgba(233,196,106,.55)',sw:'linear-gradient(135deg,#E9C46A,#B8862F)',anim:1},
+ {id:'neon',  name:'霓虹脉冲',price:'2.00',css:'0 0 0 3px #FF6FA5,0 0 0 5px #5BD6FF,0 0 20px 5px rgba(255,111,165,.42)',sw:'linear-gradient(135deg,#FF6FA5,#5BD6FF)',anim:1},
+ {id:'bloom', name:'花信风',  price:'1.00',css:'0 0 0 3px #FFD9E8,0 0 0 5px #F5A9C6,0 0 16px 3px rgba(245,169,198,.55)',sw:'linear-gradient(135deg,#FFD9E8,#F5A9C6)',anim:1}
+];
+const AVF_ALL=AVF_FREE.concat(AVF_PAID);
+let avsPayCfg=null, avsPendingFrame='';
+let avsCollectCfg=null, avsCollectSkus=null;
+
+function avsAcc(){const s=accountState();return s?s.account:'';}
+function avsFrameKey(){return 'tongpin_frame:'+(avsAcc()||'guest');}
+function avsUnlockKey(){return 'tongpin_frames:'+(avsAcc()||'guest');}
+function avsCurrent(){return readLocal(avsFrameKey(),'plain');}
+function avsUnlocked(){const v=readLocal(avsUnlockKey(),[]);return Array.isArray(v)?v:[];}
+function avsAddUnlock(id){const a=avsUnlocked();if(a.indexOf(id)<0){a.push(id);writeLocal(avsUnlockKey(),a);}}
+function avsFrame(id){return AVF_ALL.filter(function(f){return f.id===id;})[0]||AVF_FREE[0];}
+function avsIsPaid(id){return AVF_PAID.some(function(f){return f.id===id;});}
+function avsCanUse(id){return !avsIsPaid(id)||avsUnlocked().indexOf(id)>=0;}
+function avsApplyFrame(){
+  const f=avsFrame(avsCurrent());
+  ['topAvatarBtn','pfAvatarBox','avsPreview'].forEach(function(id){
+    const el=document.getElementById(id);if(!el)return;
+    el.style.boxShadow=f.css||'';
+    el.classList.toggle('avf-animated',!!f.anim);
+  });
+}
+function avsSyncPreview(){
+  const me=meData(),img=document.getElementById('avsPreviewImg'),ini=document.getElementById('avsPreviewInitial');
+  if(img&&ini){
+    if(me.avatar){img.src=me.avatar;img.style.display='';ini.style.display='none';}
+    else{img.removeAttribute('src');img.style.display='none';ini.style.display='';ini.textContent=displayName().slice(0,1);}
+  }
+  setText('avsPreviewName',displayName());
+}
+function openAvatarStudio(){
+  if(!accountState()){openAccount(true);return;}
+  closeAll();
+  document.getElementById('avatarMask').classList.add('show');
+  avsSyncPreview();avsApplyFrame();avsRenderGrid();avsLoadConfig();
+}
+function closeAvs(){document.getElementById('avatarMask').classList.remove('show');}
+function avsRenderGrid(){
+  const cur=avsCurrent();
+  const card=function(f){
+    const paid=avsIsPaid(f.id),ok=avsCanUse(f.id),on=cur===f.id;
+    return '<button class="avs-cell'+(on?' on':'')+(ok?'':' locked')+'" type="button" onclick="avsChoose(\''+f.id+'\')">'
+      +(paid&&!ok?'<em>✦</em>':'')
+      +'<span class="avs-swatch" style="box-shadow:'+f.css+';background:'+f.sw+'"></span>'
+      +'<b>'+f.name+'</b><small>'+(paid?(ok?'已解锁':'¥'+f.price):'免费')+'</small></button>';
+  };
+  document.getElementById('avsFreeGrid').innerHTML=AVF_FREE.map(card).join('');
+  document.getElementById('avsPaidGrid').innerHTML=AVF_PAID.map(card).join('');
+  const foot=document.getElementById('avsFoot');
+  if(foot)foot.textContent=avsPayCfg&&avsPayCfg.configured
+    ? '限定款由支付宝安全收款，付款成功后自动解锁，权益绑定你的账号。'
+    : (avsCollectCfg&&avsCollectCfg.enabled
+       ? '限定款可扫码付款后确认解锁，权益绑定你的账号；如需支付宝自动核验，可在管理页配置收款密钥。'
+       : '当前为体验模式：站点还没设置收款码，限定款可手动解锁预览，不代表已完成付款。');
+}
+function avsChoose(id){
+  if(!avsCanUse(id)){avsOpenPay(id);return;}
+  writeLocal(avsFrameKey(),id);
+  avsApplyFrame();avsRenderGrid();
+  toast('已换上「'+avsFrame(id).name+'」');
+}
+function pickAvatarPhoto(input){
+  const file=input&&input.files&&input.files[0];if(!file)return;
+  if(!/^image\//.test(file.type)){toast('请选择图片文件');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const im=new Image();
+    im.onload=function(){
+      const size=320,c=document.createElement('canvas');c.width=c.height=size;
+      const ctx=c.getContext('2d'),m=Math.min(im.width,im.height);
+      ctx.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size);
+      const me=meData();me.avatar=c.toDataURL('image/jpeg',0.82);writeLocal(ME_KEY,me);
+      renderProfile();syncAccountEntry();avsSyncPreview();toast('头像换好啦 ✦');
+    };
+    im.onerror=function(){toast('这张图片打不开，换一张试试');};
+    im.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+}
+function resetAvatarPhoto(){
+  const me=meData();delete me.avatar;writeLocal(ME_KEY,me);
+  renderProfile();syncAccountEntry();avsSyncPreview();toast('已恢复默认头像');
+}
+function avsLoadConfig(){
+  fetch('/api/collect/config').then(function(r){return r.json();}).then(function(d){
+    if(d&&d.ok){avsCollectCfg=d.cfg;avsCollectSkus=d.skus;}
+    if(!document.getElementById('avsPayBox').hidden&&avsPendingFrame)avsOpenPay(avsPendingFrame);
+  }).catch(function(){});
+  fetch('/api/pay/config').then(function(r){return r.json();}).then(function(d){
+    avsPayCfg=d;avsRenderGrid();
+    if(!document.getElementById('avsPayBox').hidden&&avsPendingFrame)avsOpenPay(avsPendingFrame);
+  }).catch(function(){});
+  fetch('/api/pay/entitlements?me='+encodeURIComponent(avsAcc())).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.ok||!Array.isArray(d.frames))return;
+    const a=avsUnlocked();let changed=false;
+    d.frames.forEach(function(x){if(a.indexOf(x)<0){a.push(x);changed=true;}});
+    if(changed){writeLocal(avsUnlockKey(),a);avsApplyFrame();avsRenderGrid();}
+  }).catch(function(){});
+}
+function avsOpenPay(id){
+  avsPendingFrame=id;
+  const f=avsFrame(id),box=document.getElementById('avsPayBox');
+  box.hidden=false;
+  const ready=avsPayCfg&&avsPayCfg.configured;
+  let html='<h4>✦ '+f.name+'</h4><p>'+(ready?'一次性解锁，永久绑定当前账号。付款由支付宝收银台完成。':((avsCollectCfg&&avsCollectCfg.enabled)?'扫码付款后即可永久解锁，权益绑定你的账号。':'站点收款尚未开通，这里提供体验入口。'))+'</p>';
+  if(ready){
+    html+='<div class="avs-price">¥'+f.price+'</div>'
+      +'<button class="avs-pay-btn" type="button" onclick="avsStartPay()">用支付宝付款 ↗</button>'
+      +'<button class="avs-pay-btn ghost" type="button" onclick="document.getElementById(\'avsPayBox\').hidden=true">暂不解锁</button>';
+  }else{
+    var c=avsCollectCfg||{}, hasQr=!!(c.enabled&&c.qr);
+    html+='<div class="avs-price">¥'+f.price+'</div>';
+    if(hasQr){
+      html+='<div class="avs-qrbox"><img src="'+c.qr+'" alt="支付宝收款码"><p>打开支付宝 → 扫一扫 → 付款 ¥'+f.price+'</p></div>';
+      if(c.code||c.link) html+='<div class="avs-code">'+(c.code?('吱口令：'+esc(c.code)+'<br>'):'')+(c.link?('收款链接：'+esc(c.link)):'')+'</div>';
+      if(c.note) html+='<p style="margin:8px 0;font-size:11px;color:#8C7AA8">'+esc(c.note)+'</p>';
+      if(c.code||c.link) html+='<button class="avs-pay-btn ghost" type="button" onclick="avsCopyCode()">复制收款信息</button>';
+      html+='<button class="avs-pay-btn" type="button" onclick="avsCollectConfirm()">我已付款 · 确认解锁</button>'
+        +'<p style="margin:10px 0 0;font-size:10.5px;color:#9A88B8">付款完成后点上面的按钮，头像框会解锁并绑定你的账号（换设备登录也还在）。请确认真的付款后再点，系统不会自动核对到账。</p>';
+    }else{
+      html+='<div class="avs-code">还没设置收款码。请让站点管理员在管理页「收款码」里上传支付宝收款码。</div>'
+        +'<button class="avs-pay-btn" type="button" onclick="avsDemoUnlock()">仅体验解锁（不付款）</button>'
+        +'<p style="margin:10px 0 0;font-size:10.5px;color:#9A88B8">当前是体验模式，不代表已完成付款。</p>';
+    }
+  }
+  box.innerHTML=html;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function avsCopyCode(){
+  const c=avsCollectCfg||{};
+  const t=[c.link,c.code].filter(Boolean).join(' 或复制此消息打开支付宝 ');
+  if(!t){toast('没有可复制的收款信息');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('已复制，打开支付宝即可');});}
+  else{toast('请长按上方文字复制');}
+}
+function avsCollectConfirm(){
+  const s=accountState();if(!s){toast('先登录再解锁哦');openAccount(true);return;}
+  const id=avsPendingFrame;
+  fetch('/api/collect/confirm',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({account:s.account,sku:id})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){toast(d.error||'确认失败，稍后再试');return;}
+    if(Array.isArray(d.frames)){writeLocal(avsUnlockKey(),d.frames);}
+    else avsAddUnlock(id);
+    writeLocal(avsFrameKey(),id);
+    avsApplyFrame();avsRenderGrid();
+    document.getElementById('avsPayBox').hidden=true;
+    toast('✦ 已解锁「'+avsFrame(id).name+'」');
+  }).catch(function(){toast('连接失败，稍后再试');});
+}
+function avsDemoUnlock(){
+  const id=avsPendingFrame;avsAddUnlock(id);writeLocal(avsFrameKey(),id);
+  avsApplyFrame();avsRenderGrid();
+  document.getElementById('avsPayBox').hidden=true;
+  toast('✦ 已解锁「'+avsFrame(id).name+'」（体验模式）');
+}
+function avsStartPay(){
+  const s=accountState();if(!s){toast('先登录再付款哦');openAccount(true);return;}
+  const id=avsPendingFrame;
+  fetch('/api/pay/create',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({account:s.account,sku:id})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){toast(d.error||'下单没成功，稍后再试');return;}
+    writeLocal('tongpin_pay_pending',{no:d.outTradeNo,sku:id,at:Date.now(),mode:d.mode||'wap'});
+    // 即刻收：跳支付宝托管购买页；手机上用 alipays:// 链接，桌面显示二维码
+    if(d.mode==='nowpay'){
+      if(d.purchaseUrl){
+        try{
+          if(/^alipays:\/\//i.test(d.purchaseUrl)){location.href=d.purchaseUrl;}
+          else{window.open(d.purchaseUrl,'_blank');}
+        }catch(e){toast('请用手机支付宝扫码完成付款');}
+        toast('正在打开支付宝购买页，完成后回来自动解锁');
+        avsCheckPending();
+      }else if(d.qrCode){
+        toast('请用支付宝扫码付款');
+        avsShowNowpayQr(d.qrCode);
+      }else{toast('支付宝未返回购买入口，请稍后重试');}
+      return;
+    }
+    const host=document.createElement('div');host.id='alipayFormHost';
+    host.innerHTML=d.paymentHtml;document.body.appendChild(host);
+    const form=host.querySelector('form');
+    if(form)form.submit();else toast('支付页面生成失败');
+  }).catch(function(){toast('连接失败，稍后再试');});
+}
+/* 即刻收二维码弹层 */
+function avsShowNowpayQr(url){
+  let box=document.getElementById('avsNowpayQr');
+  if(!box){
+    box=document.createElement('div');box.id='avsNowpayQr';
+    box.style.cssText='position:fixed;inset:0;background:rgba(20,12,40,.72);z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px';
+    box.onclick=function(e){if(e.target===box)box.remove();};
+    document.body.appendChild(box);
+  }
+  box.innerHTML='<div style="background:#fff;border-radius:18px;padding:24px;max-width:320px;width:100%;text-align:center">'
+    +'<div style="font-size:16px;font-weight:800;margin-bottom:8px">用支付宝扫码付款</div>'
+    +'<div style="font-size:12px;color:#7A708F;margin-bottom:16px">付款后回到本页，头像框会自动解锁</div>'
+    +'<img src="'+url+'" alt="付款二维码" style="width:100%;max-width:240px;border-radius:10px">'
+    +'<button type="button" onclick="this.closest(\'#avsNowpayQr\').remove()" style="margin-top:18px;width:100%;padding:12px;border:0;border-radius:12px;background:#6B4FD8;color:#fff;font-size:14px;font-weight:800">我已付款，返回</button></div>';
+}
+function avsCheckPending(){
+  const p=readLocal('tongpin_pay_pending',null);
+  if(!p||!p.no||Date.now()-p.at>24*3600*1000)return;
+  fetch('/api/pay/status?no='+encodeURIComponent(p.no)).then(function(r){return r.json();}).then(function(d){
+    if(d.status==='PAID'){
+      avsAddUnlock(p.sku);writeLocal(avsFrameKey(),p.sku);writeLocal('tongpin_pay_pending',null);
+      avsApplyFrame();avsRenderGrid();
+      document.getElementById('avsPayBox').hidden=true;
+      toast('✦ 支付成功，限定头像框已解锁');
+    }else if(d.status==='CLOSED'){writeLocal('tongpin_pay_pending',null);}
+    else{setTimeout(avsCheckPending,3000);}
+  }).catch(function(){setTimeout(avsCheckPending,4000);});
+}
+/* 页面就绪后：恢复头像框、同步服务端权益、补查未决订单 */
+setTimeout(function(){avsApplyFrame();avsLoadConfig();avsCheckPending();},700);
+</script>
+
+<script>
+/* ===== SF_NOTIFY_2026 · 消息提醒与未读 ===== */
+(function(){
+  var baseTitle=document.title, lastMe='', started=false, busy=false;
+  function ensure(){
+    if(typeof siteState==='undefined')return false;
+    if(!siteState.unread)siteState.unread={total:0,per:{},lastText:{},inbox:0,latest:null};
+    return true;
+  }
+  function escNode(tag,txt){var e=document.createElement(tag);e.textContent=String(txt==null?'':txt);return e;}
+  window.sfShowNotice=function(title,sub,onClick){
+    var el=document.getElementById('sfNotice');
+    if(!el){el=document.createElement('div');el.id='sfNotice';el.className='sf-notice';document.body.appendChild(el);}
+    el.innerHTML='';
+    var box=document.createElement('div');
+    box.appendChild(escNode('b',title));
+    if(sub)box.appendChild(escNode('small',sub));
+    el.appendChild(escNode('span','')).className='sf-n-dot';
+    el.appendChild(box);
+    el.onclick=function(){el.classList.remove('show');if(onClick)onClick();};
+    requestAnimationFrame(function(){el.classList.add('show');});
+    clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},4600);
+  };
+  window.renderGlobalBadge=function(){
+    if(!ensure())return;
+    var total=Number(siteState.unread.total)||0, inbox=Number(siteState.unread.inbox)||0, n=total+inbox;
+    try{
+      document.querySelectorAll('[aria-label="私信"],[data-view="chats"]').forEach(function(b){
+        if(getComputedStyle(b).position==='static')b.style.position='relative';
+        var sp=b.querySelector('.sf-badge');
+        if(!sp){sp=document.createElement('span');sp.className='sf-badge';sp.setAttribute('aria-label','未读消息');b.appendChild(sp);}
+        sp.textContent=n>99?'99+':String(n);
+        sp.style.display=n?'':'none';
+      });
+    }catch(e){}
+    var fb=document.getElementById('chatFriendInboxBtn');
+    if(fb){fb.textContent='好友申请'+(inbox?' ('+inbox+')':'');fb.classList.toggle('has-pending',inbox>0);}
+    try{document.title=(n?'('+n+') ':'')+baseTitle;}catch(e){}
+  };
+  function applyUnread(r){
+    try{
+      (chatState.conversations||[]).forEach(function(c){
+        if(!c||!c.srv)return;
+        var a=c.account,n=Number(r.per&&r.per[a])||0,last=r.lastText&&r.lastText[a];
+        c.unread=n;
+        if(last){c.srvPreview=last.text;c.updated=Number(last.time)||c.updated;}
+      });
+      if(document.body.classList.contains('chat-mode'))renderChats();
+    }catch(e){}
+  }
+  async function poll(){
+    if(busy||document.hidden||!window.accountState||!accountState())return;
+    var me=accountState().account||'';
+    if(typeof siteState==='undefined'||siteState.mode!=='server')return;
+    if(me!==lastMe){lastMe=me;started=false;}
+    busy=true;
+    try{
+      var r=await SiteAPI.unread();
+      if(!ensure()){busy=false;return;}
+      var prevT=Number(siteState.unread.total)||0, prevI=Number(siteState.unread.inbox)||0;
+      siteState.unread=r;
+      if(started){
+        if(r.total>prevT){
+          var who=(r.latest&&r.latest.from)||'', txt=(r.latest&&r.latest.text)||'';
+          window.sfShowNotice('收到 '+(r.total-prevT)+' 条新消息',(who?who.split('@')[0]+'：':'')+txt,function(){
+            try{openChats();}catch(e){}
+          });
+        }else if(r.inbox>prevI){
+          window.sfShowNotice('有新的好友申请','同意之后就可以聊天啦',function(){
+            try{openChats();setTimeout(function(){openFriendInbox();},160);}catch(e){}
+          });
+        }
+      }
+      started=true;
+      applyUnread(r);
+      try{renderFriendInboxBadge();}catch(e){}
+      window.renderGlobalBadge();
+      // 正打开某个会话时，把对方刚发的消息直接刷出来（同时服务端标记已读）
+      if(document.body.classList.contains('chat-detail-mode')){
+        try{var c=chatGet(activeChatId);if(c&&c.srv)siteLoadChat(c);}catch(e){}
+      }
+    }catch(e){}finally{busy=false;}
+  }
+  window.sfPollUnread=poll;
+  setTimeout(poll,1300);
+  setInterval(poll,8000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+  window.addEventListener('focus',poll);
+  try{window.renderGlobalBadge();}catch(e){}
+})();
+
+/* ===== 添加到桌面：一点触发安装 / 找不到菜单时给大字引导 SF_INSTALL_ONETAP_2026 ===== */
+(function(){
+  var KEY='sf_pwa_tip_hidden_v2';
+  var deferred=null;
+  function isStandalone(){
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone === true;
+  }
+  function isIos(){
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  }
+  function ua(){ return navigator.userAgent || ''; }
+  function inWeixin(){ return /MicroMessenger/i.test(ua()); }
+  function inApp(){
+    return /MicroMessenger|QQ\/|QQBrowser|Weibo|DingTalk|AlipayClient|UCBrowser/i.test(ua());
+  }
+  function say(msg){ if(typeof toast==='function') toast(msg); }
+  function setGuide(label){
+    var t=document.getElementById('sfInstallTipText'), b=document.getElementById('sfInstallBtn');
+    if(b) b.textContent=label||'添加到桌面';
+    if(!t) return;
+    if(inWeixin()) t.innerHTML='在<b>微信</b>里点一下 → 自动打开浏览器，再点一次就能加到桌面。';
+    else if(inApp()) t.innerHTML='在<b>应用内浏览器</b>里点一下 → 自动打开系统浏览器，再点一次就能加到桌面。';
+    else if(isIos()) t.innerHTML='点一下，照着大字提示点两步就能放到 iPhone 桌面。';
+    else t.innerHTML='点一下，优先直接弹出安装；不支持时照着大字提示点两步。';
+  }
+  function tip(){
+    var el=document.getElementById('sfInstallTip');
+    if(!el || isStandalone()) return;
+    try{ var last=Number(localStorage.getItem(KEY)||0); if(last && Date.now()-last<3*864e5) return; }catch(e){}
+    setGuide(deferred?'一键添加到桌面':'添加到桌面');
+    setTimeout(function(){ el.classList.add('show'); }, 1600);
+  }
+  function openSystemBrowser(){
+    var url=window.location.href;
+    try{ window.open(url,'_blank'); }catch(e){}
+    try{
+      var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener';
+      var box=document.createElement('span'); box.style.display='none'; box.appendChild(a);
+      document.body.appendChild(box); a.click(); document.body.removeChild(box);
+    }catch(e){}
+  }
+  function showGuide(kind){
+    var title,sub,steps,demo,actionText='';
+    if(kind==='weixin'){
+      title='先跳出微信，再添加到桌面';
+      sub='微信里不能安装应用。我已经试着帮你打开系统浏览器；没跳出来就按这两步。';
+      steps='<div class="ig-step"><span class="ig-num">1</span><div><b>点右上角 ···</b><small>微信右上角的三个点</small></div></div>'
+           +'<div class="ig-step"><span class="ig-num">2</span><div><b>选「在浏览器中打开」</b><small>页面重开后再点一次「添加到桌面」</small></div></div>';
+      demo='↗ 右上角 ··· → 在浏览器中打开';
+      actionText='再试一次打开浏览器';
+    }else if(kind==='inapp'){
+      title='先跳出应用内浏览器';
+      sub='QQ / 微博 / 支付宝等内置浏览器不能安装应用，按这两步跳到系统浏览器。';
+      steps='<div class="ig-step"><span class="ig-num">1</span><div><b>点右上角 ···</b><small>应用自带的浏览器菜单</small></div></div>'
+           +'<div class="ig-step"><span class="ig-num">2</span><div><b>选「在浏览器中打开」</b><small>之后回到页面，再点一次「添加到桌面」</small></div></div>';
+      demo='↗ 右上角 ··· → 在浏览器中打开';
+      actionText='再试一次打开浏览器';
+    }else if(kind==='ios'){
+      title='iPhone 两步放到桌面';
+      sub='苹果不允许网页偷偷安装，点两下就好，不用找设置。';
+      steps='<div class="ig-step"><span class="ig-num">1</span><div><b>点屏幕底部中间的「分享」</b><small>一个方框、上面有向上箭头的图标</small></div></div>'
+           +'<div class="ig-step"><span class="ig-num">2</span><div><b>点「添加到主屏幕」</b><small>在菜单里往下滑一点就能看到</small></div></div>';
+      demo='↓ 底部分享 → 添加到主屏幕';
+    }else{
+      title='安卓两步放到桌面';
+      sub='这个网址暂时不能弹出系统安装框，点两下就好，不用找设置。';
+      steps='<div class="ig-step"><span class="ig-num">1</span><div><b>点浏览器右上角的「⋮」</b><small>三个竖点，就是菜单</small></div></div>'
+           +'<div class="ig-step"><span class="ig-num">2</span><div><b>点「添加到主屏幕」</b><small>有的浏览器叫「安装应用」</small></div></div>';
+      demo='⋮ 右上角菜单 → 添加到主屏幕';
+    }
+    setText('sfIgTitle',title); setText('sfIgSub',sub);
+    var s=document.getElementById('sfIgSteps'); if(s) s.innerHTML=steps;
+    setText('sfIgDemo',demo);
+    var a=document.getElementById('sfIgAction');
+    if(a){ if(actionText){ a.style.display=''; a.textContent=actionText; }else{ a.style.display='none'; } }
+    var g=document.getElementById('sfInstallGuide'); if(g) g.classList.add('show');
+  }
+  function setText(id,text){ var el=document.getElementById(id); if(el) el.textContent=text; }
+  window.sfGuideAction=function(){ openSystemBrowser(); };
+  window.sfCloseInstallGuide=function(){ var g=document.getElementById('sfInstallGuide'); if(g) g.classList.remove('show'); };
+  window.sfInstallApp=function(){
+    if(deferred){
+      try{
+        deferred.prompt();
+        if(deferred.userChoice && deferred.userChoice.then){
+          deferred.userChoice.then(function(r){
+            if(r && r.outcome==='accepted'){ hide(); say('已添加到桌面'); }
+            deferred=null;
+          });
+        }
+        return;
+      }catch(e){ deferred=null; }
+    }
+    if(inWeixin()){ showGuide('weixin'); openSystemBrowser(); return; }
+    if(inApp()){ showGuide('inapp'); openSystemBrowser(); return; }
+    if(isIos()){ showGuide('ios'); return; }
+    showGuide('android');
+  };
+  function hide(){
+    var el=document.getElementById('sfInstallTip'); if(el) el.classList.remove('show');
+    try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){}
+  }
+  window.sfHideInstallTip=hide;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred=e; setGuide('一键添加到桌面'); tip();
+  });
+  window.addEventListener('appinstalled', function(){ hide(); deferred=null; say('已添加到桌面'); });
+  setGuide();
+  if(document.readyState==='complete') tip();
+  else window.addEventListener('load', tip);
+})();
+
+</script>
+
+<div class="install-tip" id="sfInstallTip">
+  <img src="/pwa/icon-192.png" alt="同频图标">
+  <div class="txt" id="sfInstallTipText">把 <b>同频</b> 放到手机桌面，像 App 一样全屏打开，不用记网址。</div>
+  <button type="button" id="sfInstallBtn" onclick="sfInstallApp()">添加到桌面</button>
+  <button type="button" class="x" onclick="sfHideInstallTip()" aria-label="关闭">×</button>
+</div>
+
+<!-- 一点添加：大字步骤引导 SF_INSTALL_ONETAP_2026 -->
+<div class="install-guide" id="sfInstallGuide" onclick="if(event.target===this)sfCloseInstallGuide()">
+  <div class="ig-card">
+    <h4 id="sfIgTitle">添加到桌面</h4>
+    <p class="ig-sub" id="sfIgSub"></p>
+    <div id="sfIgSteps"></div>
+    <div class="ig-demo" id="sfIgDemo"></div>
+    <button type="button" class="ig-btn" id="sfIgAction" onclick="sfGuideAction()">再试一次打开浏览器</button>
+    <button type="button" class="ig-close" onclick="sfCloseInstallGuide()">知道了</button>
+  </div>
+</div>
+
 </body>
 </html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>同频 · Vibe Pay 即刻收 · 开通步骤</title>
+<style>
+:root{--purple:#6B4FD8;--ink:#241C3A;--sub:#6F6784;--line:#E8E2F4;--warn:#C0392B;--warn-bg:#FFF3F0;--ok:#1E6B3A;--ok-bg:#EAF7EE;--blue:#2A66C9;--blue-bg:#EFF5FF}
+*{box-sizing:border-box}
+body{margin:0;background:#F7F5FC;color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:0 0 50px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,#6B4FD8,#9B7CE8);color:#fff;padding:26px 0 28px;margin-bottom:16px}
+header .wrap{padding-top:env(safe-area-inset-top)}
+h1{margin:0 0 6px;font-size:23px;font-weight:800}
+header p{margin:0;opacity:.92;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:10px}
+.n{flex:none;width:26px;height:26px;border-radius:9px;background:#F4F0FF;color:var(--purple);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.alert{background:var(--warn-bg);border:1px solid #F3C7BD;border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.good{background:var(--ok-bg);border:1px solid #BFE5CB;border-left:4px solid var(--ok);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.info{background:var(--blue-bg);border:1px solid #C9DCF8;border-left:4px solid var(--blue);border-radius:12px;padding:14px 16px;margin:12px 0 0}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step b{display:block;font-size:14px;margin-bottom:3px}
+.step span{color:var(--sub);font-size:13px}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:500px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#FAF8FF;color:var(--sub);font-weight:700}
+td:first-child{white-space:nowrap;font-weight:700;color:#3B3157;width:32%}
+code{background:#F3F0FA;color:#4B3A87;padding:2px 6px;border-radius:5px;font:12.5px Consolas,monospace;word-break:break-all}
+.btn{display:inline-block;background:var(--purple);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px;font-size:13.5px;font-weight:800;margin:6px 8px 6px 0}
+ul{margin:8px 0;padding-left:20px}li{margin:5px 0;font-size:13.5px}
+.small{font-size:12px;color:var(--sub)}
+@media(max-width:680px){.wrap{padding:0 12px}.card{padding:16px 14px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Vibe Pay 即刻收 · 开通步骤</h1>
+<p>给「同频」头像框装扮接上数字权益收款 · 2026-12-08</p>
+</div></header>
+
+<div class="wrap">
+
+<div class="good">
+<b>好消息：这条路不要求网站备案。</b>即刻收卖的是「数字权益」（你的头像框正好属于这类），不走网站支付，所以不需要等 ICP 备案。官方准入写明<b>支持支付宝个人账号</b>。<br>
+<span class="small">但它是「定向开放」——创作者独立接入需要申请进白名单，资格确认后才能开通。这一步要你本人向支付宝申请，我无法代做。</span>
+</div>
+
+<div class="card">
+<h2><span class="n">0</span>我已经做好的</h2>
+<ul>
+<li>服务器已新增即刻收接口：下单走 <code>alipay.aipay.nowpaydirect.purchase.create</code>，付款回来查 <code>purchase.consult</code>，<code>decision=ALLOW</code> 才自动解锁头像框。</li>
+<li>管理页「收款设置」已加即刻收填写区：开关、商品 ID、五个头像框的档位 ID。</li>
+<li>前端已支持：手机上跳支付宝购买页，电脑上显示二维码弹层，付款后自动回来查权益。</li>
+<li>原来的手机网站支付、收款码模式都保留，随时可切回，互不干扰。</li>
+<li>本地验证：后端 11/11、前端语法检查通过；升级脚本内嵌的服务器与页面都逐字节一致。</li>
+</ul>
+<div class="alert" style="margin:14px 0 0"><b>但服务器还是旧代码</b>——先把下载页第 ⑫ 项的 <code>一键接入VibePay即刻收_双击运行.bat</code> 下载到服务器电脑双击运行，看到 <code>OK1 / OK2 / OK3 / OK4 / OK5(True)</code> 才生效。脚本会自动备份，万一出问题可用 <code>server.js.bak_before_nowpay</code> 还原。</div>
+</div>
+
+<div class="card">
+<h2><span class="n">1</span>你本人要做的三步</h2>
+<div class="step"><div class="dot">1</div><div><b>申请独立接入资格（白名单）</b><span>打开 <a href="https://aipay.alipay.com/products/vibe-pay" target="_blank">Vibe Pay 官网</a>，点「应用创作者接入」→「为自己的应用直接接入」→ 找到「申请接入」留资入口，说明：应用是同频兴趣搭子网站、售卖头像框数字装扮、个人开发者。官方确认资格后会联系你开通。</span></div></div>
+<div class="step"><div class="dot">2</div><div><b>在「即刻收」小程序签约、建商品</b><span>支付宝 App 搜索「<b>即刻收</b>」小程序 → 完成认证与签约 → 创建商品（比如「同频头像框」）→ 收费模式选<b>一次性买断</b> → 配置档位和价格（可对应现在的 ¥1 / ¥2 / ¥3）→ 提交审核，等商品状态变成可售。</span></div></div>
+<div class="step"><div class="dot">3</div><div><b>复制商品 ID 和档位 ID</b><span>在商品详情页复制 <code>out_product_id</code>（形如 <code>np_d_f83a7c91</code>）；如果建了多个档位，再复制每个档位的 <code>sku_id</code>（形如 <code>S0806000200863003</code>）。</span></div></div>
+<div class="info"><b>关于价格</b>：即刻收的价格在小程序里配，应用不传价格。你现在网站里写的 ¥1~¥3 只是展示，实际收款金额以小程序档位为准，两边要配一致。</div>
+</div>
+
+<div class="card">
+<h2><span class="n">2</span>拿到 ID 后怎么填</h2>
+<div class="tbl-scroll"><table>
+<tr><th>位置</th><th>填什么</th></tr>
+<tr><td>管理页入口</td><td><code>http://47.114.121.11:3000/admin.html</code> → 登录 →「收款设置」→ 往下找到「Vibe Pay 即刻收」</td></tr>
+<tr><td>启用开关</td><td>勾「启用即刻收（优先于普通支付）」</td></tr>
+<tr><td>商品 ID</td><td>填第 3 步复制的 <code>out_product_id</code></td></tr>
+<tr><td>五个档位 ID</td><td>五个头像框各填各的 <code>sku_id</code>；只建了一个商品就只填「极光流光」，其余留空——留空的用户会在购买页自己选档位</td></tr>
+<tr><td>应用密钥</td><td>上面的 AppID / 应用私钥 / 支付宝公钥照旧填好（即刻收也要用它们签名）</td></tr>
+<tr><td>沙箱开关</td><td>即刻收走正式网关，<b>不要勾沙箱</b></td></tr>
+</table></div>
+<p class="small" style="margin-top:12px">点「保存即刻收设置」后立即生效，不用重启。用户点付款 → 跳支付宝托管购买页 → 付款回来自动查权益解锁。</p>
+</div>
+
+<div class="card">
+<h2><span class="n">3</span>常见问题</h2>
+<div class="tbl-scroll"><table>
+<tr><th>问题</th><th>说明</th></tr>
+<tr><td>要备案吗</td><td>即刻收卖数字权益，不走网站支付，官方文档未要求 ICP 备案；但支付宝仍会审核你的应用和商品内容</td></tr>
+<tr><td>要营业执照吗</td><td>官方准入写明支持支付宝个人账号；独立接入需申请白名单，具体以审核结果为准</td></tr>
+<tr><td>钱到哪</td><td>到你签约账号的支付宝余额。首次签约未满 90 天的，资金次日结算</td></tr>
+<tr><td>费率</td><td>JSAPI 支付 0.6%~1% + 即刻收商品经营 0.4%，以开通协议为准</td></tr>
+<tr><td>付款后没解锁</td><td>系统每 3 秒查一次权益，最多查 24 小时；稍等即可。若一直没解锁，去即刻收小程序确认订单状态</td></tr>
+<tr><td>想换回原来的</td><td>取消「启用即刻收」勾选即可切回手机网站支付；也可以关掉真实收款用收款码</td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<h2><span class="n">4</span>网址速查</h2>
+<div class="tbl-scroll"><table>
+<tr><th>用途</th><th>地址</th></tr>
+<tr><td>网站</td><td><code>http://47.114.121.11:3000</code></td></tr>
+<tr><td>管理页</td><td><code>http://47.114.121.11:3000/admin.html</code></td></tr>
+<tr><td>Vibe Pay 官网</td><td><a href="https://aipay.alipay.com/products/vibe-pay" target="_blank">https://aipay.alipay.com/products/vibe-pay</a></td></tr>
+<tr><td>即刻收接入文档</td><td><a href="https://aipay.alipay.com/docs/vibe-pay/nowpay/direct/nowpay-direct.html" target="_blank">https://aipay.alipay.com/docs/vibe-pay/nowpay/direct/nowpay-direct.html</a></td></tr>
+<tr><td>脚本下载</td><td><code>https://samefreq-mobile-fix.app.workbuddy.host/?sharecode=56FDF7M63C</code> 第 ⑫ 项</td></tr>
+</table></div>
+</div>
+
+</div>
+</body>
+</html>

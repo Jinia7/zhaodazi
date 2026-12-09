@@ -1,9 +1,13 @@
 同频 · 找搭子 / SAME FREQ
 
 项目入口
-- index.html：最新响应式 UI，含首页、帖子广场、我的；广场为无缝叠色气泡版。
+- index.html：最新用户版 UI（首页、广场、我的、登录、好友、聊天、头像装扮与支付），已对齐最新后端接口。
 - ui/：各次 UI 版本。
-- deploy/：原业务前端与 Node.js 后端，包含邮箱验证码、共享帖子与私信接口。
+- deploy/：业务前端与 Node.js 后端；server.js 为最新完整版（邮箱验证码、好友、聊天、支付/收款、管理接口）。
+- deploy/admin/：线上安装工具与下载页（一键复制修复命令、脚本载荷、备案/收款说明）。
+- deploy/offline-package/：离线部署包（双击部署；data.seed.json 仅含活动种子数据）。
+- deploy/mobile/：手机端修复版页面。
+- scripts/install/：一键安装脚本（双击运行，Base64 自解压）。
 - scripts/：Windows 部署/升级脚本，含历史版本；不要按文件名随意执行旧脚本。
 - archive/pages/：原始与历史业务网页。
 - previews/：手机及电脑预览图。
@@ -17,7 +21,7 @@
 4. SMTP 可使用环境变量 SMTP_HOST、SMTP_PORT、SMTP_SECURE、SMTP_USER、SMTP_PASS、SMTP_FROM；示例见 deploy/.env.example（Node 不会自动加载该文件，需由启动环境注入）。
 
 重要边界
-- 最新 UI 与原业务前后端是分开的版本，尚未完成全部整合。
+- index.html 已与 deploy/server.js 的最新接口对齐；ui/、archive/ 中的历史版本可能仍对应旧接口。
 - 最新 UI 发帖仅保存在当前浏览器，不代表线上共享社区。
 - 上传 GitHub 不等于部署 Node 后端；GitHub Pages 只能承载静态页面。
 - 仓库活动资料为历史设计材料，未持续验证排期与票价。

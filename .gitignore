@@ -21,3 +21,12 @@ previews/_dom_tmp.html
 
 # 原件含明文服务器远程桌面凭据，不入库；仓库内改放脱敏副本
 docs/0_先看这里.txt
+
+# 测试缓存与临时校验产物（体积大、含本机浏览数据，永不入库）
+*_test/
+_verify*.html
+_sync_verify*.html
+_live_*.html
+*.bak
+*.bak_before_*
+*.bak_*
