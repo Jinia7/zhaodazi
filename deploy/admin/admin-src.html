@@ -113,7 +113,7 @@ button,input{font:inherit}
   <div class="list" id="list"></div>
   <div id="payPanel" class="payform hide">
     <h3>✦ 收款设置</h3>
-    <p class="tip">填好下面三项，网站上的「用支付宝付款」就会真正跳到支付宝收银台；没填之前是体验模式，不会扣钱。<br>想先跑通流程，可勾选「沙箱」，用支付宝开放平台提供的沙箱应用和密钥测试，不涉及真钱。</p>
+    <p class="tip">配置应用密钥、收款账号、已签约支付产品以及通知和返回地址后，方可发起付款。保存配置不代表签约完成或联调通过。<br>想先跑通流程，可勾选「沙箱」，用支付宝开放平台提供的沙箱应用和密钥测试，不涉及真钱。</p>
     <div id="payState" class="paystate off">正在读取当前状态…</div>
     <label>应用 ID（appId）</label>
     <input type="text" id="payAppId" placeholder="例如 2021000000000000" autocomplete="off">
@@ -121,8 +121,12 @@ button,input{font:inherit}
     <textarea id="payPriv" placeholder="粘贴应用私钥，可带 -----BEGIN PRIVATE KEY----- 头尾；留空表示沿用已保存的"></textarea>
     <label>支付宝公钥（用于校验付款结果）</label>
     <textarea id="payPub" placeholder="粘贴支付宝公钥；留空表示沿用已保存的"></textarea>
-    <label>收款账号 ID（sellerId，可留空）</label>
-    <input type="text" id="paySeller" placeholder="可留空">
+    <label>收款账号 ID（sellerId，正式环境必填）</label>
+    <input type="text" id="paySeller" placeholder="正式环境填写支付宝 PID">
+    <label>已签约的支付产品</label>
+    <select id="payMethod"><option value="alipay.trade.wap.pay">手机网站支付（H5）</option><option value="alipay.trade.page.pay">电脑网站支付（网页收款）</option></select>
+    <label>异步通知地址</label><input type="url" id="payNotify" placeholder="https://你的域名/api/pay/notify">
+    <label>付款返回地址</label><input type="url" id="payReturn" placeholder="https://你的域名/pay/return">
     <div class="row">
       <label><input type="checkbox" id="paySandbox"> 使用沙箱环境</label>
       <button type="button" onclick="savePayCfg()">保存并启用</button>
@@ -131,9 +135,9 @@ button,input{font:inherit}
     <p class="tip" style="margin:16px 0 0">正式收款需要你的支付宝账号在开放平台创建应用并完成「手机网站支付」签约。保存后立即生效，不用重启，也不会改动邮箱配置和管理密码。</p>
 
     <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
-    <h3 style="margin-top:0">✦ Vibe Pay 即刻收（卖数字权益，无需网站备案）</h3>
-    <p class="tip">在支付宝 App 搜索「<b>即刻收</b>」小程序，完成认证签约、创建商品后，从商品详情复制商品 ID 和档位 ID 填在下面。启用后用户付款会跳支付宝托管购买页，付款回来自动查权益解锁。<br><b>这一步必须本人操作</b>，商品 ID 由你的支付宝账号生成，别人拿不到。</p>
-    <div class="row"><label><input type="checkbox" id="nowpayEnabled"> 启用即刻收（优先于普通支付）</label></div>
+    <h3 style="margin-top:0">✦ Vibe Pay 即刻收（需单独接入）</h3>
+    <p class="tip">本次接入使用网站支付。本区仅保留历史配置供关闭或迁移；开启即刻收会停用当前收款入口，需要另行按官方产品文档接入。</p>
+    <div class="row"><label><input type="checkbox" id="nowpayEnabled"> 历史即刻收配置（当前未核验，保持关闭）</label></div>
     <label>商品 ID（out_product_id）</label>
     <input type="text" id="nowpayProduct" placeholder="例如 np_d_f83a7c91" autocomplete="off">
     <p class="tip" style="margin:10px 0 14px">五个头像框的档位 ID（sku_id），从即刻收商品详情里复制；留空的档位会让用户在购买页自己选。</p>
@@ -146,9 +150,9 @@ button,input{font:inherit}
   </div>
   <div id="collectPanel" class="payform hide">
     <h3>✦ 我的收款码</h3>
-    <p class="tip">把你的支付宝收款码图片传上来，用户点限定头像框时会看到它，扫码付款后点「我已付款」即可解锁。<br>这个方式<strong>不需要签约、不需要域名备案、今天就能用</strong>；但系统无法自动确认钱是否到账，需要你自己留意收款记录。</p>
+    <p class="tip">本区仅保留历史收款码配置，不用于头像框付款。头像框统一通过网站支付，经支付宝通知验签或服务端查单确认到账后解锁。</p>
     <div id="collectState" class="paystate off">正在读取…</div>
-    <label>启用收款码（关掉则回到体验模式）</label>
+    <label>历史收款码配置（不作为支付确认）</label>
     <div class="row"><label><input type="checkbox" id="colEnabled"> 启用</label></div>
     <label>收款码图片（支付宝 App → 收付款 → 收款码，截图后上传）</label>
     <input type="file" id="colQrFile" accept="image/*" onchange="colPickQr(this)" style="font-size:12px;margin-bottom:8px">
@@ -157,7 +161,7 @@ button,input{font:inherit}
     <input type="text" id="colCode" placeholder="例如 x:/M MF7716 $134" autocomplete="off">
     <input type="text" id="colLink" placeholder="可选：收款链接 https://..." autocomplete="off" style="margin-top:8px">
     <label>给付款用户的提示（可选）</label>
-    <input type="text" id="colNote" placeholder="例如：付款后截图发我，或直接在页面点我已付款" autocomplete="off">
+    <input type="text" id="colNote" placeholder="历史收款说明" autocomplete="off">
     <div class="row" style="margin-top:16px">
       <button type="button" onclick="saveCollectCfg()">保存收款码</button>
       <button type="button" class="ghost" onclick="clearCollectCfg()">清除收款码</button>
@@ -209,6 +213,9 @@ function loadPayCfg(){
     $('payAppId').value=d.appId||'';
     $('paySeller').value=d.sellerId||'';
     $('paySandbox').checked=!!d.sandbox;
+    $('payMethod').value=d.payMethod||'alipay.trade.wap.pay';
+    $('payNotify').value=d.notifyUrl||'';
+    $('payReturn').value=d.returnUrl||'';
     var np=d.nowpay||{};
     $('nowpayEnabled').checked=!!np.enabled;
     $('nowpayProduct').value=np.productId||'';
@@ -216,20 +223,20 @@ function loadPayCfg(){
     $('npAurora').value=sm.aurora||'';$('npGalaxy').value=sm.galaxy||'';
     $('npGold').value=sm.gold||'';$('npNeon').value=sm.neon||'';$('npBloom').value=sm.bloom||'';
     if(d.envLocked)payState(d.configured,'当前密钥由服务器环境变量提供，网页修改不会覆盖它。');
-    else if(d.configured)payState(true,'✓ 真实收款已开启（'+(d.sandbox?'沙箱':'正式')+'环境）。用户点付款会跳转支付宝收银台。');
-    else payState(false,'○ 当前是体验模式：付款按钮只做预览，不会真的扣钱。补齐 appId、应用私钥、支付宝公钥即可开启。');
+    else if(d.configured)payState(true,'支付配置完整（'+(d.sandbox?'沙箱':'正式')+'环境），请完成对应环境联调。');
+    else payState(false,d.error||'收款配置不完整，尚未开放付款。');
   }).catch(function(){payState(false,'读取失败，请刷新重试');});
 }
 function savePayCfg(){
   var body={appId:$('payAppId').value.trim(),privateKey:$('payPriv').value.trim(),
     alipayPublicKey:$('payPub').value.trim(),sellerId:$('paySeller').value.trim(),
-    sandbox:$('paySandbox').checked};
+    sandbox:$('paySandbox').checked,payMethod:$('payMethod').value,notifyUrl:$('payNotify').value.trim(),returnUrl:$('payReturn').value.trim()};
   payState(false,'正在保存…');
   fetch('/api/admin/pay-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(function(r){return r.json();}).then(function(d){
       if(!d.ok){payState(false,d.error||'保存失败');return;}
       $('payPriv').value='';$('payPub').value='';
-      payState(d.configured,d.configured?'✓ 已保存，真实收款已开启。回到网站刷新即可看到付款按钮。':'✓ 已保存，但还缺密钥，目前仍是体验模式。');
+      payState(d.configured,d.message||'已保存，请检查配置并完成联调。');
       toast('收款设置已保存');
     }).catch(function(){payState(false,'保存失败，请重试');});
 }
@@ -243,15 +250,15 @@ function saveNowpayCfg(){
     .then(function(r){return r.json();}).then(function(d){
       if(!d.ok){payState(false,d.error||'保存失败');return;}
       var on=body.nowpay.enabled&&body.nowpay.productId;
-      payState(true,on?'✓ 即刻收已启用。用户付款会跳支付宝托管购买页，回来自动查权益解锁。':'✓ 已保存。勾选启用并填商品 ID 后生效。');
+      payState(false,on?'已保存历史配置；即刻收尚未核验，请取消启用，使用网站支付。':'已关闭即刻收，请检查网站支付配置。');
       toast('即刻收设置已保存');
     }).catch(function(){payState(false,'保存失败，请重试');});
 }
 function clearPayCfg(){
-  if(!confirm('确定关闭真实收款、回到体验模式吗？'))return;
+  if(!confirm('确定关闭支付宝收款吗？'))return;
   fetch('/api/admin/pay-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clear:true})})
     .then(function(r){return r.json();}).then(function(d){
-      payState(false,d.ok?'已关闭真实收款，现在是体验模式。':(d.error||'操作失败'));
+      payState(false,d.ok?'已关闭支付宝收款。':(d.error||'操作失败'));
     });
 }
 function loadData(){

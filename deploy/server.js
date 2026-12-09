@@ -1,10 +1,11 @@
-// SF_WAP_PAY_2026 / SF_NOWPAY_2026 - 支持「手机网站支付」与 Vibe Pay「即刻收」两种收款模式
+// 支付宝网页收款：电脑网站支付 / 手机网站支付，服务端核验后发放头像框权益。
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const tls = require('tls');
 const crypto = require('crypto');
 const https = require('https');
+const paymentSecurity = require('./payment-security');
 
 const PORT = Number(process.env.PORT || 3000);
 const ADMIN_PORT = Number(process.env.ADMIN_PORT || 3001);
@@ -361,7 +362,7 @@ function smtpProbe(cfg){
 function cors(res){
   res.setHeader('Access-Control-Allow-Origin','*');
   res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers','Content-Type');
+  res.setHeader('Access-Control-Allow-Headers','Content-Type,Authorization');
 }
 function json(res, code, obj){
   res.writeHead(code, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
@@ -399,11 +400,11 @@ const PAY_GW_SANDBOX = 'https://openapi-sandbox.dl.alipaydev.com/gateway.do';
 
 // 商品与价格由服务端定义，前端传入的金额一律不采信
 const FRAME_SKUS = {
-  aurora: {name:'极光流光', price:'1.00', desc:'双色光环缓缓流动'},
-  galaxy: {name:'星河碎钻', price:'2.00', desc:'细闪星点环绕'},
-  gold:   {name:'鎏金细边', price:'3.00', desc:'暖金描边与柔光'},
-  neon:   {name:'霓虹脉冲', price:'2.00', desc:'冷暖渐变呼吸光'},
-  bloom:  {name:'花信风',   price:'1.00', desc:'柔粉花瓣轻环'}
+  aurora: {name:'极光流光', price:'6.00', desc:'双色光环缓缓流动'},
+  galaxy: {name:'星河碎钻', price:'6.00', desc:'细闪星点环绕'},
+  gold:   {name:'鎏金细边', price:'6.00', desc:'暖金描边与柔光'},
+  neon:   {name:'霓虹脉冲', price:'6.00', desc:'冷暖渐变呼吸光'},
+  bloom:  {name:'花信风',   price:'6.00', desc:'柔粉花瓣轻环'}
 };
 
 function payCfg(){
@@ -418,10 +419,10 @@ function payCfg(){
   };
   const sandboxRaw = pick('ALIPAY_SANDBOX', c.sandbox);
   const sandbox = sandboxRaw ? /^(1|true|yes)$/i.test(sandboxRaw) : true;
-  // 默认走手机网站支付；如需电脑网站支付可在配置里设 payMethod
-  const method = pick('ALIPAY_METHOD', c.payMethod) || 'alipay.trade.wap.pay';
+  // 默认走电脑网站支付；已签约手机网站支付时在配置里设 payMethod。
+  const method = pick('ALIPAY_METHOD', c.payMethod) || 'alipay.trade.page.pay';
   const appId = pick('AIPAY_APP_ID', c.appId);
-  const privateKey = pick('AIPAY_PRIVATE_KEY', c.privateKey);
+  const privateKey = pick('AIPAY_PRIVATE_PKCS_KEY', '') || pick('AIPAY_PRIVATE_KEY', c.privateKey);
   const alipayPublicKey = pick('AIPAY_ALIPAY_PUBLIC_KEY', c.alipayPublicKey);
   // ===== Vibe Pay 即刻收（数字权益收款，不走网站支付）SF_NOWPAY_2026 =====
   // 开启条件：配置里 nowpay.enabled=true 且填了 nowpay.productId
@@ -431,7 +432,7 @@ function payCfg(){
     productId: pick('SF_NOWPAY_PRODUCT_ID', nowpayRaw.productId),
     skuMap: (nowpayRaw.skuMap && typeof nowpayRaw.skuMap === 'object') ? nowpayRaw.skuMap : {}
   };
-  return {
+  const cfg = {
     appId, privateKey, alipayPublicKey, method,
     sellerId: pick('ALIPAY_SELLER_ID', c.sellerId),
     sandbox,
@@ -439,8 +440,15 @@ function payCfg(){
     notifyUrl: pick('ALIPAY_NOTIFY_URL', c.notifyUrl),
     returnUrl: pick('ALIPAY_RETURN_URL', c.returnUrl),
     nowpay,
-    ready: !!(appId && privateKey && alipayPublicKey)
+    ready: false
   };
+  cfg.error = paymentSecurity.validatedConfig(cfg);
+  if (!cfg.error) {
+    try { crypto.createPrivateKey(payPrivatePem(privateKey)); crypto.createPublicKey(payPublicPem(alipayPublicKey)); }
+    catch { cfg.error = '密钥格式不正确，请检查应用私钥和支付宝公钥'; }
+  }
+  cfg.ready = !cfg.error;
+  return cfg;
 }
 function payKeyPem(raw, kind){
   const s = String(raw||'').trim();
@@ -465,9 +473,7 @@ function payPublicPem(raw){
   return payKeyPem(s, 'public');
 }
 function paySignString(params){
-  return Object.keys(params)
-    .filter(k => k !== 'sign' && k !== 'sign_type' && params[k] !== '' && params[k] !== undefined && params[k] !== null)
-    .sort().map(k => k + '=' + params[k]).join('&');
+  return paymentSecurity.canonical(params);
 }
 function paySign(params, cfg){
   return crypto.createSign('RSA-SHA256').update(paySignString(params),'utf8')
@@ -475,7 +481,8 @@ function paySign(params, cfg){
 }
 function payVerifySign(params, cfg){
   try {
-    return crypto.createVerify('RSA-SHA256').update(paySignString(params),'utf8')
+    if (params.sign_type !== 'RSA2') return false;
+    return crypto.createVerify('RSA-SHA256').update(paymentSecurity.canonical(params, true),'utf8')
       .verify(payPublicPem(cfg.alipayPublicKey), String(params.sign||''), 'base64');
   } catch(e){ return false; }
 }
@@ -502,6 +509,7 @@ function payPageForm(cfg, order, returnUrl, notifyUrl){
     out_trade_no: order.outTradeNo,
     total_amount: order.amount,
     subject: order.subject,
+    timeout_express: '30m',
     product_code: isWap ? 'QUICK_WAP_WAY' : 'FAST_INSTANT_TRADE_PAY'
   };
   if (isWap && returnUrl) biz.quit_url = returnUrl;   // 手机网站支付：中途退出返回地址
@@ -526,7 +534,8 @@ function payGatewayRequest(cfg, method, biz){
       headers: {'Content-Type':'application/x-www-form-urlencoded;charset=utf-8','Content-Length':Buffer.byteLength(body)}
     }, res => {
       let raw = ''; res.setEncoding('utf8');
-      res.on('data', c => raw += c);
+      res.on('error', reject);
+      res.on('data', c => { raw += c; if (raw.length > 1048576) res.destroy(new Error('gateway response too large')); });
       res.on('end', () => {
         try {
           const outer = JSON.parse(raw);
@@ -565,55 +574,12 @@ function payGatewayRequest(cfg, method, biz){
 function payOrderNo(){
   return 'SF' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString('hex').toUpperCase();
 }
-// ===== Vibe Pay 即刻收：获取购买入口 SF_NOWPAY_2026 =====
-// 在「即刻收」小程序签约建商品后拿到 productId / sku_id，填进管理页即可
-function nowpayBizId(cfg, sku){
-  const m = cfg.nowpay && cfg.nowpay.skuMap;
-  return (m && (m[sku] || m['*'])) || '';
-}
-function nowpayCreate(cfg, order, returnUrl){
-  const biz = {
-    out_request_no: order.outTradeNo,              // 幂等号，与订单号一致，重试不换号
-    out_product_id: cfg.nowpay.productId,
-    external_buyer_id: normAccount(order.account), // 与登录账号绑定，付款后据此查权益
-    callback_url: returnUrl || undefined
-  };
-  const skuId = nowpayBizId(cfg, order.sku);
-  if (skuId) biz.sku_id = skuId;
-  Object.keys(biz).forEach(k => { if (biz[k] === undefined) delete biz[k]; });
-  // 即刻收固定走正式网关，签名方式与现有 RSA2 一致
-  const callCfg = Object.assign({}, cfg, {gateway: PAY_GW_PROD, sandbox: false});
-  return payGatewayRequest(callCfg, 'alipay.aipay.nowpaydirect.purchase.create', biz).then(r => {
-    const rp = r.response || {};
-    if (!r.verified) throw new Error('支付结果校验未通过');
-    if (rp.code !== '10000') throw new Error(rp.sub_msg || rp.msg || '下单失败');
-    if (!rp.purchase_url && !rp.purchase_qr_code) throw new Error('支付宝未返回购买入口');
-    return {purchaseUrl: rp.purchase_url || '', qrCode: rp.purchase_qr_code || '', expireTime: rp.expire_time || ''};
-  });
-}
-// 查权益：decision=ALLOW 才说明用户已购买，付款页返回后必须重新查
-function nowpayConsult(cfg, account){
-  const biz = {
-    out_product_id: cfg.nowpay.productId,
-    external_buyer_id: normAccount(account)
-  };
-  const callCfg = Object.assign({}, cfg, {gateway: PAY_GW_PROD, sandbox: false});
-  return payGatewayRequest(callCfg, 'alipay.aipay.nowpaydirect.purchase.consult', biz).then(r => {
-    const rp = r.response || {};
-    if (!r.verified) return {allowed:false, pending:true};
-    if (rp.code !== '10000') return {allowed:false, pending:false, error:rp.sub_msg || rp.msg || ''};
-    return {
-      allowed: rp.decision === 'ALLOW',
-      pending: rp.decision !== 'ALLOW' && rp.decision !== 'DENY',
-      decision: rp.decision,
-      validUntil: rp.valid_until || ''
-    };
-  });
-}
 function payGrant(data, order, tradeNo){
   const acc = normAccount(order.account);
-  if (!(data.entitlements||[]).some(e => e && normAccount(e.account) === acc && e.sku === order.sku)) {
-    data.entitlements.push({account:acc, sku:order.sku, outTradeNo:order.outTradeNo, tradeNo:tradeNo||'', time:Date.now()});
+  if (!(data.entitlements||[]).some(e => e && normAccount(e.account) === acc && e.sku === order.sku
+    && e.appId === order.appId && e.sandbox === order.sandbox)) {
+    data.entitlements.push({account:acc, sku:order.sku, outTradeNo:order.outTradeNo, tradeNo:tradeNo||'',
+      appId:order.appId, sandbox:order.sandbox, time:Date.now()});
   }
   if (order.status !== 'PAID') { order.status = 'PAID'; order.paidAt = Date.now(); order.tradeNo = tradeNo||''; }
 }
@@ -624,7 +590,7 @@ function readFormBody(req, cb){
   let body = '';
   req.on('data', c => { body += c; if (body.length > 1e6) req.destroy(); });
   req.on('end', () => {
-    const out = {};
+    const out = Object.create(null);
     try { new URLSearchParams(body).forEach((v,k) => { out[k] = v; }); } catch(e){}
     cb(out);
   });
@@ -647,7 +613,7 @@ function payReturnPage(){
     + '<div class="s" id="st">查询中…</div><a href="/">返回同频 ↗</a></div>'
     + '<script>(function(){var q=new URLSearchParams(location.search);var no=q.get("no");'
     + 'if(!no){document.getElementById("st").textContent="未找到订单，可返回同频重新选择";return;}'
-    + 'var n=0;function tick(){fetch("/api/pay/status?no="+encodeURIComponent(no)).then(function(r){return r.json();})'
+    + 'var n=0;function tick(){fetch("/api/pay/status?no="+encodeURIComponent(no),{headers:{Authorization:"Bearer "+((JSON.parse(localStorage.getItem("tongpin_account:me")||"null")||{}).token||"")},cache:"no-store"}).then(function(r){return r.json();})'
     + '.then(function(d){if(d.status==="PAID"){document.getElementById("st").textContent="✓ 已解锁，回到同频就能用啦";return;}'
     + 'if(++n<40){setTimeout(tick,2000);}else{document.getElementById("st").textContent="还没查到付款记录，稍后回同频再看看";}})'
     + '.catch(function(){if(++n<40)setTimeout(tick,2000);});}tick();})();<\/script></body></html>';
@@ -666,7 +632,10 @@ const server = http.createServer((req, res) => {
     return json(res, 200, {enabled: emailEnabled(), resendAfterSeconds: 60});
   }
 
-  if(urlPath === '/api/data' && req.method === 'GET') return json(res, 200, load());
+  if(urlPath === '/api/data' && req.method === 'GET') {
+    const {orders, entitlements, ...publicData} = load();
+    return json(res, 200, publicData);
+  }
 
 
   // ===== SF_COLLECT_QR_2026 · 收款码方案（个人收款码 / 吱口令，无需签约） =====
@@ -684,23 +653,8 @@ const server = http.createServer((req, res) => {
       skus:Object.keys(FRAME_SKUS).map(k=>Object.assign({id:k}, FRAME_SKUS[k]))});
   }
   if (urlPath === '/api/collect/confirm' && req.method === 'POST') {
-    return readBody(req, obj => {
-      const me = normAccount(obj && (obj.account||obj.me));
-      const sku = String(obj && obj.sku || '');
-      if (!me || !FRAME_SKUS[sku]) return json(res,400,{ok:false,error:'参数有误'});
-      const data = load();
-      let ent = data.entitlements.filter(e=>e && normAccount(e.account)===me && e.sku===sku);
-      if (!ent.length) {
-        const no='COLLECT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
-        data.entitlements.push({account:me, sku:sku, outTradeNo:no, tradeNo:'', method:'collect', time:Date.now()});
-        data.orders.push({outTradeNo:no, account:me, sku:sku,
-          subject:'同频 · '+FRAME_SKUS[sku].name+' 头像框', amount:FRAME_SKUS[sku].price,
-          status:'COLLECT_CONFIRMED', method:'collect', time:Date.now()});
-        save(data);
-      }
-      return json(res,200,{ok:true, frames:data.entitlements
-        .filter(e=>e && normAccount(e.account)===me).map(e=>e.sku)});
-    });
+    return json(res, 409, {ok:false,error:'付款需由支付宝确认，请使用支付宝付款入口'});
+
   }
   // ===== 支付宝 AI 付 · 收款 =====
   if (urlPath === '/api/pay/config' && req.method === 'GET') {
@@ -711,49 +665,44 @@ const server = http.createServer((req, res) => {
     });
   }
   if (urlPath === '/api/pay/entitlements' && req.method === 'GET') {
-    const me = normAccount(u.searchParams.get('me') || '');
+    const me = paymentSecurity.sessionAccount(req.headers.authorization, secret());
+    if (!me) return json(res,401,{ok:false,error:'请重新用邮箱验证码登录'});
     const data = load();
     return json(res, 200, {ok:true, frames: (data.entitlements||[])
+      .filter(e => e && (data.orders||[]).some(o => o.outTradeNo === e.outTradeNo && o.status === 'PAID'
+        && o.appId === payCfg().appId && o.sandbox === payCfg().sandbox))
       .filter(e => e && normAccount(e.account) === me).map(e => e.sku)});
   }
   if (urlPath === '/api/pay/create' && req.method === 'POST') {
     return readBody(req, obj => {
       const cfg = payCfg();
-      const me = normAccount(obj && (obj.account || obj.me));
+      const me = paymentSecurity.sessionAccount(req.headers.authorization, secret());
+      if (!me) return json(res,401,{ok:false,error:'请重新用邮箱验证码登录'});
       const sku = String(obj && obj.sku || '');
-      if (!me || !FRAME_SKUS[sku]) return json(res,400,{ok:false,error:'参数有误'});
+      if (!Object.hasOwn(FRAME_SKUS, sku)) return json(res,400,{ok:false,error:'参数有误'});
       if (!cfg.ready) return json(res,200,{ok:false,configured:false,error:'收款能力尚未开通'});
       const data = load();
       // 已解锁不重复收费
-      if ((data.entitlements||[]).some(e => e && normAccount(e.account)===me && e.sku===sku))
+      if ((data.entitlements||[]).some(e => e && normAccount(e.account)===me && e.sku===sku
+        && data.orders.some(o => o.outTradeNo === e.outTradeNo && o.status === 'PAID' && o.appId === cfg.appId && o.sandbox === cfg.sandbox)))
         return json(res,200,{ok:false,already:true,error:'这款已经解锁了'});
       // 同款存在待支付订单时复用，避免重复下单
-      let order = (data.orders||[]).find(o => o && normAccount(o.account)===me && o.sku===sku && o.status==='PENDING');
+      let order = (data.orders||[]).find(o => o && normAccount(o.account)===me && o.sku===sku && o.status==='PENDING'
+        && o.appId === cfg.appId && o.sandbox === cfg.sandbox && o.amount === FRAME_SKUS[sku].price);
       if (!order) {
         order = {
           outTradeNo: payOrderNo(), account: me, sku: sku,
           subject: '同频 · '+FRAME_SKUS[sku].name+' 头像框',
-          amount: FRAME_SKUS[sku].price, status: 'PENDING', time: Date.now()
+          amount: FRAME_SKUS[sku].price, status: 'PENDING', time: Date.now(),
+          appId:cfg.appId, sandbox:cfg.sandbox
         };
         data.orders.push(order); save(data);
       }
-      const host = String(req.headers.host || '');
-      const base = (cfg.returnUrl ? cfg.returnUrl.replace(/\?.*$/,'') : (host ? 'http://'+host+'/pay/return' : ''));
+      const base = cfg.returnUrl;
       const returnUrl = base ? base + (base.indexOf('?')>=0 ? '&' : '?') + 'no=' + encodeURIComponent(order.outTradeNo) : '';
-      // 即刻收模式：返回购买链接/二维码，由前端跳转支付宝托管购买页
-      if (cfg.nowpay && cfg.nowpay.enabled && cfg.nowpay.productId) {
-        if (!cfg.ready) return json(res,200,{ok:false,configured:false,error:'即刻收还缺应用密钥，请先在收款设置里填好'});
-        return nowpayCreate(cfg, order, returnUrl).then(r => {
-          return json(res,200,{ok:true, mode:'nowpay', outTradeNo:order.outTradeNo,
-            amount:order.amount, sandbox:false, purchaseUrl:r.purchaseUrl,
-            qrCode:r.qrCode, expireTime:r.expireTime});
-        }).catch(e => {
-          return json(res,200,{ok:false,error:'即刻收下单失败：'+e.message});
-        });
-      }
       try {
         const html = payPageForm(cfg, order, returnUrl, cfg.notifyUrl);
-        return json(res,200,{ok:true, mode:'wap', outTradeNo:order.outTradeNo, amount:order.amount,
+        return json(res,200,{ok:true, mode:cfg.method === 'alipay.trade.wap.pay' ? 'wap' : 'page', outTradeNo:order.outTradeNo, amount:order.amount,
           sandbox:cfg.sandbox, paymentHtml:html});
       } catch(e) {
         return json(res,200,{ok:false,error:'下单失败：'+e.message});
@@ -761,37 +710,33 @@ const server = http.createServer((req, res) => {
     });
   }
   if (urlPath === '/api/pay/status' && req.method === 'GET') {
+    const me = paymentSecurity.sessionAccount(req.headers.authorization, secret());
+    if (!me) return json(res,401,{ok:false,error:'请重新用邮箱验证码登录'});
     const no = String(u.searchParams.get('no') || '');
     const data = load();
-    const order = (data.orders||[]).find(o => o && o.outTradeNo === no);
+    const order = (data.orders||[]).find(o => o && o.outTradeNo === no && normAccount(o.account) === me);
     if (!order) return json(res,200,{ok:false,status:'UNKNOWN',error:'订单不存在'});
-    if (order.status === 'PAID') return json(res,200,{ok:true,status:'PAID',sku:order.sku});
     const cfg = payCfg();
+    if (order.appId !== cfg.appId || order.sandbox !== cfg.sandbox) return json(res,409,{ok:false,error:'订单环境已切换，请返回重新选择'});
+    if (order.status === 'PAID') return json(res,200,{ok:true,status:'PAID',sku:order.sku,sandbox:order.sandbox});
+    if (order.status === 'CLOSED') return json(res,200,{ok:true,status:'CLOSED'});
     if (!cfg.ready) return json(res,200,{ok:true,status:'PENDING'});
-    // 即刻收：查的是用户权益，decision=ALLOW 才算付款成功
-    if (cfg.nowpay && cfg.nowpay.enabled && cfg.nowpay.productId) {
-      return nowpayConsult(cfg, order.account).then(r => {
-        if (r.allowed) {
-          const d2 = load();
-          const o2 = (d2.orders||[]).find(o => o && o.outTradeNo === no);
-          if (o2) { payGrant(d2, o2, 'NOWPAY'); save(d2); }
-          return json(res,200,{ok:true,status:'PAID',sku:order.sku});
-        }
-        return json(res,200,{ok:true,status: r.decision==='DENY' ? 'CLOSED':'PENDING', decision:r.decision||''});
-      }).catch(e => json(res,200,{ok:true,status:'PENDING',error:String(e.message||e)}));
-    }
     payGatewayRequest(cfg, 'alipay.trade.query', {out_trade_no:no}).then(r => {
       const rp = r.response || {};
-      const ok = r.verified && rp.code === '10000' && paidStatus(rp.trade_status)
-        && String(rp.total_amount) === String(order.amount)
-        && (!rp.seller_id || !cfg.sellerId || String(rp.seller_id) === String(cfg.sellerId));
+      const valid = r.verified && rp.code === '10000' && paymentSecurity.matches(order, rp, cfg, false);
+      const ok = valid && paidStatus(rp.trade_status);
       if (ok) {
         const d2 = load();
         const o2 = (d2.orders||[]).find(o => o && o.outTradeNo === no);
-        if (o2) { payGrant(d2, o2, String(rp.trade_no||'')); save(d2); }
-        return json(res,200,{ok:true,status:'PAID',sku:order.sku});
+        if (!o2 || o2.status === 'CLOSED') return json(res,200,{ok:true,status:'CLOSED'});
+        payGrant(d2, o2, String(rp.trade_no||'')); save(d2);
+        return json(res,200,{ok:true,status:'PAID',sku:order.sku,sandbox:order.sandbox});
       }
-      return json(res,200,{ok:true,status:rp.trade_status==='TRADE_CLOSED'?'CLOSED':'PENDING',
+      if (valid && rp.trade_status === 'TRADE_CLOSED') {
+        const latest=load(), target=latest.orders.find(o=>o.outTradeNo===no);
+        if (target && target.status === 'PENDING') { target.status='CLOSED'; save(latest); }
+      }
+      return json(res,200,{ok:true,status:valid && rp.trade_status==='TRADE_CLOSED'?'CLOSED':'PENDING',
         verified:r.verified, tradeStatus:rp.trade_status||''});
     }).catch(e => json(res,200,{ok:true,status:'UNKNOWN',error:String(e.message||e)}));
     return;
@@ -802,14 +747,19 @@ const server = http.createServer((req, res) => {
       const plain = text => { res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'}); res.end(text); };
       if (!cfg.ready || !payVerifySign(params, cfg)) { console.warn('[pay] 通知验签失败'); return plain('fail'); }
       if (String(params.app_id||'') !== cfg.appId) return plain('fail');
-      if (cfg.sellerId && params.seller_id && String(params.seller_id) !== String(cfg.sellerId)) return plain('fail');
-      // 退款 / 关单 / 分账通知不得判定为付款成功
-      if (!paidStatus(params.trade_status) || params.out_biz_no || params.gmt_refund || params.refund_fee) return plain('success');
+      if (cfg.sellerId && String(params.seller_id||'') !== String(cfg.sellerId)) return plain('fail');
       const no = String(params.out_trade_no||'');
       const data = load();
       const order = (data.orders||[]).find(o => o && o.outTradeNo === no);
       if (!order) return plain('success');
-      if (String(params.total_amount) !== String(order.amount)) return plain('fail');
+      if (!paymentSecurity.matches(order, params, cfg, true)) return plain('fail');
+      if (params.trade_status === 'TRADE_CLOSED') {
+        order.status='CLOSED';
+        data.entitlements=data.entitlements.filter(e=>e.outTradeNo!==no);
+        save(data); return plain('success');
+      }
+      // 退款 / 关单 / 分账通知不得判定为付款成功，延迟的成功通知不得复活已关闭订单。
+      if (!paidStatus(params.trade_status) || params.out_biz_no || params.gmt_refund || params.refund_fee || order.status==='CLOSED') return plain('success');
       payGrant(data, order, String(params.trade_no||''));   // 幂等
       save(data);
       return plain('success');
@@ -910,6 +860,7 @@ const server = http.createServer((req, res) => {
       const email = normalizeEmail(obj && obj.account);
       if(!email) return json(res,200,{ok:false,error:'请先填写有效邮箱'});
       const r = consumeCode(email, obj && obj.code, 'login');
+      if (r.ok) r.token = paymentSecurity.issueSession(email, secret());
       return json(res,200,r);
     });
   }
@@ -1123,7 +1074,9 @@ const server = http.createServer((req, res) => {
   }
 
   if(urlPath === '/api/reset' && req.method === 'POST'){
-    fs.writeFileSync(DATA_FILE, JSON.stringify(SEED,null,2),'utf8');
+    if (!adminOK(req)) return json(res,401,{ok:false,error:'请先登录管理员'});
+    const live = load();
+    save({...SEED, orders:live.orders, entitlements:live.entitlements});
     return json(res,200,{ok:true,posts:SEED.posts.length});
   }
 
@@ -1206,7 +1159,7 @@ const server = http.createServer((req, res) => {
     return json(res,200,{ok:true, configured:cfg.ready, sandbox:cfg.sandbox,
       appId:cfg.appId, hasPrivateKey:!!cfg.privateKey, hasPublicKey:!!cfg.alipayPublicKey,
       sellerId:cfg.sellerId, notifyUrl:cfg.notifyUrl, returnUrl:cfg.returnUrl,
-      gateway:cfg.gateway, envLocked,
+      gateway:cfg.gateway, payMethod:cfg.method, error:cfg.error, envLocked,
       nowpay:{enabled:!!(cfg.nowpay&&cfg.nowpay.enabled),
         productId:(cfg.nowpay&&cfg.nowpay.productId)||'',
         skuMap:(cfg.nowpay&&cfg.nowpay.skuMap)||{}}});
@@ -1226,6 +1179,11 @@ const server = http.createServer((req, res) => {
       put('appId', obj&&obj.appId);
       put('privateKey', obj&&obj.privateKey);
       put('alipayPublicKey', obj&&obj.alipayPublicKey);
+      if (obj && obj.payMethod !== undefined) {
+        if (!['alipay.trade.page.pay','alipay.trade.wap.pay'].includes(obj.payMethod))
+          return json(res,400,{ok:false,error:'支付产品不支持'});
+        al.payMethod = obj.payMethod;
+      }
       if (obj && obj.sellerId!==undefined) al.sellerId = String(obj.sellerId||'').trim();
       if (obj && obj.sandbox!==undefined) al.sandbox = !!obj.sandbox;
       if (obj && obj.gateway!==undefined) al.gateway = String(obj.gateway||'').trim();
@@ -1258,11 +1216,17 @@ const server = http.createServer((req, res) => {
       const ready = payCfg().ready;
       console.log('[pay] 收款配置已保存, ready =', ready);
       return json(res,200,{ok:true, configured:ready,
-        message: ready ? '真实收款已开启' : '还缺密钥，目前仍是体验模式'});
+        message: ready ? '支付配置完整，请进行联调验证' : payCfg().error});
     });
   }
 
-  let file = urlPath==='/' ? 'index.html' : decodeURIComponent(urlPath).replace(/^\//,'');
+  let file;
+  try { file = urlPath==='/' ? 'index.html' : decodeURIComponent(urlPath).replace(/^\//,''); }
+  catch { res.writeHead(400); return res.end('Bad request'); }
+  // 仅托管公开页面和 PWA 素材；配置、密钥、数据库和后端源码不得通过静态路由下载。
+  if (!/^(index(?:_legacy)?\.html|setup\.html|mobile\/index\.html|pwa\/(?:manifest\.json|icon-(?:192|512)\.png))$/.test(file)) {
+    res.writeHead(404); return res.end('Not found');
+  }
   const fp=path.resolve(ROOT,file);
   if(!fp.startsWith(ROOT)||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){
     res.writeHead(404); res.end('Not found'); return;
@@ -1273,7 +1237,7 @@ const server = http.createServer((req, res) => {
 
 
 // ===== 管理端口（3001）：独立页面 + 密码会话 + 只读数据，与用户端口完全隔离 =====
-const ADMIN_HTML = Buffer.from('PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InpoLUNOIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCxpbml0aWFsLXNjYWxlPTEsdmlld3BvcnQtZml0PWNvdmVyIj4KPHRpdGxlPuWQjOmikSDCtyDnrqHnkIblkI7lj7A8L3RpdGxlPgo8c3R5bGU+Cjpyb290ey0tYmc6I0ZCRkFGODstLWNhcmQ6I2ZmZjstLWluazojMjQyMTFGOy0tc3ViOiM4QzdBNjc7LS1saW5lOiNFQUUyRDg7LS1wdXI6IzZCNEZEODstLWNvcmFsOiNGQzYzNUE7LS1vazojMUU2QjNBOy0tc2hhZG93OjAgOHB4IDMwcHggcmdiYSg2MCw0MCwyMCwuMDYpfQoqe2JveC1zaXppbmc6Ym9yZGVyLWJveDstd2Via2l0LXRhcC1oaWdobGlnaHQtY29sb3I6dHJhbnNwYXJlbnR9CmJvZHl7bWFyZ2luOjA7YmFja2dyb3VuZDp2YXIoLS1iZyk7Y29sb3I6dmFyKC0taW5rKTtmb250OjE1cHgvMS42IC1hcHBsZS1zeXN0ZW0sQmxpbmtNYWNTeXN0ZW1Gb250LCJQaW5nRmFuZyBTQyIsIk1pY3Jvc29mdCBZYUhlaSIsc2Fucy1zZXJpZn0KYnV0dG9uLGlucHV0e2ZvbnQ6aW5oZXJpdH0KLmhpZGV7ZGlzcGxheTpub25lIWltcG9ydGFudH0KLyog55m75b2VICovCiNsb2dpbnttaW4taGVpZ2h0OjEwMGR2aDtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7cGFkZGluZzoyNHB4fQoubG9naW4tY2FyZHt3aWR0aDptaW4oMTAwJSw0MDBweCk7YmFja2dyb3VuZDp2YXIoLS1jYXJkKTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MjRweDtwYWRkaW5nOjM0cHggMjhweDtib3gtc2hhZG93OnZhcigtLXNoYWRvdyl9Ci5sb2dpbi1iYWRnZXtkaXNwbGF5OmlubGluZS1mbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtnYXA6OHB4O2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjgwMDtjb2xvcjp2YXIoLS1wdXIpO2JhY2tncm91bmQ6I0VGRUFGRjtib3JkZXItcmFkaXVzOjk5OXB4O3BhZGRpbmc6NnB4IDEzcHg7bGV0dGVyLXNwYWNpbmc6LjVweH0KLmxvZ2luLWNhcmQgaDF7Zm9udC1zaXplOjI3cHg7bGV0dGVyLXNwYWNpbmc6LS44cHg7bWFyZ2luOjE4cHggMCA0cHh9Ci5sb2dpbi1jYXJkIHAuc3Vie2NvbG9yOnZhcigtLXN1Yik7Zm9udC1zaXplOjEzcHg7bWFyZ2luOjAgMCAyNnB4fQoubG9naW4tY2FyZCBsYWJlbHtkaXNwbGF5OmJsb2NrO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDttYXJnaW46MCAwIDhweH0KLmxvZ2luLWNhcmQgaW5wdXRbdHlwZT1wYXNzd29yZF17d2lkdGg6MTAwJTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MTJweDtiYWNrZ3JvdW5kOiNGRkZDRjc7cGFkZGluZzoxM3B4IDE0cHg7b3V0bGluZTowO2NvbG9yOnZhcigtLWluayl9Ci5sb2dpbi1jYXJkIGlucHV0W3R5cGU9cGFzc3dvcmRdOmZvY3Vze2JvcmRlci1jb2xvcjp2YXIoLS1wdXIpfQoubG9naW4tY2FyZCBidXR0b257d2lkdGg6MTAwJTttYXJnaW4tdG9wOjE4cHg7Ym9yZGVyOjA7Ym9yZGVyLXJhZGl1czo5OTlweDtiYWNrZ3JvdW5kOnZhcigtLWluayk7Y29sb3I6I2ZmZjtmb250LXdlaWdodDo3MDA7cGFkZGluZzoxNHB4O2N1cnNvcjpwb2ludGVyfQoubG9naW4tbXNne2NvbG9yOnZhcigtLWNvcmFsKTtmb250LXNpemU6MTJweDttaW4taGVpZ2h0OjE4cHg7bWFyZ2luLXRvcDoxMHB4fQoubG9naW4tZm9vdHtmb250LXNpemU6MTFweDtjb2xvcjp2YXIoLS1zdWIpO21hcmdpbi10b3A6MjJweDtsaW5lLWhlaWdodDoxLjh9Ci8qIOmdouadvyAqLwojcGFuZWx7bWF4LXdpZHRoOjk0MHB4O21hcmdpbjowIGF1dG87cGFkZGluZzoyNnB4IDE4cHggNjBweH0KLnRvcHtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2dhcDoxMnB4O2ZsZXgtd3JhcDp3cmFwO21hcmdpbi1ib3R0b206MjJweH0KLmJyYW5ke2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjExcHh9Ci5icmFuZCAub3Jie3dpZHRoOjQwcHg7aGVpZ2h0OjQwcHg7Ym9yZGVyLXJhZGl1czoxM3B4O2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KDEzNWRlZywjNkI0RkQ4LCM5QjdCRkYpO2Rpc3BsYXk6Z3JpZDtwbGFjZS1pdGVtczpjZW50ZXI7Y29sb3I6I2ZmZjtmb250LXNpemU6MjBweDtib3gtc2hhZG93OjAgNnB4IDE4cHggcmdiYSgxMDcsNzksMjE2LC4yOCl9Ci5icmFuZCBoMXtmb250LXNpemU6MjBweDttYXJnaW46MDtsZXR0ZXItc3BhY2luZzotLjRweH0KLmJyYW5kIHNtYWxse2Rpc3BsYXk6YmxvY2s7Zm9udC1zaXplOjExcHg7Y29sb3I6dmFyKC0tc3ViKTtmb250LXdlaWdodDo1MDB9Ci50b3AtYWN0aW9uc3tkaXNwbGF5OmZsZXg7Z2FwOjhweH0KLmJ0bntib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JhY2tncm91bmQ6dmFyKC0tY2FyZCk7Ym9yZGVyLXJhZGl1czo5OTlweDtwYWRkaW5nOjlweCAxNXB4O2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtjdXJzb3I6cG9pbnRlcjtjb2xvcjp2YXIoLS1pbmspfQouYnRuOmFjdGl2ZXt0cmFuc2Zvcm06c2NhbGUoLjk3KX0KLmJ0bi5kYW5nZXJ7Y29sb3I6dmFyKC0tY29yYWwpO2JvcmRlci1jb2xvcjojRjVEMkNFfQouc3RhdHN7ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczpyZXBlYXQoMywxZnIpO2dhcDoxMnB4O21hcmdpbi1ib3R0b206MjJweH0KLnN0YXR7YmFja2dyb3VuZDp2YXIoLS1jYXJkKTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MThweDtwYWRkaW5nOjE4cHg7Ym94LXNoYWRvdzp2YXIoLS1zaGFkb3cpfQouc3RhdCBzbWFsbHtkaXNwbGF5OmJsb2NrO2NvbG9yOnZhcigtLXN1Yik7Zm9udC1zaXplOjExcHg7Zm9udC13ZWlnaHQ6NzAwO21hcmdpbi1ib3R0b206NnB4fQouc3RhdCBie2ZvbnQtc2l6ZTozMHB4O2xldHRlci1zcGFjaW5nOi0xcHg7bGluZS1oZWlnaHQ6MX0KLnN0YXQucHVyIGJ7Y29sb3I6dmFyKC0tcHVyKX0uc3RhdC5jb3JhbCBie2NvbG9yOnZhcigtLWNvcmFsKX0KLnRhYnN7ZGlzcGxheTpmbGV4O2dhcDo2cHg7YmFja2dyb3VuZDojRjFFQkUzO2JvcmRlci1yYWRpdXM6MTRweDtwYWRkaW5nOjVweDttYXJnaW4tYm90dG9tOjE2cHg7b3ZlcmZsb3cteDphdXRvfQoudGFicyBidXR0b257ZmxleDoxO21pbi13aWR0aDo3NnB4O2JvcmRlcjowO2JhY2tncm91bmQ6dHJhbnNwYXJlbnQ7Ym9yZGVyLXJhZGl1czoxMHB4O3BhZGRpbmc6MTBweCA4cHg7Zm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO2NvbG9yOnZhcigtLXN1Yik7Y3Vyc29yOnBvaW50ZXI7d2hpdGUtc3BhY2U6bm93cmFwfQoudGFicyBidXR0b24ub257YmFja2dyb3VuZDp2YXIoLS1jYXJkKTtjb2xvcjp2YXIoLS1pbmspO2JveC1zaGFkb3c6MCAycHggOHB4IHJnYmEoNjAsNDAsMjAsLjA3KX0KLmxpc3R7ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjtnYXA6MTBweH0KLml0ZW17YmFja2dyb3VuZDp2YXIoLS1jYXJkKTtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MTZweDtwYWRkaW5nOjE1cHggMTdweDtib3gtc2hhZG93OnZhcigtLXNoYWRvdyl9Ci5pdGVtIGgze21hcmdpbjowIDAgNXB4O2ZvbnQtc2l6ZToxNXB4O2xpbmUtaGVpZ2h0OjEuNDtvdmVyZmxvdy13cmFwOmFueXdoZXJlfQouaXRlbSAubWV0YXtmb250LXNpemU6MTEuNXB4O2NvbG9yOnZhcigtLXN1Yik7ZGlzcGxheTpmbGV4O2dhcDoxMHB4O2ZsZXgtd3JhcDp3cmFwfQouaXRlbSAuY29udGVudHtmb250LXNpemU6MTIuNXB4O2NvbG9yOiM1QTUxNDk7bWFyZ2luLXRvcDo5cHg7cGFkZGluZzoxMHB4IDEycHg7YmFja2dyb3VuZDojRkFGN0YyO2JvcmRlci1yYWRpdXM6MTBweDt3aGl0ZS1zcGFjZTpwcmUtd3JhcDtvdmVyZmxvdy13cmFwOmFueXdoZXJlfQoudGFne2Rpc3BsYXk6aW5saW5lLWJsb2NrO2ZvbnQtc2l6ZToxMHB4O2ZvbnQtd2VpZ2h0OjgwMDtwYWRkaW5nOjNweCA5cHg7Ym9yZGVyLXJhZGl1czo5OTlweDtiYWNrZ3JvdW5kOiNFRkVBRkY7Y29sb3I6dmFyKC0tcHVyKX0KLnRhZy5jb3JhbHtiYWNrZ3JvdW5kOiNGRkVERUI7Y29sb3I6dmFyKC0tY29yYWwpfQoudGFnLm9re2JhY2tncm91bmQ6I0U0RjRFOTtjb2xvcjp2YXIoLS1vayl9Ci5lbXB0eXt0ZXh0LWFsaWduOmNlbnRlcjtjb2xvcjp2YXIoLS1zdWIpO3BhZGRpbmc6NTBweCAyMHB4O2ZvbnQtc2l6ZToxM3B4fQouZW1wdHkgYntkaXNwbGF5OmJsb2NrO2ZvbnQtc2l6ZToxNXB4O2NvbG9yOnZhcigtLWluayk7bWFyZ2luLWJvdHRvbTo2cHh9Ci5lcnJ7YmFja2dyb3VuZDojRkZFREVCO2NvbG9yOiNBMzNCMzE7Ym9yZGVyOjFweCBzb2xpZCAjRjVEMkNFO2JvcmRlci1yYWRpdXM6MTJweDtwYWRkaW5nOjEycHggMTRweDtmb250LXNpemU6MTIuNXB4O21hcmdpbi1ib3R0b206MTZweH0KLnRvYXN0e3Bvc2l0aW9uOmZpeGVkO2xlZnQ6NTAlO2JvdHRvbToyNnB4O3RyYW5zZm9ybTp0cmFuc2xhdGVYKC01MCUpO2JhY2tncm91bmQ6dmFyKC0taW5rKTtjb2xvcjojZmZmO3BhZGRpbmc6MTFweCAyMHB4O2JvcmRlci1yYWRpdXM6OTk5cHg7Zm9udC1zaXplOjEzcHg7ei1pbmRleDo5O2JveC1zaGFkb3c6MCA4cHggMjRweCByZ2JhKDAsMCwwLC4yKX0KQG1lZGlhKG1heC13aWR0aDo2MDBweCl7LnN0YXRze2dhcDo4cHh9LnN0YXR7cGFkZGluZzoxNHB4fS5zdGF0IGJ7Zm9udC1zaXplOjI0cHh9LnRvcHtwYWRkaW5nOjAgMnB4fX0KLyog5pS25qy+6K6+572uICovCi5wYXlmb3Jte2JhY2tncm91bmQ6dmFyKC0tY2FyZCk7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTtib3JkZXItcmFkaXVzOjE4cHg7cGFkZGluZzoyMHB4O2JveC1zaGFkb3c6dmFyKC0tc2hhZG93KTttYXgtd2lkdGg6NzIwcHh9Ci5wYXlmb3JtIGgze21hcmdpbjowIDAgNnB4O2ZvbnQtc2l6ZToxNnB4fQoucGF5Zm9ybSBwLnRpcHtjb2xvcjp2YXIoLS1zdWIpO2ZvbnQtc2l6ZToxMnB4O21hcmdpbjowIDAgMTRweDtsaW5lLWhlaWdodDoxLjc1fQoucGF5Zm9ybSBsYWJlbHtkaXNwbGF5OmJsb2NrO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDttYXJnaW46MTJweCAwIDZweH0KLnBheWZvcm0gaW5wdXRbdHlwZT10ZXh0XSwucGF5Zm9ybSB0ZXh0YXJlYXt3aWR0aDoxMDAlO2JvcmRlcjoxcHggc29saWQgdmFyKC0tbGluZSk7Ym9yZGVyLXJhZGl1czoxMnB4O2JhY2tncm91bmQ6I0ZGRkRGOTtwYWRkaW5nOjExcHggMTNweDtvdXRsaW5lOjA7Y29sb3I6dmFyKC0taW5rKTtmb250LXNpemU6MTIuNXB4fQoucGF5Zm9ybSB0ZXh0YXJlYXttaW4taGVpZ2h0OjcycHg7cmVzaXplOnZlcnRpY2FsO2ZvbnQtZmFtaWx5OnVpLW1vbm9zcGFjZSxDb25zb2xhcyxtb25vc3BhY2U7d29yZC1icmVhazpicmVhay1hbGx9Ci5wYXlmb3JtIGlucHV0W3R5cGU9dGV4dF06Zm9jdXMsLnBheWZvcm0gdGV4dGFyZWE6Zm9jdXN7Ym9yZGVyLWNvbG9yOnZhcigtLXB1cil9Ci5wYXlmb3JtIC5yb3d7ZGlzcGxheTpmbGV4O2dhcDoxMHB4O2FsaWduLWl0ZW1zOmNlbnRlcjtmbGV4LXdyYXA6d3JhcDttYXJnaW4tdG9wOjE2cHh9Ci5wYXlmb3JtIC5yb3cgbGFiZWx7bWFyZ2luOjA7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtnYXA6NnB4O2ZvbnQtd2VpZ2h0OjYwMH0KLnBheWZvcm0gYnV0dG9ue2JvcmRlcjowO2JvcmRlci1yYWRpdXM6OTk5cHg7YmFja2dyb3VuZDp2YXIoLS1pbmspO2NvbG9yOiNmZmY7Zm9udC13ZWlnaHQ6NzAwO3BhZGRpbmc6MTFweCAyMHB4O2N1cnNvcjpwb2ludGVyO2ZvbnQtc2l6ZToxM3B4fQoucGF5Zm9ybSBidXR0b24uZ2hvc3R7YmFja2dyb3VuZDojRUZFQUY2O2NvbG9yOnZhcigtLWluayl9Ci5wYXlzdGF0ZXttYXJnaW46NHB4IDAgMTRweDtwYWRkaW5nOjExcHggMTRweDtib3JkZXItcmFkaXVzOjEycHg7Zm9udC1zaXplOjEyLjVweDtsaW5lLWhlaWdodDoxLjZ9Ci5wYXlzdGF0ZS5vbntiYWNrZ3JvdW5kOiNFNEY0RTk7Y29sb3I6IzFFNkIzQX0ucGF5c3RhdGUub2Zme2JhY2tncm91bmQ6I0ZGRURFQjtjb2xvcjojQTMzQjMxfQo8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8ZGl2IGlkPSJsb2dpbiI+CiAgPGRpdiBjbGFzcz0ibG9naW4tY2FyZCI+CiAgICA8c3BhbiBjbGFzcz0ibG9naW4tYmFkZ2UiPuKXjyDnrqHnkIblkI7lj7Agwrcg5LuF6ZmQ566h55CG5ZGYPC9zcGFuPgogICAgPGgxPuWQjOmikeaJvuaQreWtkDwvaDE+CiAgICA8cCBjbGFzcz0ic3ViIj7mlbDmja7nrqHnkIblhaXlj6Mgwrcg5LiO55So5oi3572R56uZ5YiG56a7PC9wPgogICAgPGZvcm0gaWQ9ImxvZ2luRm9ybSI+CiAgICAgIDxsYWJlbCBmb3I9InB3Ij7nrqHnkIblr4bnoIE8L2xhYmVsPgogICAgICA8aW5wdXQgaWQ9InB3IiB0eXBlPSJwYXNzd29yZCIgYXV0b2NvbXBsZXRlPSJjdXJyZW50LXBhc3N3b3JkIiBwbGFjZWhvbGRlcj0i6L6T5YWl566h55CG5ZGY5a+G56CBIj4KICAgICAgPGRpdiBjbGFzcz0ibG9naW4tbXNnIiBpZD0ibG9naW5Nc2ciPjwvZGl2PgogICAgICA8YnV0dG9uIHR5cGU9InN1Ym1pdCI+6L+b5YWl5ZCO5Y+wIOKGkjwvYnV0dG9uPgogICAgPC9mb3JtPgogICAgPHAgY2xhc3M9ImxvZ2luLWZvb3QiPuatpOerr+WPo+S7heS+m+euoeeQhuWRmOafpeeci+ermeeCueaVsOaNruOAgjxicj7ov57nu63ovpPplJnkvJrmmoLml7bplIHlrprvvIzor7fli7/lnKjlhazlhbHorr7lpIfnmbvlvZXjgII8L3A+CiAgPC9kaXY+CjwvZGl2PgoKPGRpdiBpZD0icGFuZWwiIGNsYXNzPSJoaWRlIj4KICA8ZGl2IGNsYXNzPSJ0b3AiPgogICAgPGRpdiBjbGFzcz0iYnJhbmQiPgogICAgICA8ZGl2IGNsYXNzPSJvcmIiPuKcpjwvZGl2PgogICAgICA8ZGl2PjxoMT7mlbDmja7mpoLop4g8L2gxPjxzbWFsbCBpZD0ic2l0ZUluZm8iPuWQjOmikeaJvuaQreWtkCDCtyDnrqHnkIblkI7lj7A8L3NtYWxsPjwvZGl2PgogICAgPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJ0b3AtYWN0aW9ucyI+CiAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgb25jbGljaz0ibG9hZERhdGEoKSI+5Yi35paw5pWw5o2uPC9idXR0b24+CiAgICAgIDxidXR0b24gY2xhc3M9ImJ0biBkYW5nZXIiIG9uY2xpY2s9ImxvZ291dCgpIj7pgIDlh7rnmbvlvZU8L2J1dHRvbj4KICAgIDwvZGl2PgogIDwvZGl2PgogIDxkaXYgaWQ9ImVyckJveCI+PC9kaXY+CiAgPGRpdiBjbGFzcz0ic3RhdHMiPgogICAgPGRpdiBjbGFzcz0ic3RhdCBwdXIiPjxzbWFsbD7luJblrZDmgLvmlbA8L3NtYWxsPjxiIGlkPSJzdFBvc3RzIj7igJQ8L2I+PC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJzdGF0Ij48c21hbGw+5rOo5YaM55So5oi3PC9zbWFsbD48YiBpZD0ic3RVc2VycyI+4oCUPC9iPjwvZGl2PgogICAgPGRpdiBjbGFzcz0ic3RhdCBjb3JhbCI+PHNtYWxsPuengeS/oea2iOaBrzwvc21hbGw+PGIgaWQ9InN0TXNncyI+4oCUPC9iPjwvZGl2PgogIDwvZGl2PgogIDxkaXYgY2xhc3M9InRhYnMiPgogICAgPGJ1dHRvbiBjbGFzcz0ib24iIGRhdGEtdD0icG9zdHMiIG9uY2xpY2s9InN3aXRjaFRhYigncG9zdHMnKSI+5biW5a2QPC9idXR0b24+CiAgICA8YnV0dG9uIGRhdGEtdD0idXNlcnMiIG9uY2xpY2s9InN3aXRjaFRhYigndXNlcnMnKSI+55So5oi3PC9idXR0b24+CiAgICA8YnV0dG9uIGRhdGEtdD0ibXNncyIgb25jbGljaz0ic3dpdGNoVGFiKCdtc2dzJykiPua2iOaBrzwvYnV0dG9uPgogICAgPGJ1dHRvbiBkYXRhLXQ9InBheSIgb25jbGljaz0ic3dpdGNoVGFiKCdwYXknKSI+5pS25qy+6K6+572uPC9idXR0b24+CiAgICA8YnV0dG9uIGRhdGEtdD0iY29sbGVjdCIgb25jbGljaz0ic3dpdGNoVGFiKCdjb2xsZWN0JykiPuaUtuasvueggTwvYnV0dG9uPgogIDwvZGl2PgogIDxkaXYgY2xhc3M9Imxpc3QiIGlkPSJsaXN0Ij48L2Rpdj4KICA8ZGl2IGlkPSJwYXlQYW5lbCIgY2xhc3M9InBheWZvcm0gaGlkZSI+CiAgICA8aDM+4pymIOaUtuasvuiuvue9rjwvaDM+CiAgICA8cCBjbGFzcz0idGlwIj7loavlpb3kuIvpnaLkuInpobnvvIznvZHnq5nkuIrnmoTjgIznlKjmlK/ku5jlrp3ku5jmrL7jgI3lsLHkvJrnnJ/mraPot7PliLDmlK/ku5jlrp3mlLbpk7blj7DvvJvmsqHloavkuYvliY3mmK/kvZPpqozmqKHlvI/vvIzkuI3kvJrmiaPpkrHjgII8YnI+5oOz5YWI6LeR6YCa5rWB56iL77yM5Y+v5Yu+6YCJ44CM5rKZ566x44CN77yM55So5pSv5LuY5a6d5byA5pS+5bmz5Y+w5o+Q5L6b55qE5rKZ566x5bqU55So5ZKM5a+G6ZKl5rWL6K+V77yM5LiN5raJ5Y+K55yf6ZKx44CCPC9wPgogICAgPGRpdiBpZD0icGF5U3RhdGUiIGNsYXNzPSJwYXlzdGF0ZSBvZmYiPuato+WcqOivu+WPluW9k+WJjeeKtuaAgeKApjwvZGl2PgogICAgPGxhYmVsPuW6lOeUqCBJRO+8iGFwcElk77yJPC9sYWJlbD4KICAgIDxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0icGF5QXBwSWQiIHBsYWNlaG9sZGVyPSLkvovlpoIgMjAyMTAwMDAwMDAwMDAwMCIgYXV0b2NvbXBsZXRlPSJvZmYiPgogICAgPGxhYmVsPuW6lOeUqOengemSpe+8iFJTQTLvvIk8L2xhYmVsPgogICAgPHRleHRhcmVhIGlkPSJwYXlQcml2IiBwbGFjZWhvbGRlcj0i57KY6LS05bqU55So56eB6ZKl77yM5Y+v5bimIC0tLS0tQkVHSU4gUFJJVkFURSBLRVktLS0tLSDlpLTlsL7vvJvnlZnnqbrooajnpLrmsr/nlKjlt7Lkv53lrZjnmoQiPjwvdGV4dGFyZWE+CiAgICA8bGFiZWw+5pSv5LuY5a6d5YWs6ZKl77yI55So5LqO5qCh6aqM5LuY5qy+57uT5p6c77yJPC9sYWJlbD4KICAgIDx0ZXh0YXJlYSBpZD0icGF5UHViIiBwbGFjZWhvbGRlcj0i57KY6LS05pSv5LuY5a6d5YWs6ZKl77yb55WZ56m66KGo56S65rK/55So5bey5L+d5a2Y55qEIj48L3RleHRhcmVhPgogICAgPGxhYmVsPuaUtuasvui0puWPtyBJRO+8iHNlbGxlcklk77yM5Y+v55WZ56m677yJPC9sYWJlbD4KICAgIDxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0icGF5U2VsbGVyIiBwbGFjZWhvbGRlcj0i5Y+v55WZ56m6Ij4KICAgIDxkaXYgY2xhc3M9InJvdyI+CiAgICAgIDxsYWJlbD48aW5wdXQgdHlwZT0iY2hlY2tib3giIGlkPSJwYXlTYW5kYm94Ij4g5L2/55So5rKZ566x546v5aKDPC9sYWJlbD4KICAgICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIG9uY2xpY2s9InNhdmVQYXlDZmcoKSI+5L+d5a2Y5bm25ZCv55SoPC9idXR0b24+CiAgICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iZ2hvc3QiIG9uY2xpY2s9ImNsZWFyUGF5Q2ZnKCkiPuWFs+mXreecn+WunuaUtuasvjwvYnV0dG9uPgogICAgPC9kaXY+CiAgICA8cCBjbGFzcz0idGlwIiBzdHlsZT0ibWFyZ2luOjE2cHggMCAwIj7mraPlvI/mlLbmrL7pnIDopoHkvaDnmoTmlK/ku5jlrp3otKblj7flnKjlvIDmlL7lubPlj7DliJvlu7rlupTnlKjlubblrozmiJDjgIzmiYvmnLrnvZHnq5nmlK/ku5jjgI3nrb7nuqbjgILkv53lrZjlkI7nq4vljbPnlJ/mlYjvvIzkuI3nlKjph43lkK/vvIzkuZ/kuI3kvJrmlLnliqjpgq7nrrHphY3nva7lkoznrqHnkIblr4bnoIHjgII8L3A+CgogICAgPGhyIHN0eWxlPSJib3JkZXI6MDtib3JkZXItdG9wOjFweCBzb2xpZCB2YXIoLS1saW5lKTttYXJnaW46MjBweCAwIj4KICAgIDxoMyBzdHlsZT0ibWFyZ2luLXRvcDowIj7inKYgVmliZSBQYXkg5Y2z5Yi75pS277yI5Y2W5pWw5a2X5p2D55uK77yM5peg6ZyA572R56uZ5aSH5qGI77yJPC9oMz4KICAgIDxwIGNsYXNzPSJ0aXAiPuWcqOaUr+S7mOWunSBBcHAg5pCc57Si44CMPGI+5Y2z5Yi75pS2PC9iPuOAjeWwj+eoi+W6j++8jOWujOaIkOiupOivgeetvue6puOAgeWIm+W7uuWVhuWTgeWQju+8jOS7juWVhuWTgeivpuaDheWkjeWItuWVhuWTgSBJRCDlkozmoaPkvY0gSUQg5aGr5Zyo5LiL6Z2i44CC5ZCv55So5ZCO55So5oi35LuY5qy+5Lya6Lez5pSv5LuY5a6d5omY566h6LSt5Lmw6aG177yM5LuY5qy+5Zue5p2l6Ieq5Yqo5p+l5p2D55uK6Kej6ZSB44CCPGJyPjxiPui/meS4gOatpeW/hemhu+acrOS6uuaTjeS9nDwvYj7vvIzllYblk4EgSUQg55Sx5L2g55qE5pSv5LuY5a6d6LSm5Y+355Sf5oiQ77yM5Yir5Lq65ou/5LiN5Yiw44CCPC9wPgogICAgPGRpdiBjbGFzcz0icm93Ij48bGFiZWw+PGlucHV0IHR5cGU9ImNoZWNrYm94IiBpZD0ibm93cGF5RW5hYmxlZCI+IOWQr+eUqOWNs+WIu+aUtu+8iOS8mOWFiOS6juaZrumAmuaUr+S7mO+8iTwvbGFiZWw+PC9kaXY+CiAgICA8bGFiZWw+5ZWG5ZOBIElE77yIb3V0X3Byb2R1Y3RfaWTvvIk8L2xhYmVsPgogICAgPGlucHV0IHR5cGU9InRleHQiIGlkPSJub3dwYXlQcm9kdWN0IiBwbGFjZWhvbGRlcj0i5L6L5aaCIG5wX2RfZjgzYTdjOTEiIGF1dG9jb21wbGV0ZT0ib2ZmIj4KICAgIDxwIGNsYXNzPSJ0aXAiIHN0eWxlPSJtYXJnaW46MTBweCAwIDE0cHgiPuS6lOS4quWktOWDj+ahhueahOaho+S9jSBJRO+8iHNrdV9pZO+8ie+8jOS7juWNs+WIu+aUtuWVhuWTgeivpuaDhemHjOWkjeWItu+8m+eVmeepuueahOaho+S9jeS8muiuqeeUqOaIt+WcqOi0reS5sOmhteiHquW3semAieOAgjwvcD4KICAgIDxsYWJlbD7mnoHlhYnmtYHlhYkg5qGj5L2NIElEPC9sYWJlbD48aW5wdXQgdHlwZT0idGV4dCIgaWQ9Im5wQXVyb3JhIiBwbGFjZWhvbGRlcj0i5Y+v55WZ56m6Ij4KICAgIDxsYWJlbD7mmJ/msrPnoo7pkrsg5qGj5L2NIElEPC9sYWJlbD48aW5wdXQgdHlwZT0idGV4dCIgaWQ9Im5wR2FsYXh5IiBwbGFjZWhvbGRlcj0i5Y+v55WZ56m6Ij4KICAgIDxsYWJlbD7pjo/ph5Hnu4bovrkg5qGj5L2NIElEPC9sYWJlbD48aW5wdXQgdHlwZT0idGV4dCIgaWQ9Im5wR29sZCIgcGxhY2Vob2xkZXI9IuWPr+eVmeepuiI+CiAgICA8bGFiZWw+6ZyT6Jm56ISJ5YayIOaho+S9jSBJRDwvbGFiZWw+PGlucHV0IHR5cGU9InRleHQiIGlkPSJucE5lb24iIHBsYWNlaG9sZGVyPSLlj6/nlZnnqboiPgogICAgPGxhYmVsPuiKseS/oemjjiDmoaPkvY0gSUQ8L2xhYmVsPjxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0ibnBCbG9vbSIgcGxhY2Vob2xkZXI9IuWPr+eVmeepuiI+CiAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgb25jbGljaz0ic2F2ZU5vd3BheUNmZygpIj7kv53lrZjljbPliLvmlLborr7nva48L2J1dHRvbj4KICA8L2Rpdj4KICA8ZGl2IGlkPSJjb2xsZWN0UGFuZWwiIGNsYXNzPSJwYXlmb3JtIGhpZGUiPgogICAgPGgzPuKcpiDmiJHnmoTmlLbmrL7noIE8L2gzPgogICAgPHAgY2xhc3M9InRpcCI+5oqK5L2g55qE5pSv5LuY5a6d5pS25qy+56CB5Zu+54mH5Lyg5LiK5p2l77yM55So5oi354K56ZmQ5a6a5aS05YOP5qGG5pe25Lya55yL5Yiw5a6D77yM5omr56CB5LuY5qy+5ZCO54K544CM5oiR5bey5LuY5qy+44CN5Y2z5Y+v6Kej6ZSB44CCPGJyPui/meS4quaWueW8jzxzdHJvbmc+5LiN6ZyA6KaB562+57qm44CB5LiN6ZyA6KaB5Z+f5ZCN5aSH5qGI44CB5LuK5aSp5bCx6IO955SoPC9zdHJvbmc+77yb5L2G57O757uf5peg5rOV6Ieq5Yqo56Gu6K6k6ZKx5piv5ZCm5Yiw6LSm77yM6ZyA6KaB5L2g6Ieq5bex55WZ5oSP5pS25qy+6K6w5b2V44CCPC9wPgogICAgPGRpdiBpZD0iY29sbGVjdFN0YXRlIiBjbGFzcz0icGF5c3RhdGUgb2ZmIj7mraPlnKjor7vlj5bigKY8L2Rpdj4KICAgIDxsYWJlbD7lkK/nlKjmlLbmrL7noIHvvIjlhbPmjonliJnlm57liLDkvZPpqozmqKHlvI/vvIk8L2xhYmVsPgogICAgPGRpdiBjbGFzcz0icm93Ij48bGFiZWw+PGlucHV0IHR5cGU9ImNoZWNrYm94IiBpZD0iY29sRW5hYmxlZCI+IOWQr+eUqDwvbGFiZWw+PC9kaXY+CiAgICA8bGFiZWw+5pS25qy+56CB5Zu+54mH77yI5pSv5LuY5a6dIEFwcCDihpIg5pS25LuY5qy+IOKGkiDmlLbmrL7noIHvvIzmiKrlm77lkI7kuIrkvKDvvIk8L2xhYmVsPgogICAgPGlucHV0IHR5cGU9ImZpbGUiIGlkPSJjb2xRckZpbGUiIGFjY2VwdD0iaW1hZ2UvKiIgb25jaGFuZ2U9ImNvbFBpY2tRcih0aGlzKSIgc3R5bGU9ImZvbnQtc2l6ZToxMnB4O21hcmdpbi1ib3R0b206OHB4Ij4KICAgIDxkaXYgaWQ9ImNvbFFyUHJldmlldyIgc3R5bGU9Im1hcmdpbjo2cHggMCAxMnB4Ij48L2Rpdj4KICAgIDxsYWJlbD7lkLHlj6Pku6TmiJbmlLbmrL7pk77mjqXvvIjlj6/pgInvvIznlKjmiLflj6/lpI3liLbljrvmlK/ku5jlrp3vvIk8L2xhYmVsPgogICAgPGlucHV0IHR5cGU9InRleHQiIGlkPSJjb2xDb2RlIiBwbGFjZWhvbGRlcj0i5L6L5aaCIHg6L00gTUY3NzE2ICQxMzQiIGF1dG9jb21wbGV0ZT0ib2ZmIj4KICAgIDxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0iY29sTGluayIgcGxhY2Vob2xkZXI9IuWPr+mAie+8muaUtuasvumTvuaOpSBodHRwczovLy4uLiIgYXV0b2NvbXBsZXRlPSJvZmYiIHN0eWxlPSJtYXJnaW4tdG9wOjhweCI+CiAgICA8bGFiZWw+57uZ5LuY5qy+55So5oi355qE5o+Q56S677yI5Y+v6YCJ77yJPC9sYWJlbD4KICAgIDxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0iY29sTm90ZSIgcGxhY2Vob2xkZXI9IuS+i+Wmgu+8muS7mOasvuWQjuaIquWbvuWPkeaIke+8jOaIluebtOaOpeWcqOmhtemdoueCueaIkeW3suS7mOasviIgYXV0b2NvbXBsZXRlPSJvZmYiPgogICAgPGRpdiBjbGFzcz0icm93IiBzdHlsZT0ibWFyZ2luLXRvcDoxNnB4Ij4KICAgICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIG9uY2xpY2s9InNhdmVDb2xsZWN0Q2ZnKCkiPuS/neWtmOaUtuasvueggTwvYnV0dG9uPgogICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9Imdob3N0IiBvbmNsaWNrPSJjbGVhckNvbGxlY3RDZmcoKSI+5riF6Zmk5pS25qy+56CBPC9idXR0b24+CiAgICA8L2Rpdj4KICAgIDxwIGNsYXNzPSJ0aXAiIHN0eWxlPSJtYXJnaW46MTZweCAwIDAiPuS/neWtmOWQjueri+WNs+eUn+aViO+8jOS4jeeUqOmHjeWQr+OAgui/memHjOWPquWtmOaUtuasvueggeWbvueJh+WSjOaWh+Wtl++8jOS4jeeisOaUr+S7mOWuneWvhumSpeOAgemCrueuseWSjOeuoeeQhuWvhueggeOAgjwvcD4KICA8L2Rpdj4KPC9kaXY+CjxkaXYgaWQ9InRvYXN0IiBjbGFzcz0idG9hc3QgaGlkZSI+PC9kaXY+Cgo8c2NyaXB0Pgp2YXIgY3VyVGFiPSdwb3N0cycsY2FjaGU9e3Bvc3RzOltdLHVzZXJzOltdLG1lc3NhZ2VzOltdfTsKZnVuY3Rpb24gJChpZCl7cmV0dXJuIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGlkKTt9CmZ1bmN0aW9uIGVzYyhzKXtyZXR1cm4gU3RyaW5nKHM9PW51bGw/Jyc6cykucmVwbGFjZSgvWyY8PiInXS9nLGZ1bmN0aW9uKGMpe3JldHVybiB7JyYnOicmYW1wOycsJzwnOicmbHQ7JywnPic6JyZndDsnLCciJzonJnF1b3Q7JywiJyI6JyYjMzk7J31bY107fSk7fQpmdW5jdGlvbiB0b2FzdChtc2cpe3ZhciB0PSQoJ3RvYXN0Jyk7dC50ZXh0Q29udGVudD1tc2c7dC5jbGFzc0xpc3QucmVtb3ZlKCdoaWRlJyk7Y2xlYXJUaW1lb3V0KHQuX3QpO3QuX3Q9c2V0VGltZW91dChmdW5jdGlvbigpe3QuY2xhc3NMaXN0LmFkZCgnaGlkZScpO30sMTgwMCk7fQoKJCgnbG9naW5Gb3JtJykuYWRkRXZlbnRMaXN0ZW5lcignc3VibWl0JyxmdW5jdGlvbihlKXsKICBlLnByZXZlbnREZWZhdWx0KCk7dmFyIG1zZz0kKCdsb2dpbk1zZycpO21zZy50ZXh0Q29udGVudD0n5q2j5Zyo6aqM6K+B4oCmJzsKICBmZXRjaCgnL2FwaS9hZG1pbi9sb2dpbicse21ldGhvZDonUE9TVCcsaGVhZGVyczp7J0NvbnRlbnQtVHlwZSc6J2FwcGxpY2F0aW9uL2pzb24nfSxib2R5OkpTT04uc3RyaW5naWZ5KHtwYXNzd29yZDokKCdwdycpLnZhbHVlfSl9KQogICAgLnRoZW4oZnVuY3Rpb24ocil7cmV0dXJuIHIuanNvbigpLnRoZW4oZnVuY3Rpb24oZCl7cmV0dXJuIHtjb2RlOnIuc3RhdHVzLGQ6ZH07fSk7fSkKICAgIC50aGVuKGZ1bmN0aW9uKG8pewogICAgICBpZihvLmQub2spe3Nob3dQYW5lbCgpO2xvYWREYXRhKCk7fQogICAgICBlbHNle21zZy50ZXh0Q29udGVudD1vLmQuZXJyb3J8fCflr4bnoIHplJnor6/vvIzor7fph43or5UnOyQoJ3B3JykudmFsdWU9Jyc7JCgncHcnKS5mb2N1cygpO30KICAgIH0pLmNhdGNoKGZ1bmN0aW9uKCl7bXNnLnRleHRDb250ZW50PSfov57mjqXlpLHotKXvvIzor7fliLfmlrDph43or5UnO30pOwp9KTsKCmZ1bmN0aW9uIHNob3dQYW5lbCgpeyQoJ2xvZ2luJykuY2xhc3NMaXN0LmFkZCgnaGlkZScpOyQoJ3BhbmVsJykuY2xhc3NMaXN0LnJlbW92ZSgnaGlkZScpO30KZnVuY3Rpb24gbG9nb3V0KCl7CiAgZmV0Y2goJy9hcGkvYWRtaW4vbG9nb3V0Jyx7bWV0aG9kOidQT1NUJ30pLnRoZW4oZnVuY3Rpb24oKXtsb2NhdGlvbi5yZWxvYWQoKTt9KTsKfQpmdW5jdGlvbiBjaGVja1Nlc3Npb24oKXsKICBmZXRjaCgnL2FwaS9hZG1pbi9zZXNzaW9uJykudGhlbihmdW5jdGlvbihyKXtyZXR1cm4gci5qc29uKCk7fSkudGhlbihmdW5jdGlvbihkKXsKICAgIGlmKGQub2spe3Nob3dQYW5lbCgpO2xvYWREYXRhKCk7fQogIH0pLmNhdGNoKGZ1bmN0aW9uKCl7fSk7Cn0KZnVuY3Rpb24gc3dpdGNoVGFiKHQpewogIGN1clRhYj10OwogIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy50YWJzIGJ1dHRvbicpLmZvckVhY2goZnVuY3Rpb24oYil7Yi5jbGFzc0xpc3QudG9nZ2xlKCdvbicsYi5kYXRhc2V0LnQ9PT10KTt9KTsKICAkKCdwYXlQYW5lbCcpLmNsYXNzTGlzdC50b2dnbGUoJ2hpZGUnLHQhPT0ncGF5Jyk7CiAgJCgnY29sbGVjdFBhbmVsJykuY2xhc3NMaXN0LnRvZ2dsZSgnaGlkZScsdCE9PSdjb2xsZWN0Jyk7CiAgJCgnbGlzdCcpLmNsYXNzTGlzdC50b2dnbGUoJ2hpZGUnLCh0PT09J3BheSd8fHQ9PT0nY29sbGVjdCcpKTsKICBpZih0PT09J3BheScpe2xvYWRQYXlDZmcoKTtyZXR1cm47fQogIGlmKHQ9PT0nY29sbGVjdCcpe2xvYWRDb2xsZWN0Q2ZnKCk7cmV0dXJuO30KICByZW5kZXJMaXN0KCk7Cn0KZnVuY3Rpb24gcGF5U3RhdGUob24sbXNnKXt2YXIgZT0kKCdwYXlTdGF0ZScpO2UuY2xhc3NOYW1lPSdwYXlzdGF0ZSAnKyhvbj8nb24nOidvZmYnKTtlLnRleHRDb250ZW50PW1zZzt9CmZ1bmN0aW9uIGxvYWRQYXlDZmcoKXsKICBmZXRjaCgnL2FwaS9hZG1pbi9wYXktY29uZmlnJykudGhlbihmdW5jdGlvbihyKXtyZXR1cm4gci5qc29uKCk7fSkudGhlbihmdW5jdGlvbihkKXsKICAgIGlmKCFkLm9rKXtwYXlTdGF0ZShmYWxzZSwn6K+75Y+W5aSx6LSl77yM6K+36YeN5paw55m75b2VJyk7cmV0dXJuO30KICAgICQoJ3BheUFwcElkJykudmFsdWU9ZC5hcHBJZHx8Jyc7CiAgICAkKCdwYXlTZWxsZXInKS52YWx1ZT1kLnNlbGxlcklkfHwnJzsKICAgICQoJ3BheVNhbmRib3gnKS5jaGVja2VkPSEhZC5zYW5kYm94OwogICAgdmFyIG5wPWQubm93cGF5fHx7fTsKICAgICQoJ25vd3BheUVuYWJsZWQnKS5jaGVja2VkPSEhbnAuZW5hYmxlZDsKICAgICQoJ25vd3BheVByb2R1Y3QnKS52YWx1ZT1ucC5wcm9kdWN0SWR8fCcnOwogICAgdmFyIHNtPW5wLnNrdU1hcHx8e307CiAgICAkKCducEF1cm9yYScpLnZhbHVlPXNtLmF1cm9yYXx8Jyc7JCgnbnBHYWxheHknKS52YWx1ZT1zbS5nYWxheHl8fCcnOwogICAgJCgnbnBHb2xkJykudmFsdWU9c20uZ29sZHx8Jyc7JCgnbnBOZW9uJykudmFsdWU9c20ubmVvbnx8Jyc7JCgnbnBCbG9vbScpLnZhbHVlPXNtLmJsb29tfHwnJzsKICAgIGlmKGQuZW52TG9ja2VkKXBheVN0YXRlKGQuY29uZmlndXJlZCwn5b2T5YmN5a+G6ZKl55Sx5pyN5Yqh5Zmo546v5aKD5Y+Y6YeP5o+Q5L6b77yM572R6aG15L+u5pS55LiN5Lya6KaG55uW5a6D44CCJyk7CiAgICBlbHNlIGlmKGQuY29uZmlndXJlZClwYXlTdGF0ZSh0cnVlLCfinJMg55yf5a6e5pS25qy+5bey5byA5ZCv77yIJysoZC5zYW5kYm94PyfmspnnrrEnOifmraPlvI8nKSsn546v5aKD77yJ44CC55So5oi354K55LuY5qy+5Lya6Lez6L2s5pSv5LuY5a6d5pS26ZO25Y+w44CCJyk7CiAgICBlbHNlIHBheVN0YXRlKGZhbHNlLCfil4sg5b2T5YmN5piv5L2T6aqM5qih5byP77ya5LuY5qy+5oyJ6ZKu5Y+q5YGa6aKE6KeI77yM5LiN5Lya55yf55qE5omj6ZKx44CC6KGl6b2QIGFwcElk44CB5bqU55So56eB6ZKl44CB5pSv5LuY5a6d5YWs6ZKl5Y2z5Y+v5byA5ZCv44CCJyk7CiAgfSkuY2F0Y2goZnVuY3Rpb24oKXtwYXlTdGF0ZShmYWxzZSwn6K+75Y+W5aSx6LSl77yM6K+35Yi35paw6YeN6K+VJyk7fSk7Cn0KZnVuY3Rpb24gc2F2ZVBheUNmZygpewogIHZhciBib2R5PXthcHBJZDokKCdwYXlBcHBJZCcpLnZhbHVlLnRyaW0oKSxwcml2YXRlS2V5OiQoJ3BheVByaXYnKS52YWx1ZS50cmltKCksCiAgICBhbGlwYXlQdWJsaWNLZXk6JCgncGF5UHViJykudmFsdWUudHJpbSgpLHNlbGxlcklkOiQoJ3BheVNlbGxlcicpLnZhbHVlLnRyaW0oKSwKICAgIHNhbmRib3g6JCgncGF5U2FuZGJveCcpLmNoZWNrZWR9OwogIHBheVN0YXRlKGZhbHNlLCfmraPlnKjkv53lrZjigKYnKTsKICBmZXRjaCgnL2FwaS9hZG1pbi9wYXktY29uZmlnJyx7bWV0aG9kOidQT1NUJyxoZWFkZXJzOnsnQ29udGVudC1UeXBlJzonYXBwbGljYXRpb24vanNvbid9LGJvZHk6SlNPTi5zdHJpbmdpZnkoYm9keSl9KQogICAgLnRoZW4oZnVuY3Rpb24ocil7cmV0dXJuIHIuanNvbigpO30pLnRoZW4oZnVuY3Rpb24oZCl7CiAgICAgIGlmKCFkLm9rKXtwYXlTdGF0ZShmYWxzZSxkLmVycm9yfHwn5L+d5a2Y5aSx6LSlJyk7cmV0dXJuO30KICAgICAgJCgncGF5UHJpdicpLnZhbHVlPScnOyQoJ3BheVB1YicpLnZhbHVlPScnOwogICAgICBwYXlTdGF0ZShkLmNvbmZpZ3VyZWQsZC5jb25maWd1cmVkPyfinJMg5bey5L+d5a2Y77yM55yf5a6e5pS25qy+5bey5byA5ZCv44CC5Zue5Yiw572R56uZ5Yi35paw5Y2z5Y+v55yL5Yiw5LuY5qy+5oyJ6ZKu44CCJzon4pyTIOW3suS/neWtmO+8jOS9hui/mOe8uuWvhumSpe+8jOebruWJjeS7jeaYr+S9k+mqjOaooeW8j+OAgicpOwogICAgICB0b2FzdCgn5pS25qy+6K6+572u5bey5L+d5a2YJyk7CiAgICB9KS5jYXRjaChmdW5jdGlvbigpe3BheVN0YXRlKGZhbHNlLCfkv53lrZjlpLHotKXvvIzor7fph43or5UnKTt9KTsKfQpmdW5jdGlvbiBzYXZlTm93cGF5Q2ZnKCl7CiAgdmFyIGJvZHk9e25vd3BheTp7ZW5hYmxlZDokKCdub3dwYXlFbmFibGVkJykuY2hlY2tlZCwKICAgIHByb2R1Y3RJZDokKCdub3dwYXlQcm9kdWN0JykudmFsdWUudHJpbSgpLAogICAgc2t1TWFwOnthdXJvcmE6JCgnbnBBdXJvcmEnKS52YWx1ZS50cmltKCksZ2FsYXh5OiQoJ25wR2FsYXh5JykudmFsdWUudHJpbSgpLAogICAgICBnb2xkOiQoJ25wR29sZCcpLnZhbHVlLnRyaW0oKSxuZW9uOiQoJ25wTmVvbicpLnZhbHVlLnRyaW0oKSxibG9vbTokKCducEJsb29tJykudmFsdWUudHJpbSgpfX19OwogIHBheVN0YXRlKGZhbHNlLCfmraPlnKjkv53lrZjljbPliLvmlLborr7nva7igKYnKTsKICBmZXRjaCgnL2FwaS9hZG1pbi9wYXktY29uZmlnJyx7bWV0aG9kOidQT1NUJyxoZWFkZXJzOnsnQ29udGVudC1UeXBlJzonYXBwbGljYXRpb24vanNvbid9LGJvZHk6SlNPTi5zdHJpbmdpZnkoYm9keSl9KQogICAgLnRoZW4oZnVuY3Rpb24ocil7cmV0dXJuIHIuanNvbigpO30pLnRoZW4oZnVuY3Rpb24oZCl7CiAgICAgIGlmKCFkLm9rKXtwYXlTdGF0ZShmYWxzZSxkLmVycm9yfHwn5L+d5a2Y5aSx6LSlJyk7cmV0dXJuO30KICAgICAgdmFyIG9uPWJvZHkubm93cGF5LmVuYWJsZWQmJmJvZHkubm93cGF5LnByb2R1Y3RJZDsKICAgICAgcGF5U3RhdGUodHJ1ZSxvbj8n4pyTIOWNs+WIu+aUtuW3suWQr+eUqOOAgueUqOaIt+S7mOasvuS8mui3s+aUr+S7mOWuneaJmOeuoei0reS5sOmhte+8jOWbnuadpeiHquWKqOafpeadg+ebiuino+mUgeOAgic6J+KckyDlt7Lkv53lrZjjgILli77pgInlkK/nlKjlubbloavllYblk4EgSUQg5ZCO55Sf5pWI44CCJyk7CiAgICAgIHRvYXN0KCfljbPliLvmlLborr7nva7lt7Lkv53lrZgnKTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uKCl7cGF5U3RhdGUoZmFsc2UsJ+S/neWtmOWksei0pe+8jOivt+mHjeivlScpO30pOwp9CmZ1bmN0aW9uIGNsZWFyUGF5Q2ZnKCl7CiAgaWYoIWNvbmZpcm0oJ+ehruWumuWFs+mXreecn+WunuaUtuasvuOAgeWbnuWIsOS9k+mqjOaooeW8j+WQl++8nycpKXJldHVybjsKICBmZXRjaCgnL2FwaS9hZG1pbi9wYXktY29uZmlnJyx7bWV0aG9kOidQT1NUJyxoZWFkZXJzOnsnQ29udGVudC1UeXBlJzonYXBwbGljYXRpb24vanNvbid9LGJvZHk6SlNPTi5zdHJpbmdpZnkoe2NsZWFyOnRydWV9KX0pCiAgICAudGhlbihmdW5jdGlvbihyKXtyZXR1cm4gci5qc29uKCk7fSkudGhlbihmdW5jdGlvbihkKXsKICAgICAgcGF5U3RhdGUoZmFsc2UsZC5vaz8n5bey5YWz6Zet55yf5a6e5pS25qy+77yM546w5Zyo5piv5L2T6aqM5qih5byP44CCJzooZC5lcnJvcnx8J+aTjeS9nOWksei0pScpKTsKICAgIH0pOwp9CmZ1bmN0aW9uIGxvYWREYXRhKCl7CiAgJCgnZXJyQm94JykuaW5uZXJIVE1MPScnOwogIGZldGNoKCcvYXBpL2FkbWluL2RhdGEnKS50aGVuKGZ1bmN0aW9uKHIpewogICAgaWYoci5zdGF0dXM9PT00MDEpe2xvY2F0aW9uLnJlbG9hZCgpO3Rocm93IG5ldyBFcnJvcigndW5hdXRob3JpemVkJyk7fQogICAgcmV0dXJuIHIuanNvbigpOwogIH0pLnRoZW4oZnVuY3Rpb24oZCl7CiAgICBpZighZHx8IWQub2spdGhyb3cgbmV3IEVycm9yKChkJiZkLmVycm9yKXx8J+ivu+WPluWksei0pScpOwogICAgY2FjaGU9ZC5kYXRhfHx7fTsKICAgICQoJ3N0UG9zdHMnKS50ZXh0Q29udGVudD0oY2FjaGUucG9zdHN8fFtdKS5sZW5ndGg7CiAgICAkKCdzdFVzZXJzJykudGV4dENvbnRlbnQ9KGNhY2hlLnVzZXJzfHxbXSkubGVuZ3RoOwogICAgJCgnc3RNc2dzJykudGV4dENvbnRlbnQ9KGNhY2hlLm1lc3NhZ2VzfHxbXSkubGVuZ3RoOwogICAgJCgnc2l0ZUluZm8nKS50ZXh0Q29udGVudD0n5ZCM6aKR5om+5pCt5a2QIMK3IOaVsOaNruivu+WPluaXtumXtCAnK25ldyBEYXRlKCkudG9Mb2NhbGVUaW1lU3RyaW5nKCd6aC1DTicse2hvdXIxMjpmYWxzZX0pOwogICAgcmVuZGVyTGlzdCgpOwogIH0pLmNhdGNoKGZ1bmN0aW9uKGUpe2lmKGUubWVzc2FnZSE9PSd1bmF1dGhvcml6ZWQnKSQoJ2VyckJveCcpLmlubmVySFRNTD0nPGRpdiBjbGFzcz0iZXJyIj7or7vlj5blpLHotKXvvJonK2VzYyhlLm1lc3NhZ2UpKyc8L2Rpdj4nO30pOwp9CmZ1bmN0aW9uIHJlbmRlckxpc3QoKXsKICB2YXIgYm94PSQoJ2xpc3QnKSxodG1sPScnLGFycj1jYWNoZVtjdXJUYWJdfHxbXTsKICBpZihjdXJUYWI9PT0ncG9zdHMnKXsKICAgIGlmKCFhcnIubGVuZ3RoKWh0bWw9ZW1wdHlCb3goJ+i/mOayoeacieW4luWtkCcpOwogICAgYXJyLnNsaWNlKCkucmV2ZXJzZSgpLmZvckVhY2goZnVuY3Rpb24ocCxpKXsKICAgICAgdmFyIHRhZz1wLmNhdD8oJzxzcGFuIGNsYXNzPSJ0YWciPicrZXNjKHAuY2F0KSsnPC9zcGFuPicpOicnOwogICAgICBodG1sKz0nPGRpdiBjbGFzcz0iaXRlbSI+PGgzPicrZXNjKHAudGl0bGV8fCfvvIjml6DmoIfpopjvvIknKSsnICcrdGFnKyc8L2gzPicKICAgICAgICArJzxkaXYgY2xhc3M9Im1ldGEiPjxzcGFuPuS9nOiAhe+8micrZXNjKHAudXNlcnx8J+WMv+WQjScpKyc8L3NwYW4+PHNwYW4+Jytlc2MocC5tZXRhfHwnJykrJzwvc3Bhbj48L2Rpdj4nCiAgICAgICAgKyhwLnRwJiZwLnRwLmNvbnRlbnQ/JzxkaXYgY2xhc3M9ImNvbnRlbnQiPicrZXNjKHAudHAuY29udGVudCkrJzwvZGl2Pic6JycpKyc8L2Rpdj4nOwogICAgfSk7CiAgfWVsc2UgaWYoY3VyVGFiPT09J3VzZXJzJyl7CiAgICBpZighYXJyLmxlbmd0aClodG1sPWVtcHR5Qm94KCfov5jmsqHmnInms6jlhoznlKjmiLcnKTsKICAgIGFyci5mb3JFYWNoKGZ1bmN0aW9uKHUpewogICAgICBodG1sKz0nPGRpdiBjbGFzcz0iaXRlbSI+PGgzPicrZXNjKHUubmFtZXx8J+acquWRveWQjeeUqOaItycpKycgPHNwYW4gY2xhc3M9InRhZyBvayI+JysodS50eXBlPT09J2VtYWlsJz8n6YKu566xJzon5omL5py6JykrJzwvc3Bhbj48L2gzPicKICAgICAgICArJzxkaXYgY2xhc3M9Im1ldGEiPjxzcGFuPui0puWPt++8micrZXNjKHUuYWNjb3VudHx8dS5waG9uZXx8J+KAlCcpKyc8L3NwYW4+PHNwYW4+5rS76LeD77yaJytlc2ModS5sYXN0U2Vlbj9uZXcgRGF0ZSh1Lmxhc3RTZWVuKS50b0xvY2FsZVN0cmluZygnemgtQ04nKTon4oCUJykrJzwvc3Bhbj48L2Rpdj48L2Rpdj4nOwogICAgfSk7CiAgfWVsc2V7CiAgICBpZighYXJyLmxlbmd0aClodG1sPWVtcHR5Qm94KCfov5jmsqHmnInnp4Hkv6EnKTsKICAgIGFyci5zbGljZSgpLnJldmVyc2UoKS5mb3JFYWNoKGZ1bmN0aW9uKG0pewogICAgICBodG1sKz0nPGRpdiBjbGFzcz0iaXRlbSI+PGgzPicrZXNjKG0uZnJvbXx8Jz8nKSsnIOKGkiAnK2VzYyhtLnRvfHwnPycpKyc8L2gzPicKICAgICAgICArJzxkaXYgY2xhc3M9Im1ldGEiPjxzcGFuPicrZXNjKG0udGltZT9uZXcgRGF0ZShtLnRpbWUpLnRvTG9jYWxlU3RyaW5nKCd6aC1DTicpOifigJQnKSsnPC9zcGFuPjwvZGl2PicKICAgICAgICArJzxkaXYgY2xhc3M9ImNvbnRlbnQiPicrZXNjKG0udGV4dHx8JycpKyc8L2Rpdj48L2Rpdj4nOwogICAgfSk7CiAgfQogIGJveC5pbm5lckhUTUw9aHRtbDsKfQpmdW5jdGlvbiBlbXB0eUJveCh0KXtyZXR1cm4gJzxkaXYgY2xhc3M9ImVtcHR5Ij48Yj4nK2VzYyh0KSsnPC9iPuaaguaXoOaVsOaNrjwvZGl2Pic7fQoKLyogPT09PT0gU0ZfQ09MTEVDVF9RUl8yMDI2IMK3IOaUtuasvueggeiuvue9riA9PT09PSAqLwp2YXIgY29sUXJEYXRhPScnOwpmdW5jdGlvbiBjb2xQaWNrUXIoaW5wdXQpewogIHZhciBmPWlucHV0JiZpbnB1dC5maWxlcyYmaW5wdXQuZmlsZXNbMF07IGlmKCFmKXJldHVybjsKICBpZighL15pbWFnZVwvLy50ZXN0KGYudHlwZSkpe3RvYXN0KCfor7fpgInmi6nlm77niYcnKTtyZXR1cm47fQogIHZhciByPW5ldyBGaWxlUmVhZGVyKCk7CiAgci5vbmxvYWQ9ZnVuY3Rpb24oZSl7CiAgICB2YXIgaW09bmV3IEltYWdlKCk7CiAgICBpbS5vbmxvYWQ9ZnVuY3Rpb24oKXsKICAgICAgdmFyIG1heD01MjAsIHM9TWF0aC5taW4oMSxtYXgvTWF0aC5tYXgoaW0ud2lkdGgsaW0uaGVpZ2h0KSk7CiAgICAgIHZhciBjPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2NhbnZhcycpO2Mud2lkdGg9TWF0aC5yb3VuZChpbS53aWR0aCpzKTtjLmhlaWdodD1NYXRoLnJvdW5kKGltLmhlaWdodCpzKTsKICAgICAgYy5nZXRDb250ZXh0KCcyZCcpLmRyYXdJbWFnZShpbSwwLDAsYy53aWR0aCxjLmhlaWdodCk7CiAgICAgIGNvbFFyRGF0YT1jLnRvRGF0YVVSTCgnaW1hZ2UvanBlZycsMC44Mik7CiAgICAgICQoJ2NvbFFyUHJldmlldycpLmlubmVySFRNTD0nPGltZyBzcmM9IicrY29sUXJEYXRhKyciIHN0eWxlPSJtYXgtd2lkdGg6MTgwcHg7bWF4LWhlaWdodDoxODBweDtib3JkZXI6MXB4IHNvbGlkIHZhcigtLWxpbmUpO2JvcmRlci1yYWRpdXM6MTBweCI+JzsKICAgICAgdG9hc3QoJ+aUtuasvueggeW3sumAieWlve+8jOiusOW+l+eCueS/neWtmCcpOwogICAgfTsKICAgIGltLnNyYz1lLnRhcmdldC5yZXN1bHQ7CiAgfTsKICByLnJlYWRBc0RhdGFVUkwoZik7IGlucHV0LnZhbHVlPScnOwp9CmZ1bmN0aW9uIGNvbFN0YXRlKG9uLG1zZyl7dmFyIGU9JCgnY29sbGVjdFN0YXRlJyk7ZS5jbGFzc05hbWU9J3BheXN0YXRlICcrKG9uPydvbic6J29mZicpO2UudGV4dENvbnRlbnQ9bXNnO30KZnVuY3Rpb24gbG9hZENvbGxlY3RDZmcoKXsKICBmZXRjaCgnL2FwaS9hZG1pbi9jb2xsZWN0LWNvbmZpZycpLnRoZW4oZnVuY3Rpb24ocil7cmV0dXJuIHIuanNvbigpO30pLnRoZW4oZnVuY3Rpb24oZCl7CiAgICBpZighZC5vayl7Y29sU3RhdGUoZmFsc2UsJ+ivu+WPluWksei0pe+8jOivt+mHjeivlScpO3JldHVybjt9CiAgICB2YXIgYz1kLmNmZ3x8e307CiAgICAkKCdjb2xFbmFibGVkJykuY2hlY2tlZD0hIWMuZW5hYmxlZDsKICAgICQoJ2NvbENvZGUnKS52YWx1ZT1jLmNvZGV8fCcnOyAkKCdjb2xMaW5rJykudmFsdWU9Yy5saW5rfHwnJzsgJCgnY29sTm90ZScpLnZhbHVlPWMubm90ZXx8Jyc7CiAgICBjb2xRckRhdGE9Yy5xcnx8Jyc7CiAgICAkKCdjb2xRclByZXZpZXcnKS5pbm5lckhUTUw9Yy5xcj8nPGltZyBzcmM9IicrYy5xcisnIiBzdHlsZT0ibWF4LXdpZHRoOjE4MHB4O21heC1oZWlnaHQ6MTgwcHg7Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1saW5lKTtib3JkZXItcmFkaXVzOjEwcHgiPic6JzxzcGFuIHN0eWxlPSJmb250LXNpemU6MTJweDtjb2xvcjp2YXIoLS1zdWIpIj7ov5jmsqHkuIrkvKDmlLbmrL7noIE8L3NwYW4+JzsKICAgIGNvbFN0YXRlKCEhYy5lbmFibGVkLCBjLmVuYWJsZWQgPyAn4pyFIOaUtuasvueggeW3suWQr+eUqCcgOiAn4qycIOaUtuasvueggeacquWQr+eUqO+8iOW9k+WJjeaYr+S9k+mqjOaooeW8j++8iScpOwogIH0pLmNhdGNoKGZ1bmN0aW9uKCl7Y29sU3RhdGUoZmFsc2UsJ+i/nuaOpeWksei0pScpO30pOwp9CmZ1bmN0aW9uIHNhdmVDb2xsZWN0Q2ZnKCl7CiAgdmFyIGJvZHk9e2VuYWJsZWQ6JCgnY29sRW5hYmxlZCcpLmNoZWNrZWQsIGNvZGU6JCgnY29sQ29kZScpLnZhbHVlLnRyaW0oKSwKICAgIGxpbms6JCgnY29sTGluaycpLnZhbHVlLnRyaW0oKSwgbm90ZTokKCdjb2xOb3RlJykudmFsdWUudHJpbSgpLCBxcjpjb2xRckRhdGF9OwogIGNvbFN0YXRlKGZhbHNlLCfkv53lrZjkuK3igKYnKTsKICBmZXRjaCgnL2FwaS9hZG1pbi9jb2xsZWN0LWNvbmZpZycse21ldGhvZDonUE9TVCcsaGVhZGVyczp7J0NvbnRlbnQtVHlwZSc6J2FwcGxpY2F0aW9uL2pzb24nfSxib2R5OkpTT04uc3RyaW5naWZ5KGJvZHkpfSkKICAgIC50aGVuKGZ1bmN0aW9uKHIpe3JldHVybiByLmpzb24oKTt9KS50aGVuKGZ1bmN0aW9uKGQpewogICAgICBpZighZC5vayl7Y29sU3RhdGUoZmFsc2UsZC5lcnJvcnx8J+S/neWtmOWksei0pScpO3JldHVybjt9CiAgICAgIGNvbFN0YXRlKCEhZC5jZmcuZW5hYmxlZCwgZC5jZmcuZW5hYmxlZD8n4pyFIOW3suS/neWtmOW5tuWQr+eUqO+8jOeUqOaIt+S7mOasvuW8ueeql+S8muaYvuekuuaUtuasvueggSc6J+W3suS/neWtmO+8jOS9huacquWQr+eUqCcpOwogICAgICB0b2FzdCgn5pS25qy+56CB5bey5L+d5a2YJyk7CiAgICB9KS5jYXRjaChmdW5jdGlvbigpe2NvbFN0YXRlKGZhbHNlLCfov57mjqXlpLHotKUnKTt9KTsKfQpmdW5jdGlvbiBjbGVhckNvbGxlY3RDZmcoKXsKICBpZighY29uZmlybSgn56Gu5a6a5riF6Zmk5pS25qy+56CB5ZCX77yfJykpcmV0dXJuOwogIGZldGNoKCcvYXBpL2FkbWluL2NvbGxlY3QtY29uZmlnJyx7bWV0aG9kOidQT1NUJyxoZWFkZXJzOnsnQ29udGVudC1UeXBlJzonYXBwbGljYXRpb24vanNvbid9LGJvZHk6SlNPTi5zdHJpbmdpZnkoe2NsZWFyOnRydWV9KX0pCiAgICAudGhlbihmdW5jdGlvbihyKXtyZXR1cm4gci5qc29uKCk7fSkudGhlbihmdW5jdGlvbihkKXsgbG9hZENvbGxlY3RDZmcoKTsgdG9hc3QoJ+W3sua4hemZpCcpOyB9KTsKfQoKY2hlY2tTZXNzaW9uKCk7Cjwvc2NyaXB0Pgo8L2JvZHk+CjwvaHRtbD4K', 'base64').toString('utf8');
+const ADMIN_HTML = fs.readFileSync(path.join(ROOT, 'admin/admin-src.html'), 'utf8');
 const adminSessions = new Map();
 const ADMIN_TOKEN_TTL = 12 * 3600 * 1000;
 const adminAttempts = new Map();
