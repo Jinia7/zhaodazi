@@ -4272,7 +4272,7 @@ function avsStartPay(){
   fetch('/api/pay/create',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({account:s.account,sku:id})})
   .then(function(r){return r.json();}).then(function(d){
-    if(!d.ok){toast(d.error||'下单没成功，稍后再试');if(d.reauth)openAccount(true);return;}
+    if(!d.ok){toast(d.error||'下单没成功，稍后再试');if(d.reauth){accountSwitch();openAccount(true);accountFeedback('acctFeedback',d.error||'请重新验证邮箱后付款','err');}return;}
     writeLocal('tongpin_pay_pending',{no:d.outTradeNo,access:d.accessToken||'',sku:id,at:Date.now(),mode:d.mode||'web'});
     // 即刻收：跳支付宝托管购买页；手机上用 alipays:// 链接，桌面显示二维码
     if(d.mode==='nowpay'){

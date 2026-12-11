@@ -8,7 +8,7 @@
     "test:payments": "node --test tests/payments.test.js"
   },
   "engines": {
-    "node": ">=18.17"
+    "node": ">=20.18.1"
   },
   "dependencies": {
     "alipay-sdk": "4.14.0"

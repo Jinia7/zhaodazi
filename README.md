@@ -23,7 +23,7 @@
 
 首页和广场里的头像、封面图引用 Unsplash，字体引用 Google Fonts，离线时图片会隐藏或回退。
 
-运行后端（Node.js 18.17 以上；支付使用官方 `alipay-sdk`）：
+运行后端（建议使用 Node.js 24 LTS，最低 20.18.1；支付 SDK 的依赖需要此版本）：
 
 ```
 npm ci
